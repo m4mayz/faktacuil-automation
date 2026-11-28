@@ -58,6 +58,23 @@ assert.doesNotMatch(beforeClick + afterClick, /M0 0 L0 34 L9 26/, 'kursor panah 
 assert.doesNotMatch(beforeClick + afterClick, /M1 21h4V9H1v12z/, 'ikon jempol nggak boleh muncul lagi');
 assert.doesNotMatch(markup({format: 'lucky', theme: 'shark'}, 31), /data-cta-like="mobile"/, 'tombol like hilang setelah LIKED_HOLD');
 
+for (const format of ['lucky', 'subscribe', 'emoji', 'emoji_question']) {
+  const scene = {
+    format, theme: 'shark', emoji: '😂',
+    from: 100,
+    stages: [{kind: 'like', from: 120, durationInFrames: 60, timing: 'word', triggerAt: 20}],
+    cues: [{kind: 'like', from: 140, word: 'like'}],
+  };
+  for (const cues of [scene.cues, []]) {
+    const props = {...scene, cues};
+    assert.doesNotMatch(markup(props, 27), /data-cta-like=/, `${format}: no heart 13 frames before tap`);
+    assert.match(markup(props, 28), /data-cta-heart="outline"/, `${format}: heart enters 12 frames before tap`);
+    assert.match(markup(props, 39), /data-cta-heart="outline"/);
+    assert.match(markup(props, 40), /data-cta-heart="filled"/);
+    assert.doesNotMatch(markup(props, 60), /data-cta-like=/, `${format}: post-tap hold unchanged`);
+  }
+}
+
 const chili = {format: 'lucky', theme: 'chili'};
 assert.doesNotMatch(markup(chili, 9), /data-sticker="chili"/);
 assert.match(markup(chili, 40), /<svg[^>]*data-sticker="chili"/);

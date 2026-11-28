@@ -7,8 +7,7 @@ import {MobileSubscribe} from './FaktaCuilSubscribe';
 import {Sticker} from './FaktaCuilStickers';
 import type {FaktaCuilSceneData} from './types';
 
-// Alur dari CTA tengah FaktaBor pJe_Qok8qDA: tombol like muncul di awal ajakan, di-tap di kata pemicu,
-// tahan ±0,7 detik (LIKED_HOLD), lalu stiker membesar. Visual like-nya versi HP (FaktaCuilLike.tsx, D-070).
+// Referensi urutan CTA tengah: FaktaBor pJe_Qok8qDA.
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const PILL_X = 540;
 const PILL_Y = 750; // ±39% tinggi frame

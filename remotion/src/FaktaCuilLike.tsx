@@ -10,6 +10,7 @@ const HEART = 'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c
 const RED = '#ff2d55';
 const BUTTON = 270;
 const ICON = 156;
+const TAP_LEAD = 12;
 const PARTICLE_COLORS = ['#ff2d55', '#ff8fab', '#ffd166'];
 // Sudut + jarak tetap (bukan random) biar render tiap frame sama persis.
 const PARTICLES = Array.from({length: 10}, (_, i) => ({angle: (i * 36 + 18) * (Math.PI / 180), dist: i % 2 ? 200 : 260}));
@@ -36,13 +37,13 @@ export const at = (x: number, y: number): React.CSSProperties => ({position: 'ab
 // Titik sentuh jari ala rekaman layar HP: masuk dari kanan bawah, ketekan di frame tap, lalu ripple.
 export const TouchTap: React.FC<{frame: number; clickAt: number; x: number; y: number}> = ({frame, clickAt, x, y}) => {
   const t = frame - clickAt;
-  if (frame < clickAt - 12 || t >= 8) return null;
-  const move = interpolate(frame, [clickAt - 12, clickAt - 1], [0, 1], {...clamp, easing: out});
+  if (t < -TAP_LEAD || t >= 8) return null;
+  const move = interpolate(t, [-TAP_LEAD, -1], [0, 1], {...clamp, easing: out});
   const ripple = interpolate(t, [0, 8], [45, 120], {...clamp, easing: out});
   return (
     <div data-cta-touch="true" style={{
       ...at(x + interpolate(move, [0, 1], [222, 0]), y + interpolate(move, [0, 1], [306, 0])),
-      opacity: interpolate(frame, [clickAt - 12, clickAt - 9, clickAt + 4, clickAt + 8], [0, 1, 1, 0], clamp),
+      opacity: interpolate(t, [-TAP_LEAD, -TAP_LEAD + 3, 4, 8], [0, 1, 1, 0], clamp),
     }}>
       {t >= 0 ? (
         <div style={{
@@ -61,9 +62,11 @@ export const TouchTap: React.FC<{frame: number; clickAt: number; x: number; y: n
 export const MobileLike: React.FC<{frame: number; clickAt: number; end: number; x: number; y: number}> = ({
   frame, clickAt, end, x, y,
 }) => {
-  const t = frame - clickAt; // < 0 sebelum tap
+  const start = Math.max(0, clickAt - TAP_LEAD);
+  if (frame < start) return null;
+  const t = frame - clickAt;
   const liked = t >= 0;
-  const enter = interpolate(frame, [0, 4, 7], [0.4, 1.08, 1], clamp);
+  const enter = interpolate(frame - start, [0, 4, 7], [0.4, 1.08, 1], clamp);
   const exit = interpolate(frame, [end - 3, end], [1, 0], clamp);
   const bob = liked ? 0 : Math.sin(frame / 5) * 6;
   // Hati ketekan pas jari nyentuh, lalu mantul lebih besar dari semula sebelum balik normal.
