@@ -83,3 +83,17 @@ def test_box_words_keep_timing_of_word_style():
     key = lambda c: (c["from"], c["durationInFrames"], c["color"])  # noqa: E731
     assert [key(c) for c in box["captions"]] == [key(c) for c in word["captions"]]
     assert [c["text"].upper() for c in box["captions"]] == [c["text"] for c in word["captions"]]
+
+
+def test_caption_fonts_in_remotion_markup():
+    import shutil
+    import subprocess
+    from pathlib import Path
+
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("Node dibutuhkan untuk tes markup Remotion")
+        return
+    remotion = Path(__file__).resolve().parents[1] / "remotion"
+    result = subprocess.run([node, "tests/caption-fonts.cjs"], cwd=remotion, capture_output=True, text=True)
+    assert result.returncode == 0, result.stdout + result.stderr

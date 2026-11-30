@@ -18,7 +18,7 @@ Jangan lompatin checkpoint. Di tiap checkpoint, berhenti dan bilang ke Akmal per
 - Naskah wajib `"narration_mode": "faktacuil"`. Tanpa itu pipeline nolak.
 - Source tetap video Inggris. Agent nerjemahin + nulis ulang ke bahasa Indonesia santai.
 - Nggak ada card countdown, panah/lingkaran, emoji, intro, flash, dan SFX hook. Yang tetap: SFX transisi dan blur teks klip.
-- Caption 1 kata, font Arimo Bold (D-070), kata `keyword` kuning (`#FFC53D`). Opsi tes: `"caption_style": "box"` (D-069), lihat di bawah `cta_quiz`.
+- Caption default 1 kata pakai Fredoka Bold (D-072), kata `keyword` kuning (`#FFC53D`). Mode opt-in `"caption_style": "box"` tetap Arimo Bold (D-069), lihat di bawah `cta_quiz`.
 - Watermark bawaan render: logo + nama FaktaCuil di tengah atas, opacity 64%, tanpa pill. Tidak tampil di MayzFact.
 - CTA opsional (D-061): `lucky`/`subscribe` di tengah, `emoji`/`emoji_question` di akhir, atau kuis hitung kata di akhir. Kuis bisa digabung dengan CTA tengah, bukan CTA emoji.
 - BGM 1 lagu sepanjang video, dari folder lokal.
