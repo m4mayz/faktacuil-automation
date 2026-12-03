@@ -614,6 +614,8 @@ Keputusan penting project mayzfact-automation. Detail teknis Fase 1 ada di [`doc
 
 ## D-055 — 2026-11-12 — Slot FaktaCuil pindah ke 08.00 & 12.00 WIB
 
+- **Status:** diganti D-073.
+
 - **Status:** accepted; `master`.
 - **Data:** 78 video publik `@faktabor` hampir semua diupload 07.00–09.00 WIB (08.00 = 42 video, 07.00 = 15, 09.00 = 10), 1 video/hari. Slot lama FaktaCuil (12.00 & 18.00) nggak nyamain jendela itu.
 - **Keputusan:** `faktacuil_slot_hours = (8, 12)` — pagi ikut jendela kompetitor, siang buat video kedua. MayzFact (01.00/04.00) nggak berubah; audiensnya beda pasar.
@@ -738,3 +740,14 @@ Keputusan penting project mayzfact-automation. Detail teknis Fase 1 ada di [`doc
 
 - Akmal pilih Fredoka Bold lagi untuk default FaktaCuil satu kata. Mode `box` tetap Arimo Bold. Timing, animasi, ukuran, dan watermark nggak berubah. Render ulang pakai timeline lama; nggak perlu bikin ulang suara atau klip.
 
+## D-073: Slot FaktaCuil pindah ke 12.00 & 17.00 WIB
+
+- Akmal minta jam tayang FaktaCuil jadi 12.00 dan 17.00 WIB (sebelumnya 08.00 & 12.00, D-055). `faktacuil_slot_hours = (12, 17)`, tetap maksimal 2 video per hari.
+- Data 3 Des 2026: median views 12 video jam 08.00 ±29rb, 7 video jam 12.00 ±28,5rb. 96% views dari feed Shorts, jadi jam tayang belum kelihatan ngaruh; ini keputusan Akmal, bukan hasil data.
+- Video yang udah terjadwal nggak dipindah (geko 4 Des tetap 08.00). Slot MayzFact (01.00/04.00) nggak berubah.
+
+## D-074: Keyword tren pencarian masuk metadata FaktaCuil
+
+- "Penelusuran teratas" cuma ada di app YouTube Studio HP (tab Tren lama); di Studio desktop tab-nya udah jadi Riset tanpa daftar keyword, dan API juga nggak nyediain. Akmal nyalin keyword yang dia simpan ke `assets/channels/faktacuil/search-trends.txt` secara manual.
+- Agent baca file itu pas nulis `upload.json`: keyword yang nyambung sama topik masuk tags, boleh juga ke judul/deskripsi kalau natural (Akmal 2026-12-03). Kata umum tanpa topik (kerjanya, beberapa, alasanmu) di-skip.
+- Nggak ada perubahan code; validasi `upload.json` tetap.

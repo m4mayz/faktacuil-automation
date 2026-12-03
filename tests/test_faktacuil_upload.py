@@ -95,7 +95,7 @@ def test_next_slot_cli_faktacuil_skips_faktacuil_uploads_only(monkeypatch, tmp_p
     second = capsys.readouterr().out.strip()
     cli.main(["next-slot", "--channel", "mayzfact"])
     mayz = capsys.readouterr().out.strip()
-    assert second != first and second.endswith(("08:00", "12:00"))
+    assert second != first and second.endswith(("12:00", "17:00"))
     assert mayz.endswith(("01:00", "04:00"))  # slot MayzFact nggak keblok upload FaktaCuil
 
 
@@ -226,6 +226,6 @@ def test_secret_not_in_repr():
 
 def test_settings_defaults_and_env_field():
     s = Settings()
-    assert (s.faktacuil_slot_hours, s.faktacuil_youtube_channel_id, s.youtube_token_json_faktacuil) == ((8, 12), "UCsEAAYtfNZis0dB5TkxtKQA", "")
+    assert (s.faktacuil_slot_hours, s.faktacuil_youtube_channel_id, s.youtube_token_json_faktacuil) == ((12, 17), "UCsEAAYtfNZis0dB5TkxtKQA", "")
     assert "YOUTUBE_TOKEN_JSON_FAKTACUIL" in ENV_FIELDS
     assert settings_from_env({"YOUTUBE_TOKEN_JSON_FAKTACUIL": "T2"}).youtube_token_json_faktacuil == "T2"

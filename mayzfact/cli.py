@@ -48,7 +48,7 @@ def build_parser() -> argparse.ArgumentParser:
     login.add_argument("platform", choices=["youtube"])
     login.add_argument("--channel", choices=["faktacuil", "mayzfact"], default=DEFAULT_CHANNEL,
                        help="Default FaktaCuil")
-    next_slot = sub.add_parser("next-slot", help="Slot jadwal YouTube kosong berikutnya (FaktaCuil: 08.00/12.00 WIB)")
+    next_slot = sub.add_parser("next-slot", help="Slot jadwal YouTube kosong berikutnya (FaktaCuil: 12.00/17.00 WIB)")
     next_slot.add_argument("--channel", choices=["faktacuil", "mayzfact"], default=DEFAULT_CHANNEL,
                            help="Default FaktaCuil")
     upload = sub.add_parser("upload", help="Upload final.mp4 ke YouTube sebagai video terjadwal")

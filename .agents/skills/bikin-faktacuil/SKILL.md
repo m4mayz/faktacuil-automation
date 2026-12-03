@@ -215,6 +215,7 @@ Tulis `runs/<id>/upload.json`. Cuma format judul yang berubah (D-063); deskripsi
 - **description:** 2–4 kalimat bahasa Indonesia: ulang hook, kasih jawaban singkat, tutup pakai kalimat seru atau pertanyaan + 1 emoji yang nyambung (misal 🇯🇵). Terus baris baru, hashtag: `#faktaunik #faktamenarik`, 3–8 hashtag topik huruf kecil (`#jepang #rumahjepang #arsitektur`), terus `#shorts #shortvideo #youtubeshorts #fyp #viral #viralshorts`. Maksimal 5000 byte, tanpa `<` `>`.
 - **tags:** wajib diisi (Akmal, beda dari FaktaBor): tags bahasa Indonesia, topik + frasa pencarian (`fakta unik`, `rumah jepang`, `rumah tahan gempa`, …), total ≤450 karakter.
 - **category_id:** `"22"` (People & Blogs), sama kayak FaktaBor.
+- **Keyword tren (D-074):** baca `assets/channels/faktacuil/search-trends.txt` (baris `#` = komentar). Keyword yang nyambung sama topik video masuk ke tags, boleh juga ke judul atau deskripsi kalau kalimatnya tetap natural. Yang nggak nyambung jangan dipaksa. File ini diisi manual sama Akmal dari app YouTube Studio HP; jangan diubah kecuali Akmal minta.
 
 ## 9. Jadwal dan upload
 
@@ -223,7 +224,7 @@ uv run mayzfact next-slot --channel faktacuil
 uv run mayzfact upload <id> --at "<YYYY-MM-DD HH:MM>"
 ```
 
-- Slot FaktaCuil **08.00 dan 12.00 WIB**, maksimal 2 video per hari (Akmal 2026-11-12: ikut jendela upload FaktaBor 07.00-09.00). Upload nggak tentu tiap hari, jadi pakai slot kosong berikutnya tanpa nanya Akmal, terus kabarin jam tayangnya setelah upload (D-037). Slot FaktaCuil dan MayzFact (01.00/04.00) saling terpisah.
+- Slot FaktaCuil **12.00 dan 17.00 WIB**, maksimal 2 video per hari (Akmal 2026-12-03, D-073). Upload nggak tentu tiap hari, jadi pakai slot kosong berikutnya tanpa nanya Akmal, terus kabarin jam tayangnya setelah upload (D-037). Slot FaktaCuil dan MayzFact (01.00/04.00) saling terpisah.
 - `upload` baca `narration_mode` dari `script.json` dan otomatis pakai token + channel FaktaCuil. Jangan tambah flag.
 - Sebelum `videos().insert`, kode ngecek akun yang login beneran channel FaktaCuil. Upload nggak bisa ditarik, jadi cek ini wajib.
 - Error "Belum login channel FaktaCuil" atau "Token YouTube ditolak": minta Akmal jalanin `uv run mayzfact login youtube --channel faktacuil` (browser kebuka), terus ulang.

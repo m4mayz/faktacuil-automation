@@ -68,7 +68,7 @@ uv run mayzfact run <id> --from render                # render final.mp4 (5–8 
 uv run mayzfact login youtube                         # login Google untuk FaktaCuil (YOUTUBE_TOKEN_JSON_FAKTACUIL)
 uv run mayzfact voices                                # list voice ElevenLabs di akun
 uv run mayzfact voice-sample <voice_id> --name <slug>  # sampel suara FaktaCuil, pakai kredit; nolak nimpa file
-uv run mayzfact next-slot                             # slot kosong FaktaCuil (08.00/12.00 WIB)
+uv run mayzfact next-slot                             # slot kosong FaktaCuil (12.00/17.00 WIB)
 uv run mayzfact upload <id> --at "YYYY-MM-DD HH:MM"  # upload terjadwal, jam WIB
 uv run mayzfact upload <id> --now                     # langsung public (cuma kalau Akmal minta)
 cd remotion && npx remotion studio src/index.ts --public-dir=../runs/<id> --props=../runs/<id>/timeline.json --port=3000 --no-open
