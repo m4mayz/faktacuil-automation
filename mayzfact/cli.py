@@ -38,8 +38,8 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--from", dest="from_step", choices=ALL_STEPS, help="Ulang dari step ini (source/tts dikunci kalau voice.mp3 udah ada)")
     run.add_argument("--no-render", action="store_true", help="Berhenti setelah timeline.json, buat review di Remotion Studio")
     run.add_argument("--mode", choices=["faktacuil", "top3"], help="Default FaktaCuil; top3 hanya untuk MayzFact legacy")
-    run.add_argument("--fps", type=int, choices=[30, 60], default=30,
-                     help="60 = versi final FaktaCuil: klip diinterpolasi RIFE, harus bareng step fetch")
+    run.add_argument("--fps", type=int, choices=[30, 60], default=None,
+                     help="Default: FaktaCuil 60 (klip diinterpolasi RIFE) kalau step fetch jalan, selain itu 30")
     check = sub.add_parser("check-script", help="Cek runs/<id>/script.json yang ditulis agent")
     check.add_argument("video", help="Video ID atau URL YouTube source")
     sub.add_parser("voices", help="List voice ElevenLabs di akun lu")

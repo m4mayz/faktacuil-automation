@@ -23,7 +23,7 @@ def test_cli_passes_flags_to_pipeline(monkeypatch, tmp_path, capsys):
     monkeypatch.setattr(cli, "run_pipeline", fake_run)
     assert cli.main(["run", "https://youtu.be/i2xag_1OJfM", "--mode", "faktacuil"]) == 0
     assert seen == {"video": "https://youtu.be/i2xag_1OJfM", "from_step": None, "no_render": False,
-                    "mode": "faktacuil", "fps": 30}
+                    "mode": "faktacuil", "fps": None}
     assert "Selesai:" in capsys.readouterr().out
     assert cli.main(["run", "i2xag_1OJfM", "--from", "fetch", "--fps", "60"]) == 0
     assert (seen["from_step"], seen["fps"]) == ("fetch", 60)

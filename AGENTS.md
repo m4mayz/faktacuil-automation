@@ -65,7 +65,7 @@ uv run mayzfact tunnel 3000                           # tunnel ngrok ber-passwor
 uv run mayzfact run <id> --from fetch --no-render     # download + potong klip, terus timeline
 uv run mayzfact run <id> --from timeline --no-render  # bikin ulang timeline aja
 uv run mayzfact run <id> --from render                # render final.mp4 (5–8 menit)
-uv run mayzfact run <id> --from fetch --fps 60        # versi final FaktaCuil setelah preview dioke: klip 60fps pakai RIFE, render 60fps (D-076)
+uv run mayzfact run <id> --from fetch                 # FaktaCuil otomatis 60fps + RIFE, preview = final (D-078); --fps 30 cuma buat preview kilat
 uv run mayzfact login youtube                         # login Google untuk FaktaCuil (YOUTUBE_TOKEN_JSON_FAKTACUIL)
 uv run mayzfact voices                                # list voice ElevenLabs di akun
 uv run mayzfact voice-sample <voice_id> --name <slug>  # sampel suara FaktaCuil, pakai kredit; nolak nimpa file
@@ -111,7 +111,7 @@ cd remotion && npx tsc --noEmit -p .
 
 ### Review video
 
-- Akmal nggak review di Remotion Studio (D-035). Habis fetch + timeline langsung render, terus kirim preview 720p (`runs/<id>/preview.mp4`) ke Akmal. Revisi dikerjain setelah dia nonton preview, terus render ulang. Preview dan revisi 30fps; versi 60fps baru dibikin setelah Akmal oke, sebelum upload (D-076).
+- Akmal nggak review di Remotion Studio (D-035). Habis fetch + timeline langsung render, terus kirim preview 720p (`runs/<id>/preview.mp4`) ke Akmal. Revisi dikerjain setelah dia nonton preview, terus render ulang. FaktaCuil langsung 60fps dari fetch pertama, jadi master yang dipreview itu juga yang di-upload (D-078).
 - Upload setelah Akmal oke video-nya, langsung ke slot kosong berikutnya tanpa nanya jam (D-037).
 - Cek `git diff remotion/src` sebelum render.
 - Kalau Akmal minta Studio lagi: Studio cuma baca `--props` pas start (kalau `timeline.json` berubah, matiin dulu proses lama di port 3000, baru start lagi), toggle layer bisa nulis ke `remotion/src/`, dan jangan nyetir Studio Akmal pakai browser automation.

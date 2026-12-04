@@ -768,3 +768,10 @@ Keputusan penting project mayzfact-automation. Detail teknis Fase 1 ada di [`doc
 - Render: kalau `tts.json` punya `voice_speed`, render 1×, jadi klip nggak dipercepat dan nggak ada frame kebuang di 60fps. Run lama tanpa `voice_speed` tetap dipercepat di render kayak D-038.
 - Audio mentah di `voice.incoming.*` nggak ditimpa (hasil cepat ditulis ke `voice.sped.*` dulu), jadi retry nggak mempercepat dua kali.
 - Akibatnya ganti speed per run sekarang butuh suara diproses ulang (step tts), bukan cuma `--from render`. `max_shot_seconds` sekarang berlaku ke durasi final.
+
+## D-078: FaktaCuil langsung 60fps, preview = final
+
+- Akmal (2026-12-05): daripada render 2 kali (preview 30fps, terus final 60fps), preview langsung pakai versi final.
+- Ukuran di Short bola golf (36CcGS7-3sI): preview 30fps ±4,3 menit (TTS-fetch-timeline ±3,2 + render/export ±1,1), final 60fps RIFE ±6,5 menit (fetch 275 dtk + render 118 dtk). Dua kali render ±11 menit, sekali 60fps ±6,5 menit.
+- `run --fps` default `None`: FaktaCuil yang ikut step fetch jadi 60, selain itu 30 (Top 3 tetap 30, `--from timeline/render` ikut fps klip yang udah ada). `--fps 30` masih bisa buat preview kilat.
+- Ganti D-076 bagian "preview tetap 30fps". Revisi klip sekarang lebih lama (fetch pakai RIFE), revisi timeline/caption tetap cepat.

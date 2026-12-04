@@ -220,16 +220,12 @@ Tulis `runs/<id>/upload.json`. Cuma format judul yang berubah (D-063); deskripsi
 
 ## 9. Versi final 60fps, jadwal, dan upload
 
-Preview dan revisi tetap 30fps biar cepat. Setelah Akmal oke preview, bikin versi final 60fps (D-076), jalanin di background (±15–20 menit):
+Sejak D-078 FaktaCuil langsung 60fps: tiap `run` yang ikut step fetch (termasuk `short_ops.py review`) otomatis `--fps 60`, jadi `final.mp4` yang dipreview itu juga yang di-upload. Nggak ada render kedua setelah preview oke. Ukuran di Short bola golf: fetch RIFE 15 shot ±4,6 menit, render ±2 menit.
 
-```bash
-uv run mayzfact run <id> --from fetch --fps 60
-```
-
-- Fetch motong ulang semua klip di 60fps. Frame sisipan dibikin RIFE, jadi gerakan klip (termasuk slow-mo) mulus kayak "Optical flow" CapCut. Timeline dan render ikut 60fps, dan timing caption/CTA sama persis kayak preview.
+- Fetch motong semua klip di 60fps. Frame sisipan dibikin RIFE, jadi gerakan klip (termasuk slow-mo) mulus kayak "Optical flow" CapCut. Timeline dan render ikut 60fps, dan timing caption/CTA sama persis kayak preview.
 - Kalau log fetch punya baris `RIFE nggak dipakai di N dari M shot: <alasan>`, sampein ke Akmal sebelum upload. Shot itu tetap 60fps, tapi framenya dobel, jadi geraknya kayak 30fps. Run tetap jalan.
-- Cek `final.mp4` beneran 60fps: `ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 runs/<id>/final.mp4` harus `60/1`. Preview ulang nggak perlu, kecuali Akmal minta.
-- Revisi setelah versi 60: `--from timeline` tetap 60fps karena klipnya udah 60. Buat preview cepat lagi, pakai `--from fetch` (default 30fps, link diambil dari cache), terus ulang langkah ini setelah oke.
+- Cek `final.mp4` beneran 60fps: `ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 runs/<id>/final.mp4` harus `60/1`. Cek ini sebelum kirim preview.
+- Revisi: `--from timeline`/`--from render` tetap 60fps karena klipnya udah 60. Revisi klip (`--from fetch`) jalanin RIFE lagi. `--fps 30` cuma kalau Akmal minta preview kilat, dan habis oke harus `--from fetch` ulang tanpa flag sebelum upload.
 
 ```bash
 uv run mayzfact next-slot --channel faktacuil

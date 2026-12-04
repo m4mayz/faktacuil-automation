@@ -370,3 +370,29 @@ def test_pipeline_speeds_up_voice_in_tts_step(world):
     run_pipeline(VIDEO_ID, settings=settings, deps=world.deps, runs_dir=world.runs, no_render=True, **QUIET)
     tts = read_json(RunPaths(world.runs / VIDEO_ID).tts_json)
     assert tts["voice_speed"] == pytest.approx(1.1)
+
+
+def _capture_fps(world, monkeypatch, **kwargs):
+    seen = []
+
+    def fake_real_deps(settings):
+        seen.append(settings.video_fps)
+        return world.deps
+
+    monkeypatch.setattr(pipeline, "real_deps", fake_real_deps)
+    settings = Settings(elevenlabs_api_keys=("k",), faktacuil_tts_provider="elevenlabs", faktacuil_elevenlabs_voice_id="V")
+    run_pipeline(VIDEO_ID, settings=settings, runs_dir=world.runs, no_render=True, **QUIET, **kwargs)
+    return seen[-1]
+
+
+def test_faktacuil_fetch_defaults_to_60fps(world, monkeypatch):
+    write_faktacuil_run(RunPaths(world.runs / VIDEO_ID))
+    assert _capture_fps(world, monkeypatch) == 60
+    assert _capture_fps(world, monkeypatch, from_step="fetch") == 60
+
+
+def test_faktacuil_without_fetch_and_explicit_30_stay_30fps(world, monkeypatch):
+    write_faktacuil_run(RunPaths(world.runs / VIDEO_ID))
+    _capture_fps(world, monkeypatch)
+    assert _capture_fps(world, monkeypatch, from_step="timeline") == 30
+    assert _capture_fps(world, monkeypatch, from_step="fetch", fps=30) == 30

@@ -304,7 +304,7 @@ def run_pipeline(
     from_step: str | None = None,
     no_render: bool = False,
     mode: str | None = None,
-    fps: int = 30,
+    fps: int | None = None,
     deps: Deps | None = None,
     runs_dir: Path = RUNS_DIR,
     log: Callable[[str], None] = print,
@@ -322,6 +322,9 @@ def run_pipeline(
     mode = mode or DEFAULT_CHANNEL
     if paths.script_json.exists():
         mode = load_script(paths).narration_mode
+    if fps is None:
+        # FaktaCuil langsung 60fps biar preview = final (D-078); tanpa step fetch klipnya udah jadi, jadi ikut yang ada.
+        fps = 60 if mode == "faktacuil" and "fetch" in steps else 30
     if fps not in (30, 60):
         raise PipelineError("config", "fps harus 30 atau 60")
     if fps != 30:

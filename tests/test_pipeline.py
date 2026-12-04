@@ -588,3 +588,8 @@ def test_fps_60_only_for_faktacuil(world):
     with pytest.raises(PipelineError, match="fps"):
         run(world, from_step="fetch", fps=45)
     assert world.renders == 1
+
+
+def test_top3_default_fps_stays_30(world):
+    start(world)
+    run(world, from_step="fetch", no_render=True)

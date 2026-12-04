@@ -730,7 +730,7 @@
 - **Updated:** 2026-12-04.
 - **Branch:** `fase-fps60`. Spec `docs/superpowers/specs/2026-12-04-fps60-design.md`, plan `docs/superpowers/plans/2026-12-04-fps60.md`, keputusan D-076.
 - **Selesai:**
-  - `mayzfact run <id> --from fetch --fps 60` (FaktaCuil aja, wajib bareng step fetch). Preview dan revisi tetap 30fps.
+  - `mayzfact run <id> --from fetch --fps 60` (FaktaCuil aja, wajib bareng step fetch). Sejak D-078 default FaktaCuil langsung 60fps (preview = final).
   - Fetch: klip video dipotong ulang di 60fps. Kalau fps source × speed < 60, frame disisipin RIFE (`mayzfact/rife.py`, `rife-ncnn-vulkan` model `rife-v4.6`). Kalau RIFE nggak ketemu atau error, klip tetap 60fps pakai frame dobel. `clips.json` nyimpen `fps`, plus `interpolated`/`interpolate_note` per shot video, dan fetch nge-log 1 baris ringkasan.
   - Timeline: `scale_frames` ngali 2 field frame dari allowlist. Field mirip frame yang belum dikenal bikin error. fps diambil dari `clips.json`.
   - Remotion: `useTimeBase()` (`remotion/src/timeBase.ts`), dipakai di `ShotView`, `Intro`, `Overlays`, `Captions` (FaktaCuil), `BoxCaptions`, dan `FaktaCuilCta`. Lottie emoji CTA pakai `playbackRate` 1/2.
