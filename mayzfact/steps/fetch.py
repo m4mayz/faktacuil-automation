@@ -22,6 +22,7 @@ from mayzfact.manual.links import (
 from mayzfact.manual.obtain import cache_key, media_kind
 from mayzfact.media import downscale_factor
 from mayzfact.photo import normalize_photo
+from mayzfact.rife import Runner
 from mayzfact.store import RunPaths, write_json_atomic
 
 LOW_TEXT_SCORE = 0.10
@@ -50,7 +51,7 @@ def _message(exc: Exception) -> str:
 
 def normalize_local(
     index: int, start_s: float, end_s: float, raw: Path, kind: str, offset_s: float, paths: RunPaths, fg_min_ratio: float,
-    speed: float = 1.0, audio: bool = False
+    speed: float = 1.0, audio: bool = False, fps: int = 30, rife: Runner | None = None
 ) -> dict:
     """File lokal → clips/shot_XX. Video dipotong di sekitar offset_s (tengah window source), dibatasi biar nggak lewat ujung file."""
     duration_s = end_s - start_s
@@ -63,9 +64,9 @@ def normalize_local(
                 raise PipelineError("clips", f"video cuma {total:.1f} detik, shot butuh {src_s:.1f}")
             start = min(max(0.0, offset_s - src_s / 2), total - src_s - 0.2)
             dest = paths.clips_dir / f"shot_{index + 1:02d}.mp4"
-            normalize_video(raw, dest, start_s=start, duration_s=src_s + 0.2,
-                            scale=downscale_factor(info["width"], info["height"], fg_min_ratio), speed=speed,
-                            audio=audio)
+            reason = normalize_video(raw, dest, start_s=start, duration_s=src_s + 0.2,
+                                     scale=downscale_factor(info["width"], info["height"], fg_min_ratio), speed=speed,
+                                     audio=audio, fps=fps, rife=rife)
             out = probe(dest, "clips")
             width, height = out["width"], out["height"]
         else:
@@ -73,7 +74,12 @@ def normalize_local(
             width, height = normalize_photo(raw, dest, fg_min_ratio=fg_min_ratio)
     except (OSError, ValueError, KeyError) as exc:
         raise PipelineError("clips", f"{raw.name} gagal diproses: {exc}") from exc
-    return {"kind": kind, "file": f"clips/{dest.name}", "width": width, "height": height}
+    out = {"kind": kind, "file": f"clips/{dest.name}", "width": width, "height": height}
+    if kind == "video" and fps > 30:
+        out["interpolated"] = reason is None
+        if reason:
+            out["interpolate_note"] = reason
+    return out
 
 
 def _target(shot: dict, paths: RunPaths, encoder: Encoder) -> tuple[np.ndarray, float]:
@@ -187,8 +193,18 @@ class Progress:
         self.save()
 
 
+def _finish(clips: list[dict], fps: int, progress: Progress) -> dict:
+    """Isi clips.json; fallback RIFE dicatat satu baris biar agent bisa lapor ke Akmal."""
+    cut = [c for c in clips if "interpolated" in c and not c.get("reused")]
+    failed = [c for c in cut if not c["interpolated"]]
+    if failed:
+        notes = "; ".join(sorted({c.get("interpolate_note", "") for c in failed}))
+        progress.log(f"[fetch] RIFE nggak dipakai di {len(failed)} dari {len(cut)} shot: {notes}")
+    return {"fps": fps, "shots": sorted(clips, key=lambda clip: clip["index"])}
+
+
 def _continuous(group: dict, shots: list[dict], source: Source, paths: RunPaths, encoder: Encoder,
-                fg_min_ratio: float, progress: Progress) -> dict | None:
+                fg_min_ratio: float, progress: Progress, fps: int = 30, rife: Runner | None = None) -> dict | None:
     """Hook dengan 1 video: diputer nyambung sepanjang semua shot hook, nggak dipotong-potong.
 
     Titik mulai = kolom Mulai, kalau kosong detik 0 (D-042). Skor = rata-rata kemiripan tengah tiap shot vs ref-nya,
@@ -209,7 +225,7 @@ def _continuous(group: dict, shots: list[dict], source: Source, paths: RunPaths,
     head = shots[0]
     volume = source.entry.get("volume")  # semua shot hook entry-nya sama, jadi volumenya juga sama
     out = normalize_local(head["index"], first, last, source.path, "video", start + span / 2, paths, fg_min_ratio,
-                          audio=volume is not None)
+                          audio=volume is not None, fps=fps, rife=rife)
     url = source.entry.get("url")
     progress.data["shots_done"] += len(shots)
     progress.log(f"[fetch] shot {head['index'] + 1}-{shots[-1]['index'] + 1} ({group['label']}): 1 video nyambung, skor {score:.3f} dari detik {start:.1f}")
@@ -225,7 +241,8 @@ def _continuous(group: dict, shots: list[dict], source: Source, paths: RunPaths,
 
 def _run_group(group: dict, shots: list[dict], entries: list[dict], obtain: Callable[[dict, Path], list[Path]],
                paths: RunPaths, encoder: Encoder, fg_min_ratio: float, progress: Progress,
-               shown: dict[Path, list[tuple[float, float]]]) -> tuple[list[dict], list[str]]:
+               shown: dict[Path, list[tuple[float, float]]], fps: int = 30,
+               rife: Runner | None = None) -> tuple[list[dict], list[str]]:
     sources: list[Source] = []
     errors = []
     for line, entry in enumerate(entries, 1):
@@ -244,7 +261,7 @@ def _run_group(group: dict, shots: list[dict], entries: list[dict], obtain: Call
     clips, warnings = [], []
     progress.update(current=f"{group['label']}: milih potongan")
     if group["id"] == "hook" and len(sources) == 1 and sources[0].kind == "video":
-        clip = _continuous(group, shots, sources[0], paths, encoder, fg_min_ratio, progress)
+        clip = _continuous(group, shots, sources[0], paths, encoder, fg_min_ratio, progress, fps, rife)
         if clip is not None:
             return [clip], warnings
     for shot in shots:
@@ -268,7 +285,7 @@ def _run_group(group: dict, shots: list[dict], entries: list[dict], obtain: Call
         if source.entry.get("start_s") is None and score < low:
             warnings.append(f"shot {number} skor rendah ({score:.2f})")
         out = normalize_local(shot["index"], shot["start_s"], shot["end_s"], source.path, source.kind,
-                              start + duration / 2, paths, fg_min_ratio)
+                              start + duration / 2, paths, fg_min_ratio, fps=fps, rife=rife)
         url = source.entry.get("url")
         clips.append({
             "index": shot["index"], "beat": shot["beat"], "start_s": shot["start_s"], "end_s": shot["end_s"], **out,
@@ -290,6 +307,8 @@ def run_fetch(
     encoder: Encoder | Any,
     fg_min_ratio: float,
     log: Callable[[str], None] = print,
+    fps: int = 30,
+    rife: Runner | None = None,
 ) -> dict:
     links = load_links(paths.links_json)
     paths.clips_dir.mkdir(parents=True, exist_ok=True)
@@ -345,7 +364,8 @@ def run_fetch(
                             if len(srcs) == 1 and srcs[0].kind == "video":
                                 for src in srcs:
                                     src.used = shown.setdefault(src.path, [])
-                                clip = _continuous(group, g_shots, srcs[0], paths, encoder, fg_min_ratio, progress)
+                                clip = _continuous(group, g_shots, srcs[0], paths, encoder, fg_min_ratio, progress,
+                                                   fps, rife)
                                 if clip is not None:
                                     clips.append(clip)
                                     group_status[gid] = {"state": "ok", "message": ""}
@@ -421,7 +441,7 @@ def run_fetch(
                         volume = entry.get("volume") if source.kind == "video" else None
                         out = normalize_local(s["index"], s["start_s"], s["end_s"], source.path, source.kind,
                                               start + duration / 2, paths, fg_min_ratio, speed=speed,
-                                              audio=volume is not None)
+                                              audio=volume is not None, fps=fps, rife=rife)
                         url = source.entry.get("url")
                         clips.append({
                             "index": s["index"], "beat": s["beat"], "start_s": s["start_s"], "end_s": s["end_s"],
@@ -462,7 +482,7 @@ def run_fetch(
                 raise AwaitingInput(
                     "fetch", f"{len(problems)} shot perlu diisi/diganti: {', '.join(problems)}. Buka: mayzfact brief {paths.root.name}"
                 )
-            data = {"shots": sorted(clips, key=lambda clip: clip["index"])}
+            data = _finish(clips, fps, progress)
             write_json_atomic(paths.clips_json, data)
             progress.update(state="done", current="")
         finally:
@@ -487,7 +507,7 @@ def run_fetch(
                 continue
             try:
                 group_clips, warnings = _run_group(group, [shots[i] for i in group["shots"]], links["groups"][gid],
-                                                   obtain, paths, encoder, fg_min_ratio, progress, shown)
+                                                   obtain, paths, encoder, fg_min_ratio, progress, shown, fps, rife)
             except Exception as exc:
                 status[gid] = {"state": "error", "message": _message(exc)[:600]}
                 problems.append(group["label"])
@@ -507,7 +527,7 @@ def run_fetch(
             raise AwaitingInput(
                 "fetch", f"{len(problems)} kelompok perlu diisi/diganti: {', '.join(problems)}. Buka: mayzfact brief {paths.root.name}"
             )
-        data = {"shots": sorted(clips, key=lambda clip: clip["index"])}
+        data = _finish(clips, fps, progress)
         write_json_atomic(paths.clips_json, data)
         progress.update(state="done", current="")
     finally:
