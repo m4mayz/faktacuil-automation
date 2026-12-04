@@ -33,11 +33,12 @@ def long_mp3(media_dir) -> Path:
 
 @pytest.fixture(scope="session")
 def make_video(media_dir):
-    def _make(width: int, height: int, seconds: float = 2.0, name: str | None = None) -> Path:
-        path = media_dir / (name or f"video_{width}x{height}_{seconds}.mp4")
+    def _make(width: int, height: int, seconds: float = 2.0, name: str | None = None, rate: str = "30") -> Path:
+        suffix = "" if rate == "30" else f"_r{rate.replace('/', '-')}"
+        path = media_dir / (name or f"video_{width}x{height}_{seconds}{suffix}.mp4")
         if not path.exists():
             _ffmpeg(
-                "-f", "lavfi", "-i", f"testsrc2=size={width}x{height}:rate=30:duration={seconds}",
+                "-f", "lavfi", "-i", f"testsrc2=size={width}x{height}:rate={rate}:duration={seconds}",
                 "-f", "lavfi", "-i", f"sine=duration={seconds}",
                 "-shortest", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", str(path),
             )
