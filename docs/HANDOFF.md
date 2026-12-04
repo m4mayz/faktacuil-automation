@@ -724,3 +724,24 @@
   - FaktaCuil: `source_shots` di `plan.json` (2 frame acak per shot `source.mp4`, seed `video_id`, maks 60 shot nyebar sampai terakhir, simpan `t` per frame), kartu "Frame referensi source" ketutup default di brief, `missing_frames` dilewat buat FaktaCuil, `narration_mode` ditulis di `plan.json`. Top3 nggak berubah (`ref_frames` per shot tetap).
 - **Verifikasi:** `uv run pytest -q` 874 passed, 6 failed, 3 skipped, 4 deselected — 6 failure lama yang sama (2 golden top3, panah FaktaCuil tanpa model, 2 overlay pipeline, node CTA karena `remotion/node_modules` belum ada di worktree ini). Ruff F/I bersih buat file yang diubah; `node --check` JS hasil render OK.
 - **Belum dites:** brief dari HP lewat ngrok/LAN; perilaku preview di browser (nutup pas link ganti, `playbackRate` + loop speed, "Dari preview" saat speed ≠ 1, select foto disabled); render satu short FaktaCuil dengan klip ber-speed. QA/browser diatur lead.
+
+# Handoff — Versi final 60fps + RIFE (D-076)
+
+- **Updated:** 2026-12-04.
+- **Branch:** `fase-fps60`. Spec `docs/superpowers/specs/2026-12-04-fps60-design.md`, plan `docs/superpowers/plans/2026-12-04-fps60.md`, keputusan D-076.
+- **Selesai:**
+  - `mayzfact run <id> --from fetch --fps 60` (FaktaCuil aja, wajib bareng step fetch). Preview dan revisi tetap 30fps.
+  - Fetch: klip video dipotong ulang di 60fps. Kalau fps source × speed < 60, frame disisipin RIFE (`mayzfact/rife.py`, `rife-ncnn-vulkan` model `rife-v4.6`). Kalau RIFE nggak ketemu atau error, klip tetap 60fps pakai frame dobel. `clips.json` nyimpen `fps`, plus `interpolated`/`interpolate_note` per shot video, dan fetch nge-log 1 baris ringkasan.
+  - Timeline: `scale_frames` ngali 2 field frame dari allowlist. Field mirip frame yang belum dikenal bikin error. fps diambil dari `clips.json`.
+  - Remotion: `useTimeBase()` (`remotion/src/timeBase.ts`), dipakai di `ShotView`, `Intro`, `Overlays`, `Captions` (FaktaCuil), `BoxCaptions`, dan `FaktaCuilCta`. Lottie emoji CTA pakai `playbackRate` 1/2.
+  - Render: speed-up `-r` ngikutin fps timeline.
+  - Fix dari review: target frame RIFE ngikutin frame yang beneran keekstrak, error ffmpeg di jalur RIFE jatuh ke frame dobel, VFR pakai rate yang lebih rapat, dan warna klip RIFE di-encode + di-tag BT.709.
+- **Verifikasi:**
+  - Test kesetaraan still (`tests/test_fps_equivalence.py`, `-m render`): 168 pasang still 30fps frame f vs 60fps frame 2f identik.
+  - Run beneran di salinan `gu2M14rfRlU` (CTA diganti ke `lucky`, run asli nggak disentuh), laptop RTX 2050: 12 dari 12 shot `interpolated`, `final.mp4` `60/1` 1416 frame 23,6 detik (versi 30: 709 frame). Waktu: fetch + RIFE 655 detik, timeline 147 detik, render 408 detik, total ±20 menit. Frame 60 vs 30 di detik yang sama cocok.
+  - `uv run pytest -q`: 1042 passed, 3 skipped. `-m render` (fps equivalence, normalize, render): 6 passed. `tsc` dan ruff F/I bersih.
+  - Belum dites: runner GTX 1070 (waktu RIFE di sana belum diukur).
+- **Masalah terbuka:**
+  - `video_speed` 1.1× di render (`setpts` + `-r 60`) ngebuang 1 dari 11 frame, jadi gerakan 60fps tersendat sesekali. Di 30fps juga udah begini. Akmal (2026-12-04): tujuan 1.1× itu buat voice, bukan video; mungkin nanti speed diatur di ElevenLabs. Kalau jadi, speed-up video di render bisa dihapus. Belum dicek apakah `eleven_v3`/web ElevenLabs punya setting speed.
+  - Potongan scene di dalam window 1 klip bakal di-blend RIFE (1 frame di speed 1×, beberapa frame di slow-mo).
+  - Run lama tanpa `fps` di `clips.json` tetap 30. Setelah run 60, `--from timeline` tetap 60; balik ke preview 30 pakai `--from fetch`.
