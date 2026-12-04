@@ -9,7 +9,7 @@ Format kedua pipeline mayzfact (D-051): satu video satu fakta, bahasa Indonesia 
 
 Alurnya:
 
-source → **[agent tulis naskah]** → **[Akmal review naskah]** → suara → plan → **[Akmal isi link]** → fetch → timeline → render → **[Akmal cek preview]** → metadata → upload ke channel FaktaCuil
+source → **[agent tulis naskah]** → **[Akmal review naskah]** → suara → plan → **[Akmal isi link]** → fetch → timeline → render → **[Akmal cek preview]** → versi final 60fps → metadata → upload ke channel FaktaCuil
 
 Jangan lompatin checkpoint. Di tiap checkpoint, berhenti dan bilang ke Akmal persis apa yang harus dia lakuin.
 
@@ -217,7 +217,18 @@ Tulis `runs/<id>/upload.json`. Cuma format judul yang berubah (D-063); deskripsi
 - **category_id:** `"22"` (People & Blogs), sama kayak FaktaBor.
 - **Keyword tren (D-074):** baca `assets/channels/faktacuil/search-trends.txt` (baris `#` = komentar). Keyword yang nyambung sama topik video masuk ke tags, boleh juga ke judul atau deskripsi kalau kalimatnya tetap natural. Yang nggak nyambung jangan dipaksa. File ini diisi manual sama Akmal dari app YouTube Studio HP; jangan diubah kecuali Akmal minta.
 
-## 9. Jadwal dan upload
+## 9. Versi final 60fps, jadwal, dan upload
+
+Preview dan revisi tetap 30fps biar cepat. Setelah Akmal oke preview, bikin versi final 60fps (D-076), jalanin di background (±15–20 menit):
+
+```bash
+uv run mayzfact run <id> --from fetch --fps 60
+```
+
+- Fetch motong ulang semua klip di 60fps. Frame sisipan dibikin RIFE, jadi gerakan klip (termasuk slow-mo) mulus kayak "Optical flow" CapCut. Timeline dan render ikut 60fps, dan timing caption/CTA sama persis kayak preview.
+- Kalau log fetch punya baris `RIFE nggak dipakai di N dari M shot: <alasan>`, sampein ke Akmal sebelum upload. Shot itu tetap 60fps, tapi framenya dobel, jadi geraknya kayak 30fps. Run tetap jalan.
+- Cek `final.mp4` beneran 60fps: `ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 runs/<id>/final.mp4` harus `60/1`. Preview ulang nggak perlu, kecuali Akmal minta.
+- Revisi setelah versi 60: `--from timeline` tetap 60fps karena klipnya udah 60. Buat preview cepat lagi, pakai `--from fetch` (default 30fps, link diambil dari cache), terus ulang langkah ini setelah oke.
 
 ```bash
 uv run mayzfact next-slot --channel faktacuil

@@ -44,7 +44,7 @@ class Settings:
     video_speed: float = 1.1  # hasil render dipercepat (gambar + suara, nada tetap); 1.0 = normal (D-039, dulu 1,2)
     max_shot_seconds: float = 4.0
     fg_min_height_ratio: float = 0.5
-    video_fps: int = 30  # 60 cuma dari `run --fps 60`, versi final setelah preview dioke (D-072)
+    video_fps: int = 30  # 60 cuma dari `run --fps 60`, versi final setelah preview dioke (D-076)
     rife_path: str = ""  # kosong = cari di PATH, terus ../tools/rife
     hook_seconds: float = 10.0
     brief_port: int = 3100

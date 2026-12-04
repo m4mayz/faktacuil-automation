@@ -628,7 +628,7 @@ def build_timeline(
     return data
 
 
-# Field frame yang dikali pas render 60fps; animasinya tetap dihitung di satuan 30 (D-072).
+# Field frame yang dikali pas render 60fps; animasinya tetap dihitung di satuan 30 (D-076).
 FRAME_KEYS = frozenset({"from", "durationInFrames", "fadeOutFrames", "triggerAt", "frame", "loopFrames", "clipOffset"})
 _FRAME_LIKE = re.compile(r"(?i)(from|frames?|duration|at|offset)$")
 

@@ -1,6 +1,6 @@
 import {useCurrentFrame, useVideoConfig} from 'remotion';
 
-// Animasi dihitung di satuan 30fps biar timing-nya sama persis waktu dirender 60fps (D-072).
+// Animasi dihitung di satuan 30fps biar timing-nya sama persis waktu dirender 60fps (D-076).
 export const BASE_FPS = 30;
 
 // frame: frame sekarang dalam satuan 30 (pecahan di 60fps). step: versi bulat buat efek yang ditiru frame per frame.

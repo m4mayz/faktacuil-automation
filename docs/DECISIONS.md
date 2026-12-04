@@ -751,3 +751,12 @@ Keputusan penting project mayzfact-automation. Detail teknis Fase 1 ada di [`doc
 - "Penelusuran teratas" cuma ada di app YouTube Studio HP (tab Tren lama); di Studio desktop tab-nya udah jadi Riset tanpa daftar keyword, dan API juga nggak nyediain. Akmal nyalin keyword yang dia simpan ke `assets/channels/faktacuil/search-trends.txt` secara manual.
 - Agent baca file itu pas nulis `upload.json`: keyword yang nyambung sama topik masuk tags, boleh juga ke judul/deskripsi kalau natural (Akmal 2026-12-03). Kata umum tanpa topik (kerjanya, beberapa, alasanmu) di-skip.
 - Nggak ada perubahan code; validasi `upload.json` tetap.
+
+## D-076: Versi final FaktaCuil 60fps, klip diinterpolasi RIFE
+
+- Akmal minta video 60fps semua, termasuk klip dari link, kayak "Optical flow" CapCut (2026-12-04). Spike: `minterpolate` ffmpeg belepotan di tangan dan objek cepat, RIFE (`rife-ncnn-vulkan` 20221029, model `rife-v4.6`) bersih dan jalan ±12 frame/detik di 1080×1920 (RTX 2050). Runner pakai GTX 1070, cukup lewat Vulkan, tanpa CUDA.
+- Preview tetap 30fps biar cepat (Akmal: "kalo pas preview, render biasa aja biar ga lama"). Versi 60 cuma dibikin sekali setelah preview dioke: `mayzfact run <id> --from fetch --fps 60`. `--fps 60` cuma buat FaktaCuil dan harus bareng step fetch.
+- Animasi tetap dihitung di satuan 30fps (pendekatan 1 pilihan Akmal). Timeline Python nggak berubah, terus `scale_frames` ngali 2 semua field frame dari allowlist, dan field mirip frame yang belum dikenal bikin error. Remotion pakai `useTimeBase()` (frame satuan 30, pecahan di 60fps). Efek intro/cut yang ditiru frame per frame ditahan 1/30 detik. Lottie emoji CTA dikasih `playbackRate` 1/2, karena `@remotion/lottie` pakai frame komposisi langsung.
+- `final.mp4` nggak di-interpolasi (teks/grafis bakal melengkung). Yang diinterpolasi cuma klip video per shot pas fetch.
+- RIFE nggak ketemu atau error: klip tetap 60fps pakai frame dobel, run nggak gagal. `clips.json` nyimpen `fps` dan `interpolated` per shot video, dan fetch nge-log satu baris ringkasan.
+- Diverifikasi pakai test kesetaraan still: 168 pasang still 30fps di frame f vs 60fps di frame 2f identik (2 timeline FaktaCuil, caption kata + box, CTA like/subscribe/emoji, panah, intro, cut).

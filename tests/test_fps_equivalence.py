@@ -1,4 +1,4 @@
-"""Still 30fps di frame f harus sama dengan still 60fps di frame 2f: timing animasi nggak berubah (D-072)."""
+"""Still 30fps di frame f harus sama dengan still 60fps di frame 2f: timing animasi nggak berubah (D-076)."""
 
 from __future__ import annotations
 
