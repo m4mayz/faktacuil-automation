@@ -579,3 +579,12 @@ def test_top3_out_of_target_resume_reuses_existing_voice(world):
     assert world.tts.calls == 0
     assert paths.voice_mp3.read_bytes() == before
     assert any('30-40' in m for m in logs)
+
+
+def test_fps_60_only_for_faktacuil(world):
+    start(world)
+    with pytest.raises(PipelineError, match="FaktaCuil"):
+        run(world, from_step="fetch", fps=60)
+    with pytest.raises(PipelineError, match="fps"):
+        run(world, from_step="fetch", fps=45)
+    assert world.renders == 1

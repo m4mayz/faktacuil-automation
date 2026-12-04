@@ -15,16 +15,20 @@ def test_cli_rejects_unknown_step():
 def test_cli_passes_flags_to_pipeline(monkeypatch, tmp_path, capsys):
     seen = {}
 
-    def fake_run(video, *, settings, from_step, no_render, mode=None):
-        seen.update(video=video, from_step=from_step, no_render=no_render, mode=mode)
+    def fake_run(video, *, settings, from_step, no_render, mode=None, fps=30):
+        seen.update(video=video, from_step=from_step, no_render=no_render, mode=mode, fps=fps)
         return RunPaths(tmp_path)
 
     monkeypatch.setattr(cli, "load_settings", lambda: Settings())
     monkeypatch.setattr(cli, "run_pipeline", fake_run)
     assert cli.main(["run", "https://youtu.be/i2xag_1OJfM", "--mode", "faktacuil"]) == 0
     assert seen == {"video": "https://youtu.be/i2xag_1OJfM", "from_step": None, "no_render": False,
-                    "mode": "faktacuil"}
+                    "mode": "faktacuil", "fps": 30}
     assert "Selesai:" in capsys.readouterr().out
+    assert cli.main(["run", "i2xag_1OJfM", "--from", "fetch", "--fps", "60"]) == 0
+    assert (seen["from_step"], seen["fps"]) == ("fetch", 60)
+    with pytest.raises(SystemExit):
+        cli.main(["run", "i2xag_1OJfM", "--fps", "45"])
 
 
 def test_cli_prints_pipeline_error(monkeypatch, capsys):

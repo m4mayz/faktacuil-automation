@@ -44,6 +44,8 @@ class Settings:
     video_speed: float = 1.1  # hasil render dipercepat (gambar + suara, nada tetap); 1.0 = normal (D-039, dulu 1,2)
     max_shot_seconds: float = 4.0
     fg_min_height_ratio: float = 0.5
+    video_fps: int = 30  # 60 cuma dari `run --fps 60`, versi final setelah preview dioke (D-072)
+    rife_path: str = ""  # kosong = cari di PATH, terus ../tools/rife
     hook_seconds: float = 10.0
     brief_port: int = 3100
     # Format FaktaCuil: voice, TTS, hook, dan panjang shot sendiri; settings_for_mode nuker ke field biasa.
@@ -115,7 +117,7 @@ def load_settings(env_file: Path = PROJECT_ROOT / ".env") -> Settings:
                    "voicestudio_timeout", "voicestudio_instruct", "voicestudio_audio_format",
                    "elevenlabs_delivery_tag", "elevenlabs_stability", "video_speed",
                    "faktacuil_tts_provider", "faktacuil_voicestudio_voice", "faktacuil_voicestudio_instruct",
-                   "manual_asr_model"}
+                   "manual_asr_model", "rife_path"}
         if values.keys() - allowed:
             raise ValueError("ada field di luar setting TTS yang didukung")
         for name, value in values.items():
