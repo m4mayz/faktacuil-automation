@@ -54,6 +54,7 @@ def _source_fps(path: Path) -> float:
     out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
                           "stream=avg_frame_rate,r_frame_rate", "-of", "json", str(path)], capture_output=True, text=True)
     stream = (json.loads(out.stdout or "{}").get("streams") or [{}])[0]
+    rates = []
     for key in ("avg_frame_rate", "r_frame_rate"):
         num, _, den = str(stream.get(key, "0/0")).partition("/")
         try:
@@ -61,8 +62,9 @@ def _source_fps(path: Path) -> float:
         except (ValueError, ZeroDivisionError):
             continue
         if 0 < value <= 240:
-            return value
-    return 30.0
+            rates.append(value)
+    # VFR dengan bagian diam lama punya avg jauh di bawah rate geraknya; ambil yang lebih rapat biar frame asli nggak kebuang.
+    return max(rates, default=30.0)
 
 
 def _audio_args(src: Path, audio: bool, speed: float, index: int) -> list[str]:
@@ -113,6 +115,11 @@ def normalize_video(src: Path, dest: Path, *, start_s: float, duration_s: float,
     return reason
 
 
+# Frame PNG itu RGB; tanpa ini ffmpeg encode pakai matrix BT.601 tanpa tag, jadi warnanya geser dari klip biasa.
+BT709 = ["-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,"
+                "setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709"]
+
+
 def _interpolate(src: Path, tmp: Path, rife: Callable[[Path, Path, int], None], *, start_s: float, duration_s: float,
                  out_s: float, native: float, resize: str, fps: int, speed: float, audio: bool,
                  encode: list[str]) -> str | None:
@@ -126,18 +133,21 @@ def _interpolate(src: Path, tmp: Path, rife: Callable[[Path, Path, int], None], 
              "-vf", f"fps={native:.6f},{resize}", str(frames_in / "%08d.png")],
             "clips",
         )
-        try:
-            rife(frames_in, frames_out, round(out_s * fps))
-        except Exception as exc:  # noqa: BLE001 - RIFE gagal cukup jatuh ke frame dobel, run jalan terus
-            return f"RIFE error: {exc}"
+        # Video stream bisa lebih pendek dari durasi file; target ngikutin frame yang ada biar klip nggak jadi slow-mo.
+        extracted = len(list(frames_in.glob("*.png")))
+        if extracted < 2:
+            raise RuntimeError(f"cuma {extracted} frame source")
+        rife(frames_in, frames_out, min(round(out_s * fps), round(extracted / native / speed * fps)))
         audio_in = ["-ss", f"{start_s:.3f}", "-t", f"{duration_s:.3f}", "-i", str(src)] if audio and _has_audio(src) else []
         audio_args = _audio_args(src, audio, speed, 1)
         _run(
             ["ffmpeg", "-y", "-v", "error", "-framerate", str(fps), "-i", str(frames_out / "%08d.png"), *audio_in,
-             "-map", "0:v:0", *audio_args, "-pix_fmt", "yuv420p", *encode, str(tmp)],
+             "-map", "0:v:0", *audio_args, *BT709, *encode, str(tmp)],
             "clips",
         )
         return None
+    except Exception as exc:  # noqa: BLE001 - RIFE/ffmpeg gagal cukup jatuh ke frame dobel, run jalan terus
+        return "RIFE gagal: " + " ".join(str(exc).split())[:300]
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
