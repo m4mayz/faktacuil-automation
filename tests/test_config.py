@@ -180,3 +180,11 @@ def test_invalid_elevenlabs_delivery_overrides_fail_closed(tmp_path, field, valu
     (tmp_path / "settings.local.json").write_text(json.dumps({field: value}), encoding="utf-8")
     with pytest.raises(PipelineError, match=field):
         load_settings(tmp_path / ".env")
+
+
+def test_rife_path_is_a_local_setting(tmp_path):
+    import json
+
+    assert (Settings().rife_path, Settings().video_fps) == ("", 30)
+    (tmp_path / "settings.local.json").write_text(json.dumps({"rife_path": "D:/tools/rife"}), encoding="utf-8")
+    assert load_settings(tmp_path / ".env").rife_path == "D:/tools/rife"

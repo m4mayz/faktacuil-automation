@@ -310,3 +310,30 @@ def test_faktacuil_settings_are_not_env_secrets():
     from mayzfact.config import ENV_FIELDS
 
     assert not any(name.startswith("faktacuil") for name, _ in ENV_FIELDS.values())
+
+
+def test_fps_60_needs_fetch_step(world):
+    write_faktacuil_run(RunPaths(world.runs / VIDEO_ID))
+    settings = Settings(elevenlabs_api_keys=("k",), faktacuil_tts_provider="elevenlabs", faktacuil_elevenlabs_voice_id="V")
+    run_pipeline(VIDEO_ID, settings=settings, deps=world.deps, runs_dir=world.runs, no_render=True, **QUIET)
+    with pytest.raises(PipelineError, match="--from fetch"):
+        run_pipeline(VIDEO_ID, settings=settings, deps=world.deps, runs_dir=world.runs, from_step="timeline", fps=60,
+                     **QUIET)
+    run_pipeline(VIDEO_ID, settings=settings, deps=world.deps, runs_dir=world.runs, from_step="fetch", fps=60,
+                 no_render=True, **QUIET)
+
+
+def test_real_fetch_passes_fps_and_rife(tmp_path, monkeypatch):
+    seen = {}
+    monkeypatch.setattr("mayzfact.steps.fetch.run_fetch", lambda *a, **k: seen.update(k) or {})
+    monkeypatch.setattr("mayzfact.embed.SiglipEncoder", lambda: object())
+    tools = tmp_path / "rife"
+    (tools / "rife-v4.6").mkdir(parents=True)
+    (tools / "rife-ncnn-vulkan.exe").write_bytes(b"")
+    paths = RunPaths(tmp_path / "run")
+    write_json_atomic(paths.shots_plan_json, {})
+    for settings, fps, has_rife in ((Settings(), 30, False), (Settings(video_fps=60, rife_path=str(tools)), 60, True)):
+        deps = real_deps(settings)
+        deps.fetch(paths, lambda m: None)
+        deps.close()
+        assert (seen["fps"], seen["rife"] is not None) == (fps, has_rife)

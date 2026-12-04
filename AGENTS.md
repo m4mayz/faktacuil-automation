@@ -44,7 +44,7 @@ File penting di `runs/<id>/`:
 - `voice.wav`, `voice.mp3` dan `tts.json`: suara dan timing. Jangan dihapus. `tts-profile.json` mengunci voice hasil undian untuk retry TTS.
 - `tts-request.txt` + `voice.upload.{mp3,wav,m4a}`: provider suara `manual` (D-067). Teks buat di-paste Akmal ke web ElevenLabs, dan file hasil upload-nya. Jangan dihapus.
 - `links.json`: link klip per shot dari halaman brief (plus start/end detik kalau diisi, SFX kustom `sfx: {file, at_s}`, `speed`, dan `volume` 0–2 kalau shot di-unmute), plus `transition_sfx` (`click`/`none`; nggak ada = klik + random).
-- `clips.json`: klip per shot, termasuk sumbernya (`provider`, `page_url`, `author`).
+- `clips.json`: klip per shot, termasuk sumbernya (`provider`, `page_url`, `author`). `fps` (30, atau 60 di versi final) dan, di run 60fps, `interpolated` per shot video (`false` = RIFE nggak kepakai, alasannya di `interpolate_note`).
 - `timeline.json`: props buat Remotion.
 - `overlays.json`: cache deteksi subjek.
 - `textblur.json`: cache kotak blur teks per klip.
@@ -65,6 +65,7 @@ uv run mayzfact tunnel 3000                           # tunnel ngrok ber-passwor
 uv run mayzfact run <id> --from fetch --no-render     # download + potong klip, terus timeline
 uv run mayzfact run <id> --from timeline --no-render  # bikin ulang timeline aja
 uv run mayzfact run <id> --from render                # render final.mp4 (5–8 menit)
+uv run mayzfact run <id> --from fetch --fps 60        # versi final FaktaCuil setelah preview dioke: klip 60fps pakai RIFE, render 60fps (D-076)
 uv run mayzfact login youtube                         # login Google untuk FaktaCuil (YOUTUBE_TOKEN_JSON_FAKTACUIL)
 uv run mayzfact voices                                # list voice ElevenLabs di akun
 uv run mayzfact voice-sample <voice_id> --name <slug>  # sampel suara FaktaCuil, pakai kredit; nolak nimpa file
@@ -110,7 +111,7 @@ cd remotion && npx tsc --noEmit -p .
 
 ### Review video
 
-- Akmal nggak review di Remotion Studio (D-035). Habis fetch + timeline langsung render, terus kirim preview 720p (`runs/<id>/preview.mp4`) ke Akmal. Revisi dikerjain setelah dia nonton preview, terus render ulang.
+- Akmal nggak review di Remotion Studio (D-035). Habis fetch + timeline langsung render, terus kirim preview 720p (`runs/<id>/preview.mp4`) ke Akmal. Revisi dikerjain setelah dia nonton preview, terus render ulang. Preview dan revisi 30fps; versi 60fps baru dibikin setelah Akmal oke, sebelum upload (D-076).
 - Upload setelah Akmal oke video-nya, langsung ke slot kosong berikutnya tanpa nanya jam (D-037).
 - Cek `git diff remotion/src` sebelum render.
 - Kalau Akmal minta Studio lagi: Studio cuma baca `--props` pas start (kalau `timeline.json` berubah, matiin dulu proses lama di port 3000, baru start lagi), toggle layer bisa nulis ke `remotion/src/`, dan jangan nyetir Studio Akmal pakai browser automation.
@@ -152,4 +153,5 @@ cd remotion && npx tsc --noEmit -p .
 - Python Windows nggak bisa baca path `/tmp/...`. Pakai `cygpath -m` atau path Windows.
 - Escape kayak `\n` dan `\b` bisa rusak di heredoc Bash. Kalau patch-nya ada escape, tulis jadi file script dulu, baru dijalanin.
 - Node 22: `nvm use 22.23.1`.
-- Step yang lama (deteksi OWLv2 ±3 menit, render 5–8 menit) jalanin di background.
+- Step yang lama (deteksi OWLv2 ±3 menit, render 5–8 menit, versi final 60fps ±15–20 menit) jalanin di background.
+- RIFE buat versi 60fps: ambil `rife-ncnn-vulkan-20221029-windows.zip` dari GitHub `nihui/rife-ncnn-vulkan`, salin `rife-ncnn-vulkan.exe`, `vcomp140.dll`, dan folder `rife-v4.6` (±17 MB) ke `tools/rife/` di samping repo (`E:/APROJECT/tools/rife`). Lokasi lain: isi `rife_path` di `settings.local.json`. Butuh driver GPU yang support Vulkan (GTX 1070 cukup), CUDA nggak perlu. Binary-nya jangan di-commit. Kalau nggak ketemu, fetch tetap jalan pakai frame dobel dan log-nya bilang.

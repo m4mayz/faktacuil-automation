@@ -628,6 +628,33 @@ def build_timeline(
     return data
 
 
+# Field frame yang dikali pas render 60fps; animasinya tetap dihitung di satuan 30 (D-076).
+FRAME_KEYS = frozenset({"from", "durationInFrames", "fadeOutFrames", "triggerAt", "frame", "loopFrames", "clipOffset"})
+_FRAME_LIKE = re.compile(r"(?i)(from|frames?|duration|at|offset)$")
+
+
+def scale_frames(data: dict, fps: int) -> dict:
+    """Timeline satuan 30fps jadi `fps`. Angka yang namanya mirip frame tapi belum dikenal bikin error, biar nggak lolos."""
+    if fps == FPS:
+        return data
+    if fps % FPS:
+        raise ValueError(f"fps {fps} harus kelipatan {FPS}")
+
+    def walk(value: Any, key: str | None = None) -> Any:
+        if isinstance(value, dict):
+            return {name: walk(item, name) for name, item in value.items()}
+        if isinstance(value, list):
+            return [walk(item, key) for item in value]
+        if isinstance(value, (int, float)) and not isinstance(value, bool) and key and key != "fps":
+            if key in FRAME_KEYS:
+                return value * fps // FPS if isinstance(value, int) else value * fps / FPS
+            if _FRAME_LIKE.search(key):
+                raise ValueError(f"field frame {key} belum masuk FRAME_KEYS di timeline.py")
+        return value
+
+    return {**walk(data), "fps": fps}
+
+
 def run_timeline(paths: RunPaths, clips: dict, tts: dict, *, fg_min_ratio: float, script: dict | None = None,
                  audio: dict | None = None, overlays: dict | None = None, marks: dict | None = None,
                  blurs: dict | None = None, cta_emoji_src: str | None = None,
@@ -649,5 +676,9 @@ def run_timeline(paths: RunPaths, clips: dict, tts: dict, *, fg_min_ratio: float
     data = build_timeline(clips, tts["duration_s"], fg_min_ratio, script=script, alignment=tts.get("alignment"),
                           audio=audio, overlays=overlays, marks=marks, voice_envelope=envelope, blurs=blurs,
                           audio_file=audio_file, cta_emoji_src=cta_emoji_src, log=log)
+    try:
+        data = scale_frames(data, clips.get("fps", FPS))
+    except ValueError as exc:
+        raise PipelineError("timeline", str(exc)) from exc
     write_json_atomic(paths.timeline_json, data)
     return data

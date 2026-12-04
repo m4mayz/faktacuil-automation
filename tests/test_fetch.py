@@ -572,3 +572,65 @@ def test_continuous_hook_keeps_audio_and_volume(tmp_path, make_video):
     clip = data["shots"][0]
     assert (clip["start_s"], clip["end_s"], clip["volume"]) == (0.0, 0.6, 0.8)
     assert sorted(stream_types(paths.root / clip["file"])) == ["audio", "video"]
+
+
+def _copy_rife(in_dir, out_dir, target):
+    import shutil
+    frames = sorted(in_dir.glob("*.png"))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for i in range(target):
+        shutil.copy(frames[min(len(frames) - 1, i * len(frames) // target)], out_dir / f"{i + 1:08d}.png")
+
+
+def _hook_and_photos(tmp_path, cut_video):
+    paths = RunPaths(tmp_path / "run")
+    plan = make_plan(paths)
+    save_links(paths.links_json, {"groups": {"hook": [{"url": "https://www.douyin.com/video/1"}],
+                                             "horseshoe-crab": [{"url": "https://x.com/post"}]}})
+    files = {"https://www.douyin.com/video/1": [cut_video], "https://x.com/post": photos(tmp_path, "other", "crab")}
+    return paths, plan, lambda e, r: files[e["url"]]
+
+
+def _two_video_shots(tmp_path):
+    paths = RunPaths(tmp_path / "run")
+    plan = make_plan(paths)
+    plan["groups"] = [{"id": "content", "label": "content", "shots": [2, 3]}]
+    plan["shots"] = [{**plan["shots"][2], "start_s": 0.0, "end_s": 0.4, "media": "video"},
+                     {**plan["shots"][3], "start_s": 0.4, "end_s": 0.8, "media": "video"}]
+    save_links(paths.links_json, {"shots": {"2": {"url": "https://a.b/video"}, "3": {"url": "https://a.b/video"}}})
+    return paths, plan
+
+
+def test_fetch_writes_fps_30_by_default(tmp_path, cut_video):
+    paths, plan, obtain = _hook_and_photos(tmp_path, cut_video)
+    data = run_fetch(paths, plan, obtain=obtain, encoder=FakeEncoder(), **QUIET)
+    assert data["fps"] == 30 and read_json(paths.clips_json)["fps"] == 30
+    assert all("interpolated" not in s for s in data["shots"])
+
+
+def test_fetch_60_marks_interpolated(tmp_path, cut_video):
+    from tests.test_normalize import _video_stream
+
+    paths, plan, obtain = _hook_and_photos(tmp_path, cut_video)
+    data = run_fetch(paths, plan, obtain=obtain, encoder=FakeEncoder(), fps=60, rife=_copy_rife, **QUIET)
+    hook, third, fourth = data["shots"]
+    assert data["fps"] == 60 and hook["interpolated"] is True
+    assert "interpolated" not in third and "interpolated" not in fourth
+    assert _video_stream(paths.root / hook["file"])[0] == "60/1"
+
+    paths, plan = _two_video_shots(tmp_path / "b")
+    data = run_fetch(paths, plan, obtain=lambda e, r: [cut_video], encoder=FakeEncoder(), fps=60, rife=_copy_rife, **QUIET)
+    assert [s["interpolated"] for s in data["shots"]] == [True, True]
+
+
+def test_fetch_60_rife_failure_logged(tmp_path, cut_video):
+    def broken(in_dir, out_dir, target):
+        raise RuntimeError("vulkan device lost")
+
+    logs = []
+    paths, plan = _two_video_shots(tmp_path)
+    data = run_fetch(paths, plan, obtain=lambda e, r: [cut_video], encoder=FakeEncoder(), fps=60, rife=broken,
+                     fg_min_ratio=0.5, log=logs.append)
+    assert [s["interpolated"] for s in data["shots"]] == [False, False]
+    assert "vulkan device lost" in data["shots"][0]["interpolate_note"]
+    assert any("RIFE nggak dipakai di 2 dari 2 shot" in line and "vulkan device lost" in line for line in logs)

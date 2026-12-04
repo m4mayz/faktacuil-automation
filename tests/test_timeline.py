@@ -578,3 +578,55 @@ def test_transition_sfx_none_keeps_flashes_and_reveals():
     loud_item, quiet_item = item_timeline(), item_timeline({**ITEM_AUDIO, "transition_sfx": "none"})
     assert quiet_item["transitions"] == loud_item["transitions"] != []
     assert not any(x["src"].endswith(("click.mp3", "reveal.mp3", "oof.mp3", "punch.mp3")) for x in quiet_item["sfx"])
+
+
+def test_scale_frames_doubles_committed_faktacuil_timeline():
+    import json
+    from pathlib import Path
+
+    from mayzfact.steps.timeline import FRAME_KEYS, scale_frames
+
+    base = json.loads((Path(__file__).parent.parent / "runs" / "RrLB1MFgCbk" / "timeline.json").read_text(encoding="utf-8"))
+    scaled = scale_frames(base, 60)
+    assert scaled["fps"] == 60 and base["fps"] == 30
+
+    def walk(a, b, key=None):
+        if isinstance(a, dict):
+            assert a.keys() == b.keys()
+            for k in a:
+                walk(a[k], b[k], k)
+        elif isinstance(a, list):
+            assert len(a) == len(b)
+            for x, y in zip(a, b):
+                walk(x, y, key)
+        elif key in FRAME_KEYS and not isinstance(a, bool):
+            assert b == a * 2, key
+        elif key != "fps":
+            assert b == a, key
+
+    walk(base, scaled)
+    assert scaled["ctaScene"]["stages"][0]["triggerAt"] == base["ctaScene"]["stages"][0]["triggerAt"] * 2
+
+
+def test_scale_frames_rejects_unknown_frame_key():
+    from mayzfact.steps.timeline import scale_frames
+
+    with pytest.raises(ValueError, match="fooFrames"):
+        scale_frames({"fps": 30, "durationInFrames": 10, "shots": [{"fooFrames": 3}]}, 60)
+    with pytest.raises(ValueError, match="clickAt"):
+        scale_frames({"fps": 30, "cta": [{"clickAt": 4}]}, 60)
+    assert scale_frames({"fps": 30, "format": "emoji", "volume": 0.5}, 60) == {"fps": 60, "format": "emoji", "volume": 0.5}
+
+
+def test_scale_frames_30_is_identity():
+    from mayzfact.steps.timeline import scale_frames
+
+    data = {"fps": 30, "durationInFrames": 10, "cta": [{"clickAt": 4}]}
+    assert scale_frames(data, 30) == data
+
+
+def test_run_timeline_follows_clips_fps(tmp_path):
+    base = run_timeline(RunPaths(tmp_path / "a"), CLIPS, {"duration_s": 6.5}, fg_min_ratio=0.5)
+    data = run_timeline(RunPaths(tmp_path / "b"), {**CLIPS, "fps": 60}, {"duration_s": 6.5}, fg_min_ratio=0.5)
+    assert (data["fps"], data["durationInFrames"]) == (60, base["durationInFrames"] * 2)
+    assert [s["from"] for s in data["shots"]] == [s["from"] * 2 for s in base["shots"]]

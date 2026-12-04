@@ -187,9 +187,15 @@ def real_deps(settings: Settings) -> Deps:
         client = httpx.Client(headers={"User-Agent": DESKTOP_UA}, timeout=httpx.Timeout(120.0, connect=15.0), follow_redirects=True)
         closers.append(client.close)
         obtainer = Obtainer(CACHE_DIR / "manual", client, log=log)
+        rife = None
+        if settings.video_fps > 30:
+            from mayzfact.rife import find_rife, rife_runner
+
+            binary = find_rife(settings.rife_path)
+            rife = rife_runner(binary) if binary else None
         return run_fetch(
             paths, read_json(paths.shots_plan_json), obtain=obtainer.obtain, encoder=encoder(),
-            fg_min_ratio=settings.fg_min_height_ratio, log=log,
+            fg_min_ratio=settings.fg_min_height_ratio, log=log, fps=settings.video_fps, rife=rife,
         )
 
     def audio(paths: RunPaths, log: Callable[[str], None]) -> dict:
@@ -294,6 +300,7 @@ def run_pipeline(
     from_step: str | None = None,
     no_render: bool = False,
     mode: str | None = None,
+    fps: int = 30,
     deps: Deps | None = None,
     runs_dir: Path = RUNS_DIR,
     log: Callable[[str], None] = print,
@@ -311,6 +318,14 @@ def run_pipeline(
     mode = mode or DEFAULT_CHANNEL
     if paths.script_json.exists():
         mode = load_script(paths).narration_mode
+    if fps not in (30, 60):
+        raise PipelineError("config", "fps harus 30 atau 60")
+    if fps != 30:
+        if mode != "faktacuil":
+            raise PipelineError("config", "--fps 60 cuma buat FaktaCuil")
+        if "fetch" not in steps:
+            raise PipelineError("config", "--fps 60 harus bareng step fetch: pakai --from fetch")
+        settings = replace(settings, video_fps=fps)
     prefer_id = mode == "faktacuil"
     if prefer_id and done["tts"] and read_json(paths.tts_json).get("provider") == "elevenlabs":
         settings = replace(settings, faktacuil_tts_provider="elevenlabs")

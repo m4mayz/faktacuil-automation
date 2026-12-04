@@ -9,7 +9,7 @@ from pathlib import Path
 
 from mayzfact.config import PROJECT_ROOT
 from mayzfact.errors import PipelineError
-from mayzfact.store import RunPaths, tmp_path_for
+from mayzfact.store import RunPaths, read_json, tmp_path_for
 
 REMOTION_DIR = PROJECT_ROOT / "remotion"
 COMPOSITION_ID = "ShortVideo"
@@ -22,19 +22,19 @@ def render_command(npx: str, paths: RunPaths, output: Path) -> list[str]:
     ]
 
 
-def speed_command(src: Path, dest: Path, speed: float) -> list[str]:
+def speed_command(src: Path, dest: Path, speed: float, fps: int = 30) -> list[str]:
     """Gambar + suara dipercepat bareng. atempo naikin tempo tanpa ngubah nada suara."""
     return [
         "ffmpeg", "-v", "error", "-y", "-i", str(src),
         "-filter_complex", f"[0:v]setpts=PTS/{speed:g}[v];[0:a]atempo={speed:g}[a]",
-        "-map", "[v]", "-map", "[a]", "-r", "30", "-c:v", "libx264", "-crf", "18", "-preset", "medium",
+        "-map", "[v]", "-map", "[a]", "-r", str(fps), "-c:v", "libx264", "-crf", "18", "-preset", "medium",
         "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(dest),
     ]
 
 
-def speed_up(src: Path, dest: Path, speed: float) -> Path:
+def speed_up(src: Path, dest: Path, speed: float, fps: int = 30) -> Path:
     tmp = tmp_path_for(dest)
-    result = subprocess.run(speed_command(src, tmp, speed), capture_output=True, text=True, encoding="utf-8", errors="replace")
+    result = subprocess.run(speed_command(src, tmp, speed, fps), capture_output=True, text=True, encoding="utf-8", errors="replace")
     if result.returncode != 0 or not tmp.exists():
         tmp.unlink(missing_ok=True)
         raise PipelineError("render", f"ffmpeg gagal mempercepat video {speed:g}x: " + (result.stderr or "")[-1500:])
@@ -61,6 +61,6 @@ def run_render(paths: RunPaths, remotion_dir: Path = REMOTION_DIR, *, speed: flo
         os.replace(output, paths.final_mp4)
         return paths.final_mp4
     try:  # Remotion render di kecepatan normal, terus satu video dipercepat (D-038)
-        return speed_up(output, paths.final_mp4, speed)
+        return speed_up(output, paths.final_mp4, speed, fps=read_json(paths.timeline_json).get("fps", 30))
     finally:
         output.unlink(missing_ok=True)

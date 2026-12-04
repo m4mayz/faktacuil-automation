@@ -47,6 +47,7 @@ def test_run_render_speed_up_does_not_clash_with_its_own_tmp_file(tmp_path, monk
     # Regresi: output Remotion dulu final.tmp.mp4, sama kayak file sementara speed_up -> ffmpeg "same as Input"
     paths = RunPaths(tmp_path / "run")
     paths.root.mkdir(parents=True)
+    write_json_atomic(paths.timeline_json, {"fps": 30})
     remotion_dir = tmp_path / "remotion"
     (remotion_dir / "node_modules").mkdir(parents=True)
     real_run = subprocess.run
@@ -154,3 +155,25 @@ def test_still_watermark_only_for_faktacuil(tmp_path, style):
     assert all(frame.getpixel(pos) == (0, 0, 0) for pos in ((left, top), (right - 1, bottom - 1)))
     assert any(b > r + 60 for r, g, b in pixels), "Logo biru tidak kelihatan"
     assert any(r == g == b and r >= 160 for r, g, b in pixels), "Nama channel tidak kelihatan"
+
+
+def test_speed_command_uses_fps(tmp_path):
+    cmd = speed_command(tmp_path / "a.mp4", tmp_path / "b.mp4", 1.1, fps=60)
+    assert cmd[cmd.index("-r") + 1] == "60"
+    cmd = speed_command(tmp_path / "a.mp4", tmp_path / "b.mp4", 1.1)
+    assert cmd[cmd.index("-r") + 1] == "30"
+
+
+def test_run_render_speed_up_uses_timeline_fps(tmp_path, monkeypatch):
+    import mayzfact.steps.render as render
+
+    paths = RunPaths(tmp_path / "run")
+    paths.root.mkdir(parents=True)
+    write_json_atomic(paths.timeline_json, {"fps": 60})
+    (tmp_path / "remotion" / "node_modules").mkdir(parents=True)
+    seen = {}
+    monkeypatch.setattr(render.shutil, "which", lambda name: "npx")
+    monkeypatch.setattr(render.subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(a, 0, "", ""))
+    monkeypatch.setattr(render, "speed_up", lambda src, dest, speed, fps=30: seen.update(fps=fps) or dest)
+    render.run_render(paths, tmp_path / "remotion", speed=1.1)
+    assert seen["fps"] == 60
