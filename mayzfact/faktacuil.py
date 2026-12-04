@@ -132,6 +132,7 @@ THEME_NOUNS_ID: dict[str, tuple[str, ...]] = {
     "zebra": ("zebra", "zebra cross"),
     "wheel": ("roda mobil", "ban mobil"),
     "chili": ("cabai", "cabe"),
+    "golfball": ("bola golf",),
 }
 
 

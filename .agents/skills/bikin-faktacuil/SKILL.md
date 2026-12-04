@@ -132,6 +132,7 @@ Untuk CTA tengah, beat yang nyebut `muncul` ada setelah ajakan like. Untuk `emoj
 | `zebra` | `zebra`, `zebra cross` |
 | `wheel` | `roda mobil`, `ban mobil` |
 | `chili` | `cabai`, `cabe` |
+| `golfball` | `bola golf` |
 
 **Stiker baru.** Kalau objek nggak cocok sama tema yang ada, STOP sebelum render dan kerjain dulu:
 

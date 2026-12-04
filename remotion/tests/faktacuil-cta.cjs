@@ -81,6 +81,12 @@ assert.match(markup(chili, 40), /<svg[^>]*data-sticker="chili"/);
 assert.match(markup(chili, 40), /<path[^>]*data-chili-body="true"/);
 assert.match(markup(chili, 40), /<path[^>]*data-chili-stem="true"/);
 
+const golfball = {format: 'subscribe', theme: 'golfball'};
+assert.doesNotMatch(markup(golfball, 9), /data-sticker="golfball"/);
+assert.match(markup(golfball, 40), /<svg[^>]*data-sticker="golfball"/);
+assert.match(markup(golfball, 40), /<circle[^>]*data-golfball-ball="true"/);
+assert.match(markup(golfball, 40), /<path[^>]*data-golfball-tee="true"/);
+
 // subscribe ala HP (D-070): avatar + @FaktaCuil + pill putih "Subscribe", cue di 50, tap di 62 (50 + 12 = klik Python).
 const sub = {format: 'subscribe', theme: 'shark', cues: [...base.cues, {kind: 'subscribe', from: 50, word: 'subscribe'}]};
 const sub55 = markup(sub, 55);

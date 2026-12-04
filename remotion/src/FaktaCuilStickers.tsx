@@ -224,6 +224,22 @@ const Chili: React.FC = () => (
   </g>
 );
 
+const GOLF_DIMPLES: Array<[number, number]> = [[80, 70], [102, 62], [124, 70], [68, 92], [91, 86], [114, 86], [136, 92], [76, 114], [100, 110], [124, 114], [90, 134], [112, 134]];
+
+// Tee + dimple grid, so it reads as a golf ball and not a plain white circle.
+const GolfBall: React.FC = () => (
+  <g strokeLinejoin="round">
+    <path data-golfball-tee="true" d="M78 150 L122 150 L110 160 L105 192 L95 192 L90 160 Z"
+      fill="#f2b33d" stroke="#9a6a14" strokeWidth={5}/>
+    <circle data-golfball-ball="true" cx={100} cy={98} r={58} fill="#fbfbf8" stroke="#8d96a3" strokeWidth={5}/>
+    <path d="M58 124 C78 152 126 154 148 122 C142 148 120 158 100 158 C80 158 64 146 58 124 Z" fill="#d9dde3"/>
+    {GOLF_DIMPLES.map(([x, y], i) => (
+      <circle key={i} cx={x} cy={y} r={6} fill="#c9ced6"/>
+    ))}
+    <path d="M70 66 C78 54 90 48 102 46" fill="none" stroke="#ffffff" strokeWidth={7} strokeLinecap="round"/>
+  </g>
+);
+
 export const Sticker: React.FC<{theme: StickerTheme; frame: number; size: number}> = ({theme, frame, size}) => {
   let body: React.ReactNode;
   switch (theme) {
@@ -238,6 +254,7 @@ export const Sticker: React.FC<{theme: StickerTheme; frame: number; size: number
     case 'zebra': body = <SmallZebra frame={frame}/>; break;
     case 'wheel': body = <Wheel frame={frame}/>; break;
     case 'chili': body = <Chili/>; break;
+    case 'golfball': body = <GolfBall/>; break;
     default: {
       const unsupported: never = theme;
       throw new Error(`Unsupported FaktaCuil sticker: ${String(unsupported)}`);
