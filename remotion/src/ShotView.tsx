@@ -1,7 +1,8 @@
 import React from 'react';
 import {Video} from '@remotion/media';
-import {AbsoluteFill, Img, interpolate, Sequence, staticFile, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Img, interpolate, Sequence, staticFile} from 'remotion';
 import {TextBlurs} from './TextBlurs';
+import {useTimeBase} from './timeBase';
 import type {Shot} from './types';
 
 const cover: React.CSSProperties = {width: '100%', height: '100%', objectFit: 'cover'};
@@ -20,10 +21,10 @@ const Media: React.FC<{shot: Shot; style?: React.CSSProperties; audible?: boolea
 };
 
 export const ShotView: React.FC<{shot: Shot; photoZoom: number}> = ({shot, photoZoom}) => {
-  const frame = useCurrentFrame();
+  const {frame, k} = useTimeBase();
   const zoom =
     shot.kind === 'photo'
-      ? interpolate(frame, [0, Math.max(1, shot.durationInFrames - 1)], [1, photoZoom], {
+      ? interpolate(frame, [0, Math.max(1, shot.durationInFrames / k - 1)], [1, photoZoom], {
           extrapolateLeft: 'clamp',
           extrapolateRight: 'clamp',
         })
@@ -34,7 +35,7 @@ export const ShotView: React.FC<{shot: Shot; photoZoom: number}> = ({shot, photo
     const offset = shot.loopFrames ? (shot.clipOffset ?? 0) % shot.loopFrames : 0;
     return <AbsoluteFill style={{overflow: 'hidden', backgroundColor: '#172239'}}>
       {shot.generated ? <AbsoluteFill style={{
-        background: `radial-gradient(ellipse at ${35 + Math.sin((frame + (shot.clipOffset ?? 0))/50)*20}% 45%, #315778, #151c38 70%)`,
+        background: `radial-gradient(ellipse at ${35 + Math.sin((frame + (shot.clipOffset ?? 0) / k)/50)*20}% 45%, #315778, #151c38 70%)`,
       }}/> : <AbsoluteFill style={{filter: 'blur(10px) brightness(0.78) saturate(0.95)', scale: 1.06}}>
         <Sequence from={-offset} layout="none">
           <Video src={staticFile(shot.src)} muted loop={Boolean(shot.loopFrames)} trimAfter={shot.loopFrames}

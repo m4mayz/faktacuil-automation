@@ -1,10 +1,11 @@
 import React from 'react';
-import {interpolate, Sequence, useCurrentFrame} from 'remotion';
+import {interpolate, Sequence} from 'remotion';
 import {Lottie} from '@remotion/lottie';
 import {useLottieJson} from './Emojis';
 import {MobileLike} from './FaktaCuilLike';
 import {MobileSubscribe} from './FaktaCuilSubscribe';
 import {Sticker} from './FaktaCuilStickers';
+import {useTimeBase} from './timeBase';
 import type {FaktaCuilSceneData} from './types';
 
 // Referensi urutan CTA tengah: FaktaBor pJe_Qok8qDA.
@@ -52,7 +53,10 @@ const BlackCatEmoji: React.FC = () => (
   </svg>
 );
 
-export const FaktaCuilCtaVisual: React.FC<{scene: FaktaCuilSceneData; frame: number}> = ({scene, frame}) => {
+// frame dan semua angka frame di scene dalam satuan 30fps; lottieRate ngelambatin Lottie di 60fps.
+export const FaktaCuilCtaVisual: React.FC<{scene: FaktaCuilSceneData; frame: number; lottieRate?: number}> = ({
+  scene, frame, lottieRate = 1,
+}) => {
   const lottie = useLottieJson(scene.emojiSrc);
   const likeCue = scene.cues.find((cue) => cue.kind === 'like');
   const likeStage = scene.stages.find((stage) => stage.kind === 'like');
@@ -88,7 +92,7 @@ export const FaktaCuilCtaVisual: React.FC<{scene: FaktaCuilSceneData; frame: num
           if (scene.emojiSrc && lottie) {
             return (
               <div data-cta-emoji="lottie" style={box}>
-                <Lottie animationData={lottie} loop style={{width: STICKER_SIZE, height: STICKER_SIZE}}/>
+                <Lottie animationData={lottie} loop playbackRate={lottieRate} style={{width: STICKER_SIZE, height: STICKER_SIZE}}/>
               </div>
             );
           }
@@ -118,7 +122,17 @@ export const FaktaCuilCtaVisual: React.FC<{scene: FaktaCuilSceneData; frame: num
   );
 };
 
-const Visual: React.FC<{scene: FaktaCuilSceneData}> = ({scene}) => <FaktaCuilCtaVisual scene={scene} frame={useCurrentFrame()}/>;
+const toBase = (scene: FaktaCuilSceneData, k: number): FaktaCuilSceneData => ({
+  ...scene, from: scene.from / k, durationInFrames: scene.durationInFrames / k,
+  stages: scene.stages.map((s) => ({...s, from: s.from / k, durationInFrames: s.durationInFrames / k,
+    ...(s.triggerAt !== undefined ? {triggerAt: s.triggerAt / k} : {})})),
+  cues: scene.cues.map((c) => ({...c, from: c.from / k})),
+});
+
+const Visual: React.FC<{scene: FaktaCuilSceneData}> = ({scene}) => {
+  const {frame, k} = useTimeBase();
+  return <FaktaCuilCtaVisual scene={toBase(scene, k)} frame={frame} lottieRate={1 / k}/>;
+};
 
 export const FaktaCuilCta: React.FC<{scene: FaktaCuilSceneData}> = ({scene}) => (
   <Sequence from={scene.from} durationInFrames={scene.durationInFrames} layout="none">

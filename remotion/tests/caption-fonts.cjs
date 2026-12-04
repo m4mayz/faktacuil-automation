@@ -10,7 +10,7 @@ const load = Module._load;
 Module._load = function(request, parent, isMain) {
   const actual = load.apply(this, arguments);
   if (request !== 'remotion') return actual;
-  return {...actual, Sequence: ({children}) => children, useCurrentFrame: () => 5};
+  return {...actual, Sequence: ({children}) => children, useCurrentFrame: () => 5, useVideoConfig: () => ({fps: 30})};
 };
 for (const ext of ['.ts', '.tsx']) {
   require.extensions[ext] = (mod, file) => {

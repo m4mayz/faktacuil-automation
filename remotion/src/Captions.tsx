@@ -2,6 +2,7 @@ import React from 'react';
 import {AbsoluteFill, interpolate, Sequence, useCurrentFrame} from 'remotion';
 import {ANTON, FREDOKA} from './fonts';
 import {BoxCaptions} from './BoxCaptions';
+import {useTimeBase} from './timeBase';
 import type {Caption, CaptionStyle} from './types';
 
 // Animasi masuk ngikutin source i2xag (dicek frame per frame di 30 fps):
@@ -59,7 +60,7 @@ const fcFontSize = (text: string): number =>
   Math.max(FC_MIN_SIZE, Math.min(FC_MAX_SIZE, Math.floor(FC_MAX_WIDTH / (Math.max(1, text.length) * FC_CHAR_EM))));
 
 const FaktaCuilWord: React.FC<{caption: Caption}> = ({caption}) => {
-  const frame = useCurrentFrame();
+  const {frame} = useTimeBase();
   const scale = interpolate(frame, [0, 3, 5], [0.6, 1.12, 1], clamp);
   const opacity = interpolate(frame, [0, 2], [0, 1], clamp);
   return (

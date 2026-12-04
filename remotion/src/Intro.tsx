@@ -1,5 +1,6 @@
 import React from 'react';
-import {AbsoluteFill, interpolate, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, interpolate} from 'remotion';
+import {useTimeBase} from './timeBase';
 import type {Intro, Transition} from './types';
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
@@ -17,9 +18,12 @@ export const IntroWhip: React.FC<{
   transitions?: Transition[];
   cuts?: Transition[];
   children: React.ReactNode;
-}> = ({intro, transitions = [], cuts = [], children}) => {
-  const now = useCurrentFrame();
-  const starts = [...(intro ? [{from: 0, durationInFrames: intro.durationInFrames}] : []), ...transitions];
+}> = ({intro, transitions = [], cuts: realCuts = [], children}) => {
+  // Efek ini ditiru frame per frame dari source, jadi di 60fps tiap tahapnya ditahan 1/30 detik (step).
+  const {step: now, k: ratio} = useTimeBase();
+  const base = (t: Transition) => ({from: t.from / ratio, durationInFrames: t.durationInFrames / ratio});
+  const cuts = realCuts.map(base);
+  const starts = [...(intro ? [{from: 0, durationInFrames: intro.durationInFrames / ratio}] : []), ...transitions.map(base)];
   const current = starts.find((t) => now >= t.from && now < t.from + t.durationInFrames) ?? null;
   const frame = current ? now - current.from : now;
   const active = current !== null;

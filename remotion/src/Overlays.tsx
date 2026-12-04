@@ -1,5 +1,6 @@
 import React from 'react';
-import {Easing, interpolate, Sequence, useCurrentFrame} from 'remotion';
+import {Easing, interpolate, Sequence} from 'remotion';
+import {useTimeBase} from './timeBase';
 import type {Overlay, OverlayKeyframe} from './types';
 
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
@@ -34,6 +35,13 @@ const FADE_FRAMES = 8;
 const ORBIT_FROM = 20; // derajat; 0 = kanan subjek, -90 = atas, -180 = kiri
 const ORBIT_TO = -160; // 1 sapuan setengah putaran lewat atas (kanan → kiri), direntangin sepanjang durasi tampil
 
+// Frame, durasi, dan keyframe overlay dalam satuan 30fps.
+const useOverlayTime = (overlay: Overlay) => {
+  const {frame, k} = useTimeBase();
+  const keyframes = overlay.keyframes.map((kf) => ({...kf, frame: kf.frame / k}));
+  return {frame, duration: overlay.durationInFrames / k, box: boxAt(keyframes, frame)};
+};
+
 // Muncul seketika (bareng quick-ting), fade di akhir.
 const appear = (frame: number, duration: number) => ({
   scale: interpolate(frame, [0, 2, POP_FRAMES], [0.3, 1.15, 1], clamp),
@@ -42,14 +50,13 @@ const appear = (frame: number, duration: number) => ({
 
 // Panah nyapu setengah putaran di sekitar subjek (sekali, sepanjang durasi tampil), ujungnya selalu nunjuk ke subjek.
 const Arrow: React.FC<{overlay: Overlay}> = ({overlay}) => {
-  const frame = useCurrentFrame();
-  const box = boxAt(overlay.keyframes, frame);
+  const {frame, duration, box} = useOverlayTime(overlay);
   const big = box.w > BIG_W || box.h > BIG_H;
   const cx = box.x + box.w / 2;
   const cy = big ? box.y + box.h * 0.35 : box.y + box.h / 2;
   const rx = Math.min(box.w / 2 + 20, 360);
   const ry = Math.min(box.h / 2 + 20, 520);
-  const theta = (interpolate(frame, [0, overlay.durationInFrames], [ORBIT_FROM, ORBIT_TO], {
+  const theta = (interpolate(frame, [0, duration], [ORBIT_FROM, ORBIT_TO], {
     ...clamp,
     easing: Easing.inOut(Easing.quad),
   }) * Math.PI) / 180;
@@ -61,7 +68,7 @@ const Arrow: React.FC<{overlay: Overlay}> = ({overlay}) => {
   const tipX = Math.min(Math.max(cx + rx * ux, EDGE - Math.min(0, tailX)), FRAME_W - EDGE - Math.max(0, tailX));
   const tipY = Math.min(Math.max(cy + ry * uy, EDGE - Math.min(0, tailY)), FRAME_H - EDGE - Math.max(0, tailY));
   const angle = (Math.atan2(ux, -uy) * 180) / Math.PI; // panah default ngarah ke bawah; diputer biar ngarah ke dalam
-  const {scale, opacity} = appear(frame, overlay.durationInFrames);
+  const {scale, opacity} = appear(frame, duration);
   return (
     <svg
       width={ARROW_LENGTH * 2}
@@ -87,14 +94,13 @@ const DRAW_FRAMES = 6;
 
 // Lingkaran digambar cepat ngelilingin subjek, terus fade.
 const Circle: React.FC<{overlay: Overlay}> = ({overlay}) => {
-  const frame = useCurrentFrame();
-  const box = boxAt(overlay.keyframes, frame);
+  const {frame, duration, box} = useOverlayTime(overlay);
   const rx = box.w * 0.55;
   const ry = box.h * 0.55;
   // Keliling elips (Ramanujan), buat animasi "digambar" pakai stroke-dashoffset.
   const perimeter = Math.PI * (3 * (rx + ry) - Math.sqrt((3 * rx + ry) * (rx + 3 * ry)));
   const drawn = interpolate(frame, [0, DRAW_FRAMES], [0, 1], clamp);
-  const {opacity} = appear(frame, overlay.durationInFrames);
+  const {opacity} = appear(frame, duration);
   const ring: React.SVGProps<SVGEllipseElement> = {
     cx: box.x + box.w / 2,
     cy: box.y + box.h / 2,

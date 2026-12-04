@@ -6,10 +6,9 @@ import {
   interpolateColors,
   Sequence,
   spring,
-  useCurrentFrame,
-  useVideoConfig,
 } from 'remotion';
 import {ARIMO, arimoReady} from './fonts';
+import {BASE_FPS, useTimeBase} from './timeBase';
 import type {Caption} from './types';
 
 // FaktaCuil "box" (D-069): kata muncul satu per satu dari tengah, kata sebelumnya geser halus ke posisi layout final.
@@ -63,12 +62,11 @@ const fitLayout = (textWidths: number[]) => {
 };
 
 const BoxGroup: React.FC<{words: Caption[]; textWidths: number[]; start: number}> = ({words, textWidths, start}) => {
-  const frame = useCurrentFrame();
-  const {fps} = useVideoConfig();
+  const {frame, k} = useTimeBase();
   const {size, widths, lines} = useMemo(() => fitLayout(textWidths), [textWidths]);
   const boxH = boxHeight(size);
-  const since = (i: number) => start + frame - words[i].from;
-  const ease = (f: number, frames: number) => (f < 0 ? 0 : spring({frame: f, fps, config: {damping: 200}, durationInFrames: frames}));
+  const since = (i: number) => frame + (start - words[i].from) / k;
+  const ease = (f: number, frames: number) => (f < 0 ? 0 : spring({frame: f, fps: BASE_FPS, config: {damping: 200}, durationInFrames: frames}));
   const placed = lines.flatMap((line, l) => {
     // Baris yang belum kelihatan nggak ikut dihitung, jadi blok tetap di tengah; tiap baris baru geser semuanya ke atas.
     const laterLines = lines.slice(l + 1).reduce((sum, next) => sum + ease(since(next[0]), SHIFT_FRAMES), 0);
@@ -88,7 +86,7 @@ const BoxGroup: React.FC<{words: Caption[]; textWidths: number[]; start: number}
       {placed.map(({i, x, y}) => {
         const f = since(i);
         if (f < 0) return null;
-        const pop = spring({frame: f, fps, config: {damping: 14, stiffness: 300, mass: 0.5}});
+        const pop = spring({frame: f, fps: BASE_FPS, config: {damping: 14, stiffness: 300, mass: 0.5}});
         const active = i + 1 < words.length ? 1 - ease(since(i + 1), HIGHLIGHT_OUT_FRAMES) : 1;
         return (
           <div
