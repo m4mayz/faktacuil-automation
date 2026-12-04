@@ -24,7 +24,7 @@ from mayzfact.config import (
 from mayzfact.errors import AwaitingInput, PipelineError
 from mayzfact.net import make_client
 from mayzfact.providers.elevenlabs import ElevenLabsTTS
-from mayzfact.steps.render import run_render
+from mayzfact.steps.render import render_speed, run_render
 from mayzfact.steps.script import AWAIT_SCRIPT_HINT, check_script_file, load_script
 from mayzfact.steps.source import (
     parse_video_id,
@@ -98,9 +98,13 @@ def check_voice(paths: RunPaths, *, video_speed: float = 1.1, log: Callable[[str
     validate_video_speed(video_speed)
     if not math.isfinite(tts["duration_s"]) or tts["duration_s"] <= 0:
         raise PipelineError("tts", "Durasi audio harus positif dan finite; pulihkan metadata audio asli.")
-    estimated = tts["duration_s"] / video_speed
     label, low, high = ("FaktaCuil", 20, 30) if script["narration_mode"] == "faktacuil" else ("Top 3", 30, 40)
-    log(f"[tts] {label} estimasi final {estimated:.1f} detik dari audio nyata {tts['duration_s']:.1f} detik / {video_speed:g}x.")
+    if "voice_speed" in tts:
+        estimated = tts["duration_s"]
+        log(f"[tts] {label} estimasi final {estimated:.1f} detik (suara udah {tts['voice_speed']:g}x).")
+    else:
+        estimated = tts["duration_s"] / video_speed
+        log(f"[tts] {label} estimasi final {estimated:.1f} detik dari audio nyata {tts['duration_s']:.1f} detik / {video_speed:g}x.")
     if not low <= estimated <= high:
         log(f"[tts] PERINGATAN: estimasi final di luar target {low}-{high} detik. Audio tetap disimpan; "
             "jangan regenerate atau ubah speed otomatis tanpa persetujuan.")
@@ -260,7 +264,7 @@ def real_deps(settings: Settings) -> Deps:
         download_source=lambda video_id, dest: run_ytdlp(youtube_url(video_id), dest),
         tts=tts,
         http=http,
-        render=lambda paths: run_render(paths, speed=settings.video_speed),
+        render=lambda paths: run_render(paths, speed=render_speed(read_json(paths.tts_json), settings.video_speed)),
         plan=plan,
         fetch=fetch,
         audio=audio,
@@ -410,7 +414,7 @@ def _run_step(step: str, paths: RunPaths, settings: Settings, deps: Deps, log: C
                    prefer_id=prefer_id)
     elif step == "tts":
         run_tts(paths, read_json(paths.script_json), deps.tts(), log=log,
-                max_gap_s=settings.faktacuil_max_gap_s)
+                max_gap_s=settings.faktacuil_max_gap_s, voice_speed=settings.video_speed)
     elif step == "plan":
         deps.plan(paths, log)
     elif step == "fetch":

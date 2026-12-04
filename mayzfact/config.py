@@ -41,7 +41,7 @@ class Settings:
     # D-047: sample 2 disetujui, Natural + tag delivery hanya di request provider.
     elevenlabs_stability: float = 0.5
     elevenlabs_delivery_tag: str = "calm"  # kosong = tanpa prefix, bukan isi naskah/caption
-    video_speed: float = 1.1  # hasil render dipercepat (gambar + suara, nada tetap); 1.0 = normal (D-039, dulu 1,2)
+    video_speed: float = 1.1  # suara dipercepat di step tts (nada tetap), video 1x (D-077); 1.0 = normal
     max_shot_seconds: float = 4.0
     fg_min_height_ratio: float = 0.5
     video_fps: int = 30  # 60 cuma dari `run --fps 60`, versi final setelah preview dioke (D-076)

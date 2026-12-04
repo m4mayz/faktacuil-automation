@@ -22,6 +22,11 @@ def render_command(npx: str, paths: RunPaths, output: Path) -> list[str]:
     ]
 
 
+def render_speed(tts: dict, video_speed: float) -> float:
+    """Run lama (tts.json tanpa voice_speed) masih dipercepat di render; run baru suaranya udah cepat dari step tts."""
+    return 1.0 if "voice_speed" in tts else video_speed
+
+
 def speed_command(src: Path, dest: Path, speed: float, fps: int = 30) -> list[str]:
     """Gambar + suara dipercepat bareng. atempo naikin tempo tanpa ngubah nada suara."""
     return [

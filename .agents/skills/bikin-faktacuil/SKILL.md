@@ -153,7 +153,7 @@ Top3 nggak ikut berubah.
 - `hook_queries` selalu `{}`: FaktaCuil nggak punya segmen hook dari source.
 - Beat pertama otomatis jadi video.
 
-**Panjang.** Kata CTA ikut dihitung. Rumusnya `kata = detik_final × video_speed × FAKTACUIL_RAW_WPS` (2.27, dari sampel Eric). Default ElevenLabs dirender di **1,1×**, target **62 kata, rentang 50–74**. Pakai angka yang diprint `check-script` ("target T") kalau beda.
+**Panjang.** Kata CTA ikut dihitung. Rumusnya `kata = detik_final × video_speed × FAKTACUIL_RAW_WPS` (2.27, dari sampel Eric). Default suara ElevenLabs dipercepat **1,1×** di step tts, videonya tetap 1× (D-077), target **62 kata, rentang 50–74**. Pakai angka yang diprint `check-script` ("target T") kalau beda.
 
 Selesai nulis:
 

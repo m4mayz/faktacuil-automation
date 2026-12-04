@@ -8,6 +8,7 @@ from youtube_transcript_api import TranscriptsDisabled
 from mayzfact import pipeline
 from mayzfact.config import Settings, load_settings, settings_for_mode
 from mayzfact.errors import AwaitingInput, PipelineError
+from mayzfact.ffmpeg import audio_duration
 from mayzfact.pipeline import _require_script, check_voice, real_deps, run_pipeline
 from mayzfact.providers.elevenlabs import ElevenLabsTTS
 from mayzfact.providers.voicestudio import VoiceStudioTTS
@@ -239,8 +240,9 @@ def test_faktacuil_picks_from_active_pool_and_reuses_wav_after_asr_failure(tmp_p
         run()
     assert len(speech) == 1 and len(asr) == 2
     assert (speech[0]["voice"], speech[0]["model"], speech[0]["language"]) == ("raph", "voxcpm2", "id")
-    assert (paths.root / "voice.wav").read_bytes() == audio
-    assert read_json(paths.tts_json)["voice_id"] == "raph"
+    tts = read_json(paths.tts_json)
+    assert tts["voice_id"] == "raph"
+    assert audio_duration(paths.root / "voice.wav") == pytest.approx(3.0 / tts["voice_speed"], abs=.1)
 
 
 def stop_after_tts(*args):
@@ -270,8 +272,9 @@ def test_new_default_resumes_existing_faktacuil_audio(tmp_path, monkeypatch, sin
     monkeypatch.setattr(pipeline, "real_deps", lambda settings: replace(real_deps(settings), plan=stop_after_tts))
     with pytest.raises(AwaitingInput, match="stop after TTS"):
         run_pipeline(VIDEO_ID, settings=Settings(), runs_dir=tmp_path, log=lambda _: None)
-    assert paths.voice_mp3.read_bytes() == audio
-    assert read_json(paths.tts_json)["provider"] == provider
+    tts = read_json(paths.tts_json)
+    assert tts["provider"] == provider
+    assert audio_duration(paths.voice_mp3) == pytest.approx(3.0 / tts["voice_speed"], abs=.1)
     assert not (paths.root / "tts-profile.json").exists()
 
 
@@ -337,3 +340,33 @@ def test_real_fetch_passes_fps_and_rife(tmp_path, monkeypatch):
         deps.fetch(paths, lambda m: None)
         deps.close()
         assert (seen["fps"], seen["rife"] is not None) == (fps, has_rife)
+
+
+def test_faktacuil_render_is_1x_when_voice_already_sped_up(tmp_path, monkeypatch, sine_mp3):
+    paths = RunPaths(tmp_path / VIDEO_ID)
+    write_faktacuil_run(paths, duration_s=27.5)
+    write_json_atomic(paths.tts_json, {**read_json(paths.tts_json), "voice_speed": 1.1})
+    paths.voice_mp3.write_bytes(sine_mp3.read_bytes())
+    for path in (paths.shots_plan_json, paths.clips_json, paths.timeline_json):
+        write_json_atomic(path, {})
+    speeds = []
+    monkeypatch.setattr(pipeline, "run_render", lambda paths, *, speed: speeds.append(speed))
+    run_pipeline(VIDEO_ID, settings=Settings(), from_step="render", runs_dir=tmp_path)
+    assert speeds == [1.0]
+
+
+def test_check_voice_does_not_divide_already_sped_voice(tmp_path):
+    paths = RunPaths(tmp_path)
+    write_faktacuil_run(paths, duration_s=28.2)
+    write_json_atomic(paths.tts_json, {**read_json(paths.tts_json), "voice_speed": 1.1})
+    logs = []
+    check_voice(paths, video_speed=1.1, log=logs.append)
+    assert any("estimasi final 28.2 detik" in line for line in logs)
+
+
+def test_pipeline_speeds_up_voice_in_tts_step(world):
+    write_faktacuil_run(RunPaths(world.runs / VIDEO_ID))
+    settings = Settings(elevenlabs_api_keys=("k",), faktacuil_tts_provider="elevenlabs", faktacuil_elevenlabs_voice_id="V")
+    run_pipeline(VIDEO_ID, settings=settings, deps=world.deps, runs_dir=world.runs, no_render=True, **QUIET)
+    tts = read_json(RunPaths(world.runs / VIDEO_ID).tts_json)
+    assert tts["voice_speed"] == pytest.approx(1.1)

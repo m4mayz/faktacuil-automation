@@ -27,7 +27,7 @@ Model SigLIP + OWLv2 (±1,4 GB), emoji Lottie, dan SFX ke-download otomatis pas 
 
 ### Suara FaktaCuil
 
-- Default untuk video baru: ElevenLabs, voice Eric, model `eleven_v3`, render 1,1×. Isi `ELEVENLABS_API_KEYS` di `.env`. Nggak perlu menjalankan VoiceStudio.
+- Default untuk video baru: ElevenLabs, voice Eric, model `eleven_v3`, suara dipercepat 1,1× (video tetap 1×). Isi `ELEVENLABS_API_KEYS` di `.env`. Nggak perlu menjalankan VoiceStudio.
 - Audio dan timing yang sudah tersimpan tetap dipakai, termasuk run lama VoiceStudio. Jangan hapus `voice.mp3`, `voice.wav`, atau `tts.json` untuk ganti provider.
 
 ### Pindah komputer

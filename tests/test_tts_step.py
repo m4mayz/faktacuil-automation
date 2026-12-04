@@ -9,7 +9,7 @@ from mayzfact.errors import PipelineError
 from mayzfact.ffmpeg import audio_duration
 from mayzfact.steps.tts import run_tts
 from mayzfact.store import RunPaths, read_json, write_json_atomic
-from mayzfact.text import text_hash
+from mayzfact.text import script_text, text_hash
 from tests.factories import fake_alignment
 
 SCRIPT = {
@@ -373,3 +373,49 @@ def test_saved_native_after_ffmpeg_failure_cannot_be_replaced_by_other_request(t
         run_tts(paths, script, tts, log=lambda _: None)
     assert not tts.texts
     assert {p.name: p.read_bytes() for p in tmp_path.iterdir()} == before
+
+
+def test_voice_speed_speeds_up_voice_and_scales_alignment(tmp_path, sine_mp3):
+    paths = RunPaths(tmp_path)
+    data = run_tts(paths, SCRIPT, FakeTTS(sine_mp3.read_bytes()), log=lambda _: None, voice_speed=1.5)
+    raw_end = fake_alignment(script_text(SCRIPT["beats"]), 2.4)["character_end_times_seconds"][-1]
+    assert data["voice_speed"] == 1.5
+    assert data["duration_s"] == pytest.approx(2.0, abs=.1)
+    assert abs(audio_duration(paths.voice_mp3) - 2.0) < .1
+    assert data["alignment"]["character_end_times_seconds"][-1] == pytest.approx(raw_end / 1.5, abs=1e-3)
+    assert read_json(paths.tts_json) == data
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["tts.json", "voice.mp3"]
+
+
+def test_default_voice_speed_keeps_audio_and_records_1x(tmp_path, sine_mp3):
+    paths = RunPaths(tmp_path)
+    data = run_tts(paths, SCRIPT, FakeTTS(sine_mp3.read_bytes()), log=lambda _: None)
+    assert data["voice_speed"] == 1.0
+    assert paths.voice_mp3.read_bytes() == sine_mp3.read_bytes()
+
+
+def test_wav_retry_does_not_speed_up_twice(tmp_path, sine_wav, monkeypatch):
+    import mayzfact.steps.tts as tts_step
+
+    paths = RunPaths(tmp_path)
+    tts = NativeWavTTS(sine_wav)
+    real_run = tts_step._run
+
+    def fail_mp3(cmd, step):
+        if "libmp3lame" in cmd:
+            raise PipelineError("tts", "MP3 gagal")
+        return real_run(cmd, step)
+
+    monkeypatch.setattr(tts_step, "_run", fail_mp3)
+    with pytest.raises(PipelineError, match="MP3 gagal"):
+        run_tts(paths, SCRIPT, tts, voice_speed=1.5)
+    first = read_json(paths.tts_json)
+    assert first["duration_s"] == pytest.approx(2.0, abs=.05)
+    assert not (tmp_path / "voice.incoming.wav").exists()
+
+    monkeypatch.setattr(tts_step, "_run", real_run)
+    second = run_tts(paths, SCRIPT, tts, voice_speed=1.5)
+    assert len(tts.texts) == 1
+    assert second["alignment"] == first["alignment"]
+    assert second["voice_speed"] == 1.5
+    assert abs(audio_duration(paths.voice_mp3) - 2.0) < .1

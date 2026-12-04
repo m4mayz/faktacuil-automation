@@ -177,3 +177,11 @@ def test_run_render_speed_up_uses_timeline_fps(tmp_path, monkeypatch):
     monkeypatch.setattr(render, "speed_up", lambda src, dest, speed, fps=30: seen.update(fps=fps) or dest)
     render.run_render(paths, tmp_path / "remotion", speed=1.1)
     assert seen["fps"] == 60
+
+
+def test_render_speed_skips_video_speed_once_voice_is_sped_up():
+    from mayzfact.steps.render import render_speed
+
+    assert render_speed({"voice_speed": 1.1}, 1.1) == 1.0
+    assert render_speed({"voice_speed": 1.0}, 1.1) == 1.0
+    assert render_speed({}, 1.1) == 1.1  # run lama: suara belum dipercepat

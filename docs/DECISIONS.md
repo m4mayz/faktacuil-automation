@@ -760,3 +760,11 @@ Keputusan penting project mayzfact-automation. Detail teknis Fase 1 ada di [`doc
 - `final.mp4` nggak di-interpolasi (teks/grafis bakal melengkung). Yang diinterpolasi cuma klip video per shot pas fetch.
 - RIFE nggak ketemu atau error: klip tetap 60fps pakai frame dobel, run nggak gagal. `clips.json` nyimpen `fps` dan `interpolated` per shot video, dan fetch nge-log satu baris ringkasan.
 - Diverifikasi pakai test kesetaraan still: 168 pasang still 30fps di frame f vs 60fps di frame 2f identik (2 timeline FaktaCuil, caption kata + box, CTA like/subscribe/emoji, panah, intro, cut).
+
+## D-077: `video_speed` cuma ke suara, video dirender 1×
+
+- Akmal (2026-12-04): 1,1× itu buat suara aja, bukan video. Opsi speed di ElevenLabs nggak bisa dipakai, jadi dipercepat di pipeline.
+- Step tts: setelah jeda dipotong, suara di-`atempo` sebesar `video_speed` (nada tetap), timing karakter dibagi speed, dan `tts.json` nyimpen `voice_speed`. Plan, timeline, dan BGM langsung pakai durasi final.
+- Render: kalau `tts.json` punya `voice_speed`, render 1×, jadi klip nggak dipercepat dan nggak ada frame kebuang di 60fps. Run lama tanpa `voice_speed` tetap dipercepat di render kayak D-038.
+- Audio mentah di `voice.incoming.*` nggak ditimpa (hasil cepat ditulis ke `voice.sped.*` dulu), jadi retry nggak mempercepat dua kali.
+- Akibatnya ganti speed per run sekarang butuh suara diproses ulang (step tts), bukan cuma `--from render`. `max_shot_seconds` sekarang berlaku ke durasi final.

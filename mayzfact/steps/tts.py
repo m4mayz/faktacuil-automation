@@ -33,6 +33,7 @@ def run_tts(
     log: Callable[[str], None] = print,
     measure: Callable[[Path], float] = audio_duration,
     max_gap_s: float = 0.0,
+    voice_speed: float = 1.0,
 ) -> dict:
     text = script_text(script["beats"])
     bind_run = getattr(tts, "bind_run", None)  # provider manual baca file upload dari folder run
@@ -83,18 +84,24 @@ def run_tts(
                    "voice_id": tts.voice_id, "model_id": tts.model_id, "audio_format": audio_format}
         write_json_atomic(incoming_meta, pending)
     raw_alignment = alignment
+    voice_out = incoming
     if incoming == native:
         # WAV udah diproses sebelum konversi MP3 gagal; alignment pending masih mentah.
         saved = read_json(paths.tts_json)
         if any(saved.get(k) != pending.get(k) for k in ("text_sha256", "voice_id", "model_id")):
             raise PipelineError("tts", "Timing voice.wav nggak cocok sama audio tersimpan.")
         alignment = saved["alignment"]
+        voice_speed = saved.get("voice_speed", 1.0)
     else:
         normalize = getattr(tts, "normalize_alignment", None)
         if normalize is not None:
             alignment = normalize(text, raw_alignment)
         if max_gap_s > 0 and script.get("narration_mode") == "faktacuil":
             alignment = _apply_pause_rule(incoming, alignment, max_gap_s, log)
+        if voice_speed != 1:
+            # Ditulis ke file lain: audio incoming tetap mentah, jadi retry nggak mempercepat dua kali.
+            voice_out = paths.root / f"voice.sped.{audio_format}"
+            alignment = _apply_voice_speed(incoming, voice_out, alignment, voice_speed, log)
     data = {
         "provider": provider,
         "text_sha256": text_hash(text),
@@ -102,9 +109,10 @@ def run_tts(
         "model_id": pending.get("model_id", tts.model_id),
         "stability": stability,
         "characters": len(text),
-        "duration_s": round(measure(incoming), 3),
+        "duration_s": round(measure(voice_out), 3),
         "alignment": alignment,
         "audio_file": audio_file,
+        "voice_speed": voice_speed,
     }
     if delivery_tag:
         data["delivery_tag"] = delivery_tag
@@ -112,16 +120,34 @@ def run_tts(
     # tts.json duluan, voice.mp3 terakhir. Keberadaan voice.mp3 = step selesai + naskah dikunci.
     write_json_atomic(paths.tts_json, data)
     if audio_format == "wav":
-        if incoming != native:
-            os.replace(incoming, native)
+        if voice_out != native:
+            os.replace(voice_out, native)
+        if incoming not in (native, voice_out):
+            incoming.unlink(missing_ok=True)
         compatible = tmp_path_for(paths.voice_mp3)
         _run(["ffmpeg", "-y", "-v", "error", "-i", str(native), "-vn", "-c:a", "libmp3lame",
               "-b:a", "128k", str(compatible)], "tts")
         os.replace(compatible, paths.voice_mp3)
     else:
-        os.replace(incoming, paths.voice_mp3)
+        os.replace(voice_out, paths.voice_mp3)
+        if voice_out != incoming:
+            incoming.unlink(missing_ok=True)
     incoming_meta.unlink(missing_ok=True)
     return data
+
+
+def _apply_voice_speed(src: Path, dest: Path, alignment: dict, speed: float,
+                       log: Callable[[str], None]) -> dict:
+    """Suara dipercepat di sini, bukan di render, supaya gambar tetap 1x dan frame nggak ada yang kebuang."""
+    codec = ["-c:a", "libmp3lame", "-b:a", "192k"] if dest.suffix.lower() == ".mp3" else []
+    _run(["ffmpeg", "-y", "-v", "error", "-i", str(src), "-filter:a", f"atempo={speed:.6f}", *codec, str(dest)], "tts")
+    log(f"[tts] suara dipercepat {speed:g}x (nada tetap); video dirender 1x")
+    scaled = dict(alignment)
+    for key in ("character_start_times_seconds", "character_end_times_seconds"):
+        times = alignment.get(key)
+        if isinstance(times, list):
+            scaled[key] = [round(float(t) / speed, 6) for t in times]
+    return scaled
 
 
 def _apply_pause_rule(incoming: Path, alignment: dict, max_gap_s: float,

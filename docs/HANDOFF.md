@@ -742,6 +742,6 @@
   - `uv run pytest -q`: 1042 passed, 3 skipped. `-m render` (fps equivalence, normalize, render): 6 passed. `tsc` dan ruff F/I bersih.
   - Belum dites: runner GTX 1070 (waktu RIFE di sana belum diukur).
 - **Masalah terbuka:**
-  - `video_speed` 1.1× di render (`setpts` + `-r 60`) ngebuang 1 dari 11 frame, jadi gerakan 60fps tersendat sesekali. Di 30fps juga udah begini. Akmal (2026-12-04): tujuan 1.1× itu buat voice, bukan video; mungkin nanti speed diatur di ElevenLabs. Kalau jadi, speed-up video di render bisa dihapus. Belum dicek apakah `eleven_v3`/web ElevenLabs punya setting speed.
+  - ~~`video_speed` 1.1× di render ngebuang 1 dari 11 frame.~~ Beres di D-077: speed sekarang cuma ke suara (step tts), video dirender 1×. Speed di ElevenLabs nggak bisa dipakai (Akmal).
   - Potongan scene di dalam window 1 klip bakal di-blend RIFE (1 frame di speed 1×, beberapa frame di slow-mo).
   - Run lama tanpa `fps` di `clips.json` tetap 30. Setelah run 60, `--from timeline` tetap 60; balik ke preview 30 pakai `--from fetch`.
