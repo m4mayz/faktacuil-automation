@@ -1,6 +1,6 @@
 import pytest
 
-from mayzfact.cta import cta_kinds
+from faktacuil.cta import cta_kinds
 
 
 def test_tapping_like_is_detected_in_approved_transition():

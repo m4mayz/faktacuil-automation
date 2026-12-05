@@ -5,18 +5,17 @@ import httpx
 import pytest
 from pydantic import ValidationError
 
-from mayzfact.config import Settings
-from mayzfact.errors import PipelineError
-from mayzfact.faktacuil import LEGACY_CTA_FORMATS, THEME_NOUNS_ID
-from mayzfact.models import CtaQuiz, FaktaCuilCtaScene, FaktaCuilTheme, Script
-from mayzfact.narration import cta_indices
-from mayzfact.pipeline import Deps, run_pipeline
-from mayzfact.steps.script import check_script, load_script
-from mayzfact.store import RunPaths, write_json_atomic
-from mayzfact.text import script_text, text_hash
+from faktacuil.config import Settings
+from faktacuil.errors import PipelineError
+from faktacuil.faktacuil import LEGACY_CTA_FORMATS, THEME_NOUNS_ID
+from faktacuil.models import CtaQuiz, FaktaCuilCtaScene, FaktaCuilTheme, Script
+from faktacuil.narration import cta_indices
+from faktacuil.pipeline import Deps, run_pipeline
+from faktacuil.steps.script import check_script, load_script
+from faktacuil.store import RunPaths, write_json_atomic
+from faktacuil.text import script_text, text_hash
 from tests.factories import fake_alignment
 from tests.faktacuil_fixtures import SOURCE_TEXT_EN, emoji_question_script, faktacuil_script
-from tests.top3_fixtures import top3_script
 
 
 @pytest.mark.parametrize("cta", ["none", "lucky", "subscribe", "emoji", "quiz", "lucky+quiz", "subscribe+quiz"])
@@ -80,6 +79,17 @@ def test_lucky_chili_accepts_cabai_but_not_an_unrelated_object():
     assert any("name the sticker object" in p for p in check_script(Script(**raw), SOURCE_TEXT_EN)[0])
 
 
+@pytest.mark.parametrize("fmt", ["emoji", "emoji_question"])
+def test_emoji_cta_must_be_a_youtube_like_animation(fmt):
+    raw = emoji_question_script() if fmt == "emoji_question" else faktacuil_script(cta="emoji").model_dump()
+    for ok in ["🐱", "⛳", "✈️", "✈"]:
+        raw["cta_scene"]["emoji"] = ok
+        assert check_script(Script(**raw), SOURCE_TEXT_EN)[0] == []
+    for bad in ["🍯", "🐈‍⬛", "🌋"]:
+        raw["cta_scene"]["emoji"] = bad
+        assert any("YouTube like animation" in p for p in check_script(Script(**raw), SOURCE_TEXT_EN)[0])
+
+
 def test_schema_shapes():
     FaktaCuilCtaScene(format="emoji", emoji="📦")
     FaktaCuilCtaScene(format="lucky", theme="honey")
@@ -102,11 +112,6 @@ def test_faktacuil_scene_error_names_the_emoji_reason():
 
 
 def test_scene_error_location_is_prefixed():
-    raw = top3_script().model_dump()
-    with pytest.raises(ValidationError) as err:
-        Script(**{**raw, "cta_scene": {"theme": "honey"}})
-    assert err.value.errors()[0]["loc"][:2] == ("cta_scene", "transform_word")
-
     raw = faktacuil_script().model_dump()
     with pytest.raises(ValidationError) as err:
         Script(**{**raw, "cta_scene": {"format": "emoji", "emoji": "box"}})
@@ -118,14 +123,6 @@ def test_faktacuil_scene_error_names_the_theme_reason():
     with pytest.raises(ValidationError) as err:
         Script(**{**raw, "cta_scene": {"format": "lucky"}})
     assert "theme" in str(err.value)
-
-
-def test_top3_scene_error_names_the_top3_reason():
-    raw = top3_script().model_dump()
-    with pytest.raises(ValidationError) as err:
-        Script(**{**raw, "cta_scene": {"theme": "honey"}})
-    msg = str(err.value)
-    assert "transform_word" in msg and "FaktaCuil" not in msg
 
 
 def test_empty_queries_gets_only_one_message():
@@ -142,15 +139,6 @@ def test_load_script_reports_original_faktacuil_scene_reason(tmp_path):
     with pytest.raises(PipelineError) as err:
         load_script(paths)
     assert "emoji CTA needs one emoji character" in str(err.value)
-
-
-def test_top3_still_requires_its_own_cta_scene():
-    raw = top3_script().model_dump()
-    for scene in [None, {"format": "lucky", "theme": "honey"}]:
-        with pytest.raises(ValidationError):
-            Script(**{**raw, "cta_scene": scene})
-    with pytest.raises(ValidationError):
-        Script(**{**raw, "cta_quiz": {"word": "water", "answer": 2}})
 
 
 def test_theme_nouns_cover_every_sticker_theme():

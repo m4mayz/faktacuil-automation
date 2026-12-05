@@ -1,6 +1,6 @@
 import pytest
 
-from mayzfact.manual.links import (
+from faktacuil.manual.links import (
     lines_of,
     link_kind,
     load_links,
@@ -83,7 +83,7 @@ def test_rednote_links_are_rejected_with_upload_hint():
 
 
 def test_normalize_links_per_shot():
-    from mayzfact.manual.links import missing_shots
+    from faktacuil.manual.links import missing_shots
     raw = {"shots": {
         "0": "复制 https://v.douyin.com/x/ 打开",
         "1": "https://a.b/p.jpg #2",
@@ -104,7 +104,7 @@ def test_normalize_links_per_shot():
 
 
 def test_parse_time_range():
-    from mayzfact.manual.links import parse_time_range
+    from faktacuil.manual.links import parse_time_range
     assert parse_time_range("https://example.com/v.mp4 @10") == ("https://example.com/v.mp4", 10.0, None)
     assert parse_time_range("https://example.com/v.mp4 @6-10") == ("https://example.com/v.mp4", 6.0, 10.0)
     assert parse_time_range("https://example.com/v.mp4 @6.5-10.2") == ("https://example.com/v.mp4", 6.5, 10.2)
@@ -158,7 +158,7 @@ SFX_PLAN = {"shots": [{"index": 0, "start_s": 0.0, "end_s": 2.0}, {"index": 1, "
 
 
 def test_attach_sfx_validates_name_and_time():
-    from mayzfact.manual.links import attach_sfx
+    from faktacuil.manual.links import attach_sfx
     data = normalize_links({"shots": {"0": "https://a.b/v", "1": "https://a.b/w"}}, shot_count=5)
     attach_sfx(data, {"0": {"file": "uy.mp3", "at_s": 1.234}, "1": None, "3": {"file": "uy.mp3", "at_s": 0}},
                {"uy.mp3", "gasp.mp3"}, SFX_PLAN)
@@ -178,7 +178,7 @@ def test_normalize_links_drops_unchecked_sfx_from_raw_entries():
 
 
 def test_custom_sfx_events_use_absolute_time():
-    from mayzfact.manual.links import custom_sfx_events
+    from faktacuil.manual.links import custom_sfx_events
     links = {"shots": {"2": {"url": "https://a.b/v", "sfx": {"file": "gasp.mp3", "at_s": 0.5}},
                        "0": {"url": "https://a.b/w", "sfx": {"file": "uy.mp3", "at_s": 1.0}},
                        "1": {"url": "https://a.b/x"}}}
@@ -187,7 +187,7 @@ def test_custom_sfx_events_use_absolute_time():
 
 
 def test_attach_speed_validates_and_skips_default():
-    from mayzfact.manual.links import attach_speed
+    from faktacuil.manual.links import attach_speed
     data = normalize_links({"shots": {"0": "https://a.b/v", "1": "https://a.b/w"}}, shot_count=5)
     attach_speed(data, {"0": 1.5, "1": 1, "3": 2})
     assert data["shots"]["0"]["speed"] == 1.5
@@ -202,25 +202,25 @@ def test_normalize_links_drops_unchecked_speed_from_raw_entries():
 
 
 def test_same_clip_ignores_speed():
-    from mayzfact.manual.links import same_clip
+    from faktacuil.manual.links import same_clip
     assert same_clip({"url": "u", "speed": 2.0}, {"url": "u"})
 
 
 def test_preview_starts_use_source_duration():
-    from mayzfact.manual.links import preview_starts
+    from faktacuil.manual.links import preview_starts
     links = {"shots": {"1": {"url": "https://a.b/v", "start_s": 4.0, "speed": 2.0},  # shot 1,5 detik → 3 detik source
                        "2": {"url": "https://a.b/v"}}}
     assert preview_starts(SFX_PLAN, links) == {1: 4.0, 2: 7.0}
 
 
 def test_same_clip_ignores_time_and_sfx():
-    from mayzfact.manual.links import same_clip
+    from faktacuil.manual.links import same_clip
     assert same_clip({"url": "u", "start_s": 3}, {"url": "u", "sfx": {"file": "uy.mp3", "at_s": 0}})
     assert not same_clip({"url": "u", "pick": 1}, {"url": "u", "pick": 2})
 
 
 def test_preview_starts_follow_fetch_rules():
-    from mayzfact.manual.links import preview_starts
+    from faktacuil.manual.links import preview_starts
     links = {"shots": {
         "0": {"url": "https://a.b/hook"},                        # Mulai kosong: dari detik 0 (D-042)
         "1": {"url": "https://a.b/v", "start_s": 4.0},           # Mulai diisi
@@ -235,5 +235,5 @@ def test_preview_starts_follow_fetch_rules():
 
 
 def test_same_clip_ignores_volume():
-    from mayzfact.manual.links import same_clip
+    from faktacuil.manual.links import same_clip
     assert same_clip({"url": "https://a.b/v", "volume": 1.5}, {"url": "https://a.b/v"})

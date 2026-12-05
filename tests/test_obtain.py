@@ -3,9 +3,9 @@ import httpx
 import pytest
 from PIL import Image
 
-from mayzfact.errors import PipelineError
-from mayzfact.manual.obtain import Obtainer, cache_key, media_kind
-from mayzfact.manual.types import Media
+from faktacuil.errors import PipelineError
+from faktacuil.manual.obtain import Obtainer, cache_key, media_kind
+from faktacuil.manual.types import Media
 
 
 def client_serving(files):

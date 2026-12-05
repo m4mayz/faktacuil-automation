@@ -1,16 +1,16 @@
 import pytest
 
-from mayzfact.config import Settings
-from mayzfact.cta import clean
-from mayzfact.pipeline import run_pipeline
-from mayzfact.steps.timeline import (
+from faktacuil.config import Settings
+from faktacuil.cta import clean
+from faktacuil.pipeline import run_pipeline
+from faktacuil.steps.timeline import (
     CAPTION_KEYWORD,
     FAKTACUIL_SUBSCRIBE_CLICK,
     build_timeline,
     to_frame,
 )
-from mayzfact.store import RunPaths, read_json
-from mayzfact.timing import word_timings
+from faktacuil.store import RunPaths, read_json
+from faktacuil.timing import word_timings
 from tests.faktacuil_fixtures import (
     emoji_question_script,
     faktacuil_script,
@@ -39,13 +39,13 @@ def v2(fmt):
 def test_faktacuil_timeline_shape():
     tl = timeline()
     assert tl["captionStyle"] == "faktacuil"
-    assert tl["countdown"] == [] and tl["emojis"] == []
+    assert not {"countdown", "emojis", "flashes", "transitions"} & set(tl)
     # FaktaCuil: 1 panah pembuka di shot pertama, nunjuk subjek dari voice
     assert len(tl["overlays"]) == 1
     arrow = tl["overlays"][0]
     assert arrow["type"] == "arrow" and arrow["from"] == 6
     assert 15 <= arrow["durationInFrames"] <= 48  # OVERLAY_MIN_FRAMES..FAKTACUIL_ARROW_FRAMES
-    assert tl["intro"] == {"durationInFrames": 7} and tl["flashes"] == [] and tl["transitions"] == []
+    assert tl["intro"] == {"durationInFrames": 7}
     srcs = [s["src"] for s in tl["sfx"]]
     assert "audio/sfx/hook.mp3" in srcs and "audio/sfx/hook_cut.mp3" not in srcs
     assert "audio/sfx/gasp.mp3" not in srcs and "audio/sfx/riser.mp3" not in srcs
@@ -83,7 +83,7 @@ def test_emoji_question_scene_keeps_emoji_and_clicks_on_like():
     like = next(w for w in word_timings(alignment) if clean(w["text"]) == "like")
     tl = timeline(script=raw, cta_emoji_src="emoji/1f408_200d_2b1b.json")
     scene = tl["ctaScene"]
-    assert scene["format"] == "emoji_question" and scene["emoji"] == "🐈‍⬛"
+    assert scene["format"] == "emoji_question" and scene["emoji"] == "🐱"
     assert scene["emojiSrc"] == "emoji/1f408_200d_2b1b.json"
     assert scene["from"] == tl["shots"][-2]["from"]
     assert scene["from"] + scene["durationInFrames"] == tl["durationInFrames"]
@@ -113,14 +113,6 @@ def test_no_cta_scene_means_no_scene_and_no_click():
     assert "ctaScene" not in tl and not any(x["src"] == "audio/sfx/click.mp3" for x in tl["sfx"])
 
 
-def test_top3_timeline_has_no_caption_style():
-    from tests.test_cta_scene import timeline_fixture
-
-    script, alignment, clips = timeline_fixture()
-    tl = build_timeline(clips, 20, 0.5, script=script, alignment=alignment)
-    assert "captionStyle" not in tl
-
-
 def test_faktacuil_caption_colors_only_keywords():
     tl = timeline()
     colored = {c["text"] for c in tl["captions"] if c["color"] != "#ffffff"}
@@ -145,14 +137,12 @@ def test_faktacuil_single_bgm_whole_video():
     assert adjusted["bgm"][0]["volume"] == 0.192
 
 
-def test_faktacuil_ignores_marks_but_uses_first_shot_detection_for_arrow():
+def test_faktacuil_uses_first_shot_detection_for_arrow():
     script, alignment, clips = faktacuil_timeline_fixture(25)
-    marks = {"beats": [dict(point=True, emoji="x", emoji_word="") for _ in script["beats"]], "emoji": {"x": "x.json"}}
     detections = {s["file"]: {"points": [dict(t=0, x=320 + i, y=600, w=300, h=300)]}
                   for i, s in enumerate(clips["shots"])}
-    tl = build_timeline(clips, 25, 0.5, script=script, alignment=alignment, marks=marks, overlays=detections,
+    tl = build_timeline(clips, 25, 0.5, script=script, alignment=alignment, overlays=detections,
                         audio=AUDIO_ALL_SFX, log=lambda m: None)
-    assert tl["emojis"] == []
     assert len(tl["overlays"]) == 1  # cuma shot pertama
     arrow = tl["overlays"][0]
     assert arrow["type"] == "arrow" and arrow["color"] == "#ff2a2a"
@@ -168,36 +158,25 @@ def test_faktacuil_arrow_falls_back_to_center_without_detection():
     assert tl["overlays"][0]["keyframes"][0]["x"] == 300  # FAKTACUIL_ARROW_BOX
 
 
-def test_faktacuil_no_arrow_when_first_shot_is_cta_background():
-    script, alignment, clips = faktacuil_timeline_fixture(25)
-    clips["shots"][0]["auto_cta"] = True
-    tl = build_timeline(clips, 25, 0.5, script=script, alignment=alignment,
-                        audio=AUDIO_ALL_SFX, log=lambda m: None)
-    assert tl["overlays"] == []
-
-
 @pytest.fixture
 def world(tmp_path, long_mp3, make_video, make_photo):
     return build_world(tmp_path, long_mp3, 30.0, make_video, make_photo)
 
 
-def test_pipeline_skips_marks_but_detects_only_first_shot_for_faktacuil(world):
+def test_pipeline_detects_overlay_once_for_faktacuil(world):
     write_faktacuil_run(RunPaths(world.runs / VIDEO_ID))
-    calls = {}
+    calls = []
 
-    def forbidden(*args, **kwargs):
-        pytest.fail("marks nggak boleh dipanggil buat FaktaCuil")
-
-    def overlay(paths, log, point_beats=None, first_only=False):
-        calls["first_only"] = first_only
+    def overlay(paths, log):
+        calls.append(paths.root.name)
         return {}
 
-    world.deps.marks, world.deps.overlay = forbidden, overlay
+    world.deps.overlay = overlay
     paths = run_pipeline(VIDEO_ID, settings=Settings(elevenlabs_api_keys=("k",)), deps=world.deps,
                          runs_dir=world.runs, no_render=True, **QUIET)
     tl = read_json(paths.timeline_json)
-    assert calls == {"first_only": True}  # deteksi cuma shot pertama
-    assert tl["captionStyle"] == "faktacuil" and tl["emojis"] == []
+    assert calls == [VIDEO_ID]
+    assert tl["captionStyle"] == "faktacuil" and "emojis" not in tl
     assert len(tl["overlays"]) == 1 and tl["overlays"][0]["type"] == "arrow"
 
 
@@ -237,7 +216,7 @@ def test_faktacuil_ignores_hook_segments_in_clips():
         shot["hook_segment"] = 0  # run lama/kotor: nggak boleh bikin flash atau SFX hook_cut
     tl = build_timeline(clips, 25, 0.5, script=script, alignment=alignment, audio=AUDIO_ALL_SFX, log=lambda m: None)
     srcs = [s["src"] for s in tl["sfx"]]
-    assert tl["flashes"] == [] and "audio/sfx/hook_cut.mp3" not in srcs and "audio/sfx/gasp.mp3" not in srcs
+    assert "flashes" not in tl and "audio/sfx/hook_cut.mp3" not in srcs and "audio/sfx/gasp.mp3" not in srcs
 
 
 def test_shot_entry_carries_clip_volume():
@@ -262,7 +241,7 @@ def test_transition_sfx_modes(mode, cut, extra):
 def test_pipeline_reads_transition_sfx_from_links(world):
     run = RunPaths(world.runs / VIDEO_ID)
     write_faktacuil_run(run, script=faktacuil_script(cta="lucky").model_dump())
-    from mayzfact.store import write_json_atomic
+    from faktacuil.store import write_json_atomic
     links = read_json(run.links_json) if run.links_json.exists() else {"shots": {}}
     write_json_atomic(run.links_json, {**links, "transition_sfx": "none"})
     world.deps.audio = lambda paths, log: dict(AUDIO_ALL_SFX)

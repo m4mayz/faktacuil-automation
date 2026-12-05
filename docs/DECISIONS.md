@@ -775,3 +775,19 @@ Keputusan penting project mayzfact-automation. Detail teknis Fase 1 ada di [`doc
 - Ukuran di Short bola golf (36CcGS7-3sI): preview 30fps ±4,3 menit (TTS-fetch-timeline ±3,2 + render/export ±1,1), final 60fps RIFE ±6,5 menit (fetch 275 dtk + render 118 dtk). Dua kali render ±11 menit, sekali 60fps ±6,5 menit.
 - `run --fps` default `None`: FaktaCuil yang ikut step fetch jadi 60, selain itu 30 (Top 3 tetap 30, `--from timeline/render` ikut fps klip yang udah ada). `--fps 30` masih bisa buat preview kilat.
 - Ganti D-076 bagian "preview tetap 30fps". Revisi klip sekarang lebih lama (fetch pakai RIFE), revisi timeline/caption tetap cepat.
+
+## D-079: Emoji CTA FaktaCuil wajib animasi like YouTube
+
+- Akmal (2026-12-06): emoji di CTA `emoji`/`emoji_question` harus benar-benar muncul pas penonton tekan like, jadi cuma boleh pakai animasi like bertema YouTube (redesign Okt 2025) yang cocok sama topik.
+- Dasar: list 20 kategori Andreas Storm (dikutip Android Authority, The Verge) plus tes Akmal di Shorts: konten golf muncul bola golf, konten kucing muncul kucing. Tiap olahraga dapet bola/alatnya sendiri, jadi golf dan hockey ikut walau nggak ada di list 20.
+- `YT_LIKE_EMOJI` di `mayzfact/faktacuil.py`: 💡 learning, 🎵 music, ✈️ travel, 🛞 motorvehicle, 🍴 cooking, 🐱 cat, 🐾 dog, 😂 comedy, 😱 horror, 📺 TV, 🏀 🏈 ⚽ 🏏 ⚾ 🎾 ⛳ 🏒 olahraga. Film, love, romance, thriller belum masuk karena bentuk animasinya belum kebukti.
+- `check-script` nolak emoji di luar daftar. Model nggak diubah, jadi `script.json` run lama (🍯, 🐈‍⬛) tetap kebaca. Kecocokan topik tetap dicek waktu review naskah.
+
+## D-080: MayzFact Top 3 dihapus, repo cuma FaktaCuil
+
+- Akmal (2026-12-06): MayzFact Top 3 udah nggak dipakai, jadi dihapus total. FaktaCuil satu-satunya format dan channel.
+- Kode yang dibuang: `narration_mode` `top3`, card countdown, tanda emoji/panah per beat (`marks`), CTA scene tema top3 + CTA playful, BGM mystery→main + riser, login/upload/slot channel MayzFact, komponen Remotion yang cuma dipakai top3, dan skill `bikin-short`.
+- CLI tetap nerima `--mode faktacuil` dan `--channel faktacuil` biar perintah lama nggak rusak; nilai lain ditolak. `upload` cuma jalan buat run `narration_mode` `"faktacuil"`.
+- File run FaktaCuil lama tetap kebaca: field `point`/`emoji`/`emoji_word`/`queries_zh`/`hook_queries` masih diterima, `shots_plan.json` tetap nulis field lama (null/kosong).
+- Timeline FaktaCuil nggak nulis lagi key `countdown`/`emojis`/`transitions`/`flashes` yang dulu selalu kosong; isinya selain itu sama persis (dicek regen 7 run).
+- 23 run Top 3 (`youtube.json`, `timeline.json`, `revisions/`) dihapus dari repo, masih ada di git history. Folder lokal + media-nya nggak dihapus.

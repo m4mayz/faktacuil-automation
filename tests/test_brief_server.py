@@ -6,8 +6,8 @@ import wave
 import httpx
 import pytest
 
-from mayzfact.brief.server import make_server
-from mayzfact.store import RunPaths, read_json, write_json_atomic
+from faktacuil.brief.server import make_server
+from faktacuil.store import RunPaths, read_json, write_json_atomic
 
 PLAN = {
     "groups": [
@@ -19,7 +19,7 @@ PLAN = {
         {"index": 0, "beat": 0, "start_s": 0.0, "end_s": 2.0, "media": "video", "text": "Look <b>at</b> this.", "subject": None,
          "hook_segment": 0, "ref_frames": ["plan/seg_01_0.jpg"], "keywords": {"en": ["crab beach"], "zh": ["鲎"]}, "group": "hook"},
         {"index": 1, "beat": 1, "start_s": 2.0, "end_s": 4.0, "media": "photo", "text": "Fossil.", "subject": "fossil",
-         "hook_segment": None, "ref_frames": [], "keywords": {"en": ["fossil"], "zh": []}, "group": "fossil", "countdown": 2},
+         "hook_segment": None, "ref_frames": [], "keywords": {"en": ["fossil"], "zh": []}, "group": "fossil"},
         {"index": 2, "beat": 2, "start_s": 4.0, "end_s": 6.0, "media": "video", "text": "Old rock.", "subject": "fossil",
          "hook_segment": None, "ref_frames": [], "keywords": {"en": ["fossil"], "zh": []}, "group": "fossil"},
     ],
@@ -48,7 +48,6 @@ def test_page_lists_groups_and_escapes_text(server):
     assert "鲎" in html and "HOOK" in html and "/files/plan/seg_01_0.jpg" in html
     assert "0/2 kelompok" in html
     assert html.count('class="refs"') >= 1  # frame per shot, bukan strip per kelompok
-    assert "CARD #2" in html
     assert 'data-shot="0"' in html and 'data-shot="1"' in html and 'data-shot="2"' in html
     write_json_atomic(paths.links_json, {"groups": {"fossil": [{"url": "https://a.b/c", "pick": 2}, {"file": "manual/fossil_1.mp4"}]}})
     html = httpx.get(base + "/").text
@@ -75,7 +74,7 @@ def test_save_links_validates(server):
 
 
 def test_faktacuil_bgm_saves_per_run_and_is_used_by_audio(server, tmp_path, monkeypatch):
-    from mayzfact.audio import prepare_audio
+    from faktacuil.audio import prepare_audio
 
     paths, base = server
     library = tmp_path / "bgm"
@@ -84,7 +83,7 @@ def test_faktacuil_bgm_saves_per_run_and_is_used_by_audio(server, tmp_path, monk
     (library / "cornfield-chase.m4a").write_bytes(b"chosen music")
     (library / "not-a-track.txt").write_text("ignored")
     (library / "folder.m4a").mkdir()
-    monkeypatch.setattr("mayzfact.brief.server.FAKTACUIL_BGM_DIR", library, raising=False)
+    monkeypatch.setattr("faktacuil.brief.server.FAKTACUIL_BGM_DIR", library, raising=False)
     sfx_dir = tmp_path / "sfx"
     write_json_atomic(sfx_dir / "sfx.json", {})
     links = {"shots": {"0": {"url": "https://a.b/c", "start_s": 5}}}
@@ -122,7 +121,7 @@ def test_faktacuil_bgm_preview_plays_excerpt_without_saving(server, tmp_path, mo
     with wave.open(str(library / track), "wb") as music:
         music.setparams((1, 2, 8000, 0, "NONE", "not compressed"))
         music.writeframes(b"\0\0" * 8000 * 16)
-    monkeypatch.setattr("mayzfact.brief.server.FAKTACUIL_BGM_DIR", library)
+    monkeypatch.setattr("faktacuil.brief.server.FAKTACUIL_BGM_DIR", library)
     endpoint = base + "/api/bgm-preview"
 
     assert httpx.get(endpoint, params={"track": track}).status_code == 404
@@ -277,7 +276,6 @@ def test_ngrok_tunnel_host_and_https_origin_are_allowed(server):
     assert httpx.get(base + "/api/state", headers=fake).status_code == 403
 
 
-
 def test_shot_time_buttons_play_the_narration_not_the_source(server):
     paths, base = server
     html = httpx.get(base + "/").text
@@ -290,7 +288,7 @@ def test_shot_time_buttons_play_the_narration_not_the_source(server):
 
 
 def test_shots_render_in_index_order_with_group_label():
-    from mayzfact.brief.page import render_page
+    from faktacuil.brief.page import render_page
     plan = {**PLAN, "groups": [{"id": "kucing", "label": "kucing", "shots": [0, 2], "keywords": {"en": [], "zh": []}},
                                {"id": "kardus", "label": "kardus", "shots": [1], "keywords": {"en": [], "zh": []}}]}
     html = render_page("abc", plan, {"shots": {}}, {})
@@ -299,15 +297,8 @@ def test_shots_render_in_index_order_with_group_label():
     assert "0/2 kelompok" in html  # metric per grup di header tetap ada
 
 
-def test_missing_frames_skipped_for_faktacuil(tmp_path):
-    from mayzfact.brief.server import missing_frames
-    plan = {**PLAN, "narration_mode": "faktacuil", "shots": [{**s, "ref_frames": []} for s in PLAN["shots"]]}
-    assert missing_frames(RunPaths(tmp_path), plan) == []
-    assert missing_frames(RunPaths(tmp_path), {**plan, "narration_mode": "top3"}) == [0, 1, 2]
-
-
 def test_faktacuil_brief_shows_source_frame_card():
-    from mayzfact.brief.page import render_page
+    from faktacuil.brief.page import render_page
     shots = [{"index": 0, "start_s": 0.0, "end_s": 1.0, "frames": [{"file": "plan/ref_01_0.jpg", "t": 0.42},
                                                                 {"file": "plan/ref_01_1.jpg", "t": 0.77}]}]
     html = render_page("abc", {**PLAN, "narration_mode": "faktacuil", "source_shots": shots}, {"shots": {}}, {})
@@ -316,7 +307,7 @@ def test_faktacuil_brief_shows_source_frame_card():
     assert "<figure>" in html and ".source-frames figure" in html  # caption detik di bawah gambar, bukan nyamping
     empty = render_page("abc", {**PLAN, "narration_mode": "faktacuil", "source_shots": []}, {"shots": {}}, {})
     assert "--from plan" in empty
-    assert 'id="source-frames"' not in render_page("abc", PLAN, {"shots": {}}, {})  # top3 / plan lama
+    assert 'id="source-frames"' not in render_page("abc", PLAN, {"shots": {}}, {})  # plan lama
 
 
 def test_speed_select_enabled_for_video_and_disabled_for_photo(server):

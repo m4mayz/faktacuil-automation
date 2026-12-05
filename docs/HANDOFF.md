@@ -1,5 +1,7 @@
 # Handoff — FaktaCuil (D-051, D-052, D-053)
 
+**2026-12-06 (D-080):** MayzFact Top 3 dihapus total, repo cuma FaktaCuil. Kode top3 (countdown, marks, CtaScene tema, BGM mystery→main, channel/token MayzFact, skill `bikin-short`) dan 23 run Top 3 dibuang dari repo, masih ada di git history. Bagian Top 3/MayzFact di handoff bawah ini cuma sejarah, bukan fitur yang bisa dipakai. Dites: `uv run pytest -q`, `npx tsc --noEmit`, dan 7 run FaktaCuil di-regen timeline-nya (sama kayak sebelum dihapus).
+
 **2026-11-28 (D-071):** Brief: Mute/Volume per shot + label volume BGM, radio SFX transisi per video. Fetch motong audio buat shot yang di-unmute, Remotion muter pakai `volume`. Dites: unit + server brief, Playwright 390 px (autosave nyimpen `volume` + `transition_sfx`), ffmpeg audio + `atempo`, render 3 varian volume diukur `volumedetect`. Belum dites: run produksi penuh dengan klip ber-audio dari link asli.
 
 **2026-11-27 (D-070):** Like CTA FaktaCuil jadi ilustrasi HP (tombol hati bulat + tap + burst, `FaktaCuilLike.tsx`), caption 1 kata pakai Arimo Bold. Dites: `node tests/faktacuil-cta.cjs`, `node tests/cta-scene.cjs`, `tsc`, contact sheet frame 371–410 `gu2M14rfRlU` + still format emoji. Subscribe juga versi HP (avatar + pill "Subscribe" → "Disubscribe"), dicek pakai contact sheet frame 428–465 dari props subscribe buatan. Belum dites: render video penuh.

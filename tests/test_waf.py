@@ -2,7 +2,7 @@ import base64
 import hashlib
 import json
 
-from mayzfact.manual.waf import solve_waf
+from faktacuil.manual.waf import solve_waf
 
 
 def challenge_html(prefix: bytes, answer: int) -> str:

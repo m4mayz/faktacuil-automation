@@ -1,5 +1,5 @@
 """Tes aturan jeda FaktaCuil: hening maksimal 0,2 detik."""
-from mayzfact.pauses import (
+from faktacuil.pauses import (
     keep_segments,
     parse_silences,
     plan_cuts,

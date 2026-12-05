@@ -3,8 +3,8 @@ import json
 
 import pytest
 
-from mayzfact.errors import PipelineError
-from mayzfact.tunnel import start_tunnel
+from faktacuil.errors import PipelineError
+from faktacuil.tunnel import start_tunnel
 
 STARTED = json.dumps({"lvl": "info", "msg": "started tunnel", "addr": {"Host": "localhost:3100"},
                       "url": "https://abc.ngrok-free.dev"})

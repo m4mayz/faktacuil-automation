@@ -4,12 +4,12 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from mayzfact.embed import unit
-from mayzfact.errors import AwaitingInput
-from mayzfact.ffmpeg import probe
-from mayzfact.manual.links import save_links
-from mayzfact.steps.fetch import run_fetch
-from mayzfact.store import RunPaths, read_json
+from faktacuil.embed import unit
+from faktacuil.errors import AwaitingInput
+from faktacuil.ffmpeg import probe
+from faktacuil.manual.links import save_links
+from faktacuil.steps.fetch import run_fetch
+from faktacuil.store import RunPaths, read_json
 
 E = np.eye(3, dtype=np.float32)
 QUIET = {"fg_min_ratio": 0.5, "log": lambda m: None}
@@ -83,7 +83,7 @@ def test_single_hook_video_plays_continuously(tmp_path, cut_video):
     hook, third, fourth = data["shots"]
     # 1 klip nyambung buat shot 1-2. Mulai di detik 0.5: frame detik 1.0 (= ref) jatuh di tengah shot 2.
     assert (hook["start_s"], hook["end_s"], hook["file"], hook["source_s"]) == (0.0, 0.6, "clips/shot_01.mp4", 0.0)
-    assert (hook["kind"], hook["provider"], hook["match"], hook["hook_segment"]) == ("video", "douyin", 0.0, 0)
+    assert (hook["kind"], hook["provider"], hook["match"], hook["hook_segment"]) == ("video", "douyin", 1.0, 0)
     assert abs(probe(paths.root / hook["file"], "t")["duration_s"] - 0.8) < 0.1
     assert (third["page_url"], third["match"]) == ("https://x.com/post", 1.0)
     assert fourth["match"] == 0.0 and fourth["query"] == "manual"
@@ -208,7 +208,7 @@ def test_clip_used_in_earlier_group_is_not_shown_again(tmp_path):
 
 
 def test_progress_write_failure_never_breaks_fetch(tmp_path, cut_video, monkeypatch):
-    import mayzfact.steps.fetch as fetch_mod
+    import faktacuil.steps.fetch as fetch_mod
 
     real = fetch_mod.write_json_atomic
 
@@ -229,7 +229,7 @@ def test_progress_write_failure_never_breaks_fetch(tmp_path, cut_video, monkeypa
 
 
 def test_progress_marked_failed_when_fetch_crashes(tmp_path, monkeypatch):
-    import mayzfact.steps.fetch as fetch_mod
+    import faktacuil.steps.fetch as fetch_mod
 
     paths = RunPaths(tmp_path / "run")
     plan = make_plan(paths)
@@ -343,8 +343,8 @@ def test_fetch_with_custom_timestamp_override(tmp_path, cut_video):
 
 
 def test_normalize_local_speed_reads_longer_source(tmp_path, make_video):
-    from mayzfact.errors import PipelineError
-    from mayzfact.steps.fetch import normalize_local
+    from faktacuil.errors import PipelineError
+    from faktacuil.steps.fetch import normalize_local
 
     paths = RunPaths(tmp_path / "run")
     out = normalize_local(0, 0.0, 1.0, make_video(1080, 1920, 5.0), "video", 2.5, paths, 0.5, speed=2.0)
@@ -426,7 +426,7 @@ def test_speed_window_longer_than_video_marks_shot_error(tmp_path, cut_video):
 
 
 def test_target_prefers_action_keywords(tmp_path):
-    from mayzfact.steps.fetch import _target
+    from faktacuil.steps.fetch import _target
 
     class RecordingEncoder:
         def __init__(self):
@@ -445,9 +445,9 @@ def test_target_prefers_action_keywords(tmp_path):
     assert "vulture dropping bone from sky" in encoder.encoded_texts
 
 
-def test_target_uses_reference_frames_only_for_hook_shots(tmp_path):
-    """Semua shot sekarang punya ref_frames (buat Akmal), tapi cuma hook yang dicocokin pakai gambar source."""
-    from mayzfact.steps.fetch import LOW_IMAGE_SCORE, LOW_TEXT_SCORE, _target
+def test_target_never_matches_by_reference_frames(tmp_path):
+    """ref_frames cuma buat Akmal milih link; pencocokan klip selalu pakai keywords."""
+    from faktacuil.steps.fetch import LOW_TEXT_SCORE, _target
 
     class RecordingEncoder:
         def __init__(self):
@@ -471,15 +471,16 @@ def test_target_uses_reference_frames_only_for_hook_shots(tmp_path):
     assert encoder.encoded_images == [] and encoder.encoded_texts == ["horseshoe crab on beach"] and low == LOW_TEXT_SCORE
 
     hook = shot(0, 0.0, 0.3, "hook", hook=0)
-    _, low = _target(hook, paths, encoder)
-    assert len(encoder.encoded_images) == 3 and low == LOW_IMAGE_SCORE
+    hook["ref_frames"] = list(content["ref_frames"])
+    _target(hook, paths, encoder)
+    assert encoder.encoded_images == []
 
 
 def test_normalize_local_clamps_offset_and_rejects_short_video(tmp_path, make_video):
     import pytest
 
-    from mayzfact.errors import PipelineError
-    from mayzfact.steps.fetch import normalize_local
+    from faktacuil.errors import PipelineError
+    from faktacuil.steps.fetch import normalize_local
 
     paths = RunPaths(tmp_path / "run")
     out = normalize_local(2, 4.0, 6.0, make_video(1080, 1920, 5.0), "video", 4.9, paths, 0.5)
@@ -559,7 +560,7 @@ def test_unmuted_shot_keeps_audio_and_volume(tmp_path, make_video):
 
 
 def test_continuous_hook_keeps_audio_and_volume(tmp_path, make_video):
-    """Hook top3 1 link yang di-unmute: jalur klip nyambung juga harus bawa audio + volume."""
+    """Shot 1 link yang di-unmute: jalur klip nyambung juga harus bawa audio + volume."""
     from tests.factories import stream_types
     paths = RunPaths(tmp_path / "run")
     plan = make_plan(paths)

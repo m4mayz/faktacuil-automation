@@ -6,7 +6,7 @@ import wave
 import httpx
 import pytest
 
-from mayzfact.audio import (
+from faktacuil.audio import (
     SFX_DEFAULTS,
     ensure_sfx,
     faktacuil_bgm_volume,
@@ -14,7 +14,7 @@ from mayzfact.audio import (
     load_sfx_map,
     prepare_audio,
 )
-from mayzfact.store import RunPaths, read_json
+from faktacuil.store import RunPaths, read_json
 
 SCRIPT = {"beats": [{"text": "Five ancient creatures still alive."}, {"text": "Number five, horseshoe crab."}]}
 
@@ -53,8 +53,6 @@ def test_list_bgm(tmp_path):
     assert list_bgm(tmp_path) == ["epic.wav", "mystery.mp3"]
 
 
-
-
 def test_ensure_sfx_stops_after_network_failure(tmp_path):
     hits = []
 
@@ -82,36 +80,18 @@ def test_broken_json_files_do_not_crash(tmp_path):
     bgm_dir, sfx_dir = tmp_path / "bgm", tmp_path / "sfx"
     bgm_dir.mkdir()
     sfx_dir.mkdir()
-    (bgm_dir / "mystery.mp3").write_bytes(b"m")
+    (bgm_dir / "main.mp3").write_bytes(b"m")
     (sfx_dir / "sfx.json").write_text("{rusak", encoding="utf-8")
     paths = RunPaths(tmp_path / "run")
     paths.root.mkdir()
-    (paths.root / "audio.json").write_text('{"bgm": "mystery.mp3",}', encoding="utf-8")  # sisa lama yang rusak: ketimpa
+    (paths.root / "audio.json").write_text('{"bgm": "main.mp3",}', encoding="utf-8")  # sisa lama yang rusak: ketimpa
     client, _ = serving({name: b"s" for name in SFX_DEFAULTS.values()})
     logs = []
-    audio = prepare_audio(paths, {**SCRIPT, "bgm": "mystery.mp3"}, bgm_dir=bgm_dir, sfx_dir=sfx_dir, client=client, log=logs.append)
-    assert audio["bgm"] == "audio/bgm/mystery.mp3" and set(audio["sfx"]) == set(SFX_DEFAULTS)
-    assert read_json(paths.root / "audio.json") == {"bgm": "mystery.mp3"}
+    audio = prepare_audio(paths, {**SCRIPT, "bgm": "main.mp3"}, bgm_dir=bgm_dir, sfx_dir=sfx_dir, client=client,
+                          log=logs.append, faktacuil_bgm_dir=tmp_path / "fc")
+    assert audio["bgm_main"] == "audio/bgm/main.mp3" and set(audio["sfx"]) == set(SFX_DEFAULTS)
+    assert read_json(paths.root / "audio.json") == {"bgm": None, "bgm_main": "main.mp3"}
     assert any("sfx.json" in line for line in logs)
-
-
-def test_fixed_hook_and_main_bgm_plus_riser_length(tmp_path, sine_mp3):
-    """D-038: BGM cuma 2 (mystery di hook, main setelah CTA), pilihan bgm di naskah nggak dipakai lagi."""
-    bgm_dir, sfx_dir = tmp_path / "bgm", tmp_path / "sfx"
-    bgm_dir.mkdir()
-    sfx_dir.mkdir()
-    (bgm_dir / "mystery.mp3").write_bytes(b"m")
-    (bgm_dir / "main.mp3").write_bytes(b"x")
-    (sfx_dir / "sfx.json").write_text(json.dumps({"riser": "riser.mp3", "cut": "click.mp3"}), encoding="utf-8")
-    (sfx_dir / "riser.mp3").write_bytes(sine_mp3.read_bytes())
-    (sfx_dir / "click.mp3").write_bytes(b"c")
-    client, _ = serving({})
-    paths = RunPaths(tmp_path / "run")
-    out = prepare_audio(paths, {"beats": [], "bgm": "epic.mp3"}, bgm_dir=bgm_dir, sfx_dir=sfx_dir, client=client,
-                        log=lambda m: None)
-    assert (out["bgm"], out["bgm_main"]) == ("audio/bgm/mystery.mp3", "audio/bgm/main.mp3")
-    assert abs(out["riser_s"] - 3.0) < 0.1  # sine_mp3 3 detik; dipakai buat ngepasin ujung riser ke "Number"
-    assert (paths.root / "audio/bgm/main.mp3").read_bytes() == b"x"
 
 
 def test_missing_bgm_files_mean_no_bgm(tmp_path):
@@ -120,15 +100,16 @@ def test_missing_bgm_files_mean_no_bgm(tmp_path):
     client, _ = serving({name: b"sfx" for name in SFX_DEFAULTS.values()})
     paths = RunPaths(tmp_path / "run")
     logs = []
-    out = prepare_audio(paths, {"beats": []}, bgm_dir=bgm_dir, sfx_dir=sfx_dir, client=client, log=logs.append)
-    assert out["bgm"] is None and out["bgm_main"] is None and "riser_s" not in out
-    assert any("mystery.mp3" in m for m in logs)
+    out = prepare_audio(paths, {"beats": []}, bgm_dir=bgm_dir, sfx_dir=sfx_dir, client=client, log=logs.append,
+                        faktacuil_bgm_dir=tmp_path / "fc")
+    assert out["bgm"] is None and out["bgm_main"] is None
+    assert any("main.mp3" in m for m in logs)
 
 
 def test_audible_start_skips_leading_silence(tmp_path):
     import subprocess
 
-    from mayzfact.audio import audible_start
+    from faktacuil.audio import audible_start
 
     path = tmp_path / "punch.mp3"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=frequency=440:duration=1",
@@ -138,17 +119,6 @@ def test_audible_start_skips_leading_silence(tmp_path):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=frequency=440:duration=1",
                     "-c:a", "libmp3lame", str(loud)], check=True)
     assert audible_start(loud) < 0.06
-
-
-def test_riser_length_ignores_trailing_silence(tmp_path):
-    import subprocess
-
-    from mayzfact.audio import audible_length
-
-    path = tmp_path / "riser.mp3"
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=frequency=440:duration=1",
-                    "-af", "apad=pad_dur=1", "-c:a", "libmp3lame", str(path)], check=True)
-    assert abs(audible_length(path) - 1.0) < 0.1  # file 2 detik, yang kedengeran cuma 1 detik
 
 
 def test_custom_sfx_copied_with_onset(tmp_path, sine_mp3):
@@ -172,12 +142,12 @@ def test_custom_sfx_copied_with_onset(tmp_path, sine_mp3):
 
 
 def test_custom_sfx_copy_failure_skips_only_that_sfx(tmp_path, sine_mp3, monkeypatch):
-    import mayzfact.audio as audio_mod
+    import faktacuil.audio as audio_mod
 
     bgm_dir, sfx_dir = tmp_path / "bgm", tmp_path / "sfx"
     bgm_dir.mkdir()
     sfx_dir.mkdir()
-    (bgm_dir / "mystery.mp3").write_bytes(b"m")
+    (bgm_dir / "main.mp3").write_bytes(b"m")
     (sfx_dir / "sfx.json").write_text("{}", encoding="utf-8")
     for name in ("uy.mp3", "gasp.mp3"):
         (sfx_dir / name).write_bytes(sine_mp3.read_bytes())
@@ -192,8 +162,9 @@ def test_custom_sfx_copy_failure_skips_only_that_sfx(tmp_path, sine_mp3, monkeyp
     client, _ = serving({})
     logs = []
     out = prepare_audio(RunPaths(tmp_path / "run"), {"beats": []}, bgm_dir=bgm_dir, sfx_dir=sfx_dir, client=client,
-                        log=logs.append, custom=[{"file": "uy.mp3", "at_s": 1.0}, {"file": "gasp.mp3", "at_s": 2.0}])
-    assert out["bgm"] == "audio/bgm/mystery.mp3"  # BGM nggak ikut ilang
+                        log=logs.append, custom=[{"file": "uy.mp3", "at_s": 1.0}, {"file": "gasp.mp3", "at_s": 2.0}],
+                        faktacuil_bgm_dir=tmp_path / "fc")
+    assert out["bgm_main"] == "audio/bgm/main.mp3"  # BGM nggak ikut ilang
     assert [c["src"] for c in out["custom"]] == ["audio/sfx/gasp.mp3"] and any("uy.mp3" in m for m in logs)
 
 
@@ -253,7 +224,7 @@ def test_faktacuil_late_night_gets_extra_gain_without_affecting_other_tracks(tmp
     late_night = tmp_path / "rude-boy-white-cherry-late-night-melancholy.m4a"
     other = tmp_path / "other.m4a"
     log = lambda _: None
-    monkeypatch.setattr("mayzfact.audio._bgm_levels", lambda *_: (-10.0, 0.0))
+    monkeypatch.setattr("faktacuil.audio._bgm_levels", lambda *_: (-10.0, 0.0))
     assert faktacuil_bgm_volume(late_night, reference, 25, log) == pytest.approx(0.15071)
     assert faktacuil_bgm_volume(other, reference, 25, log) == 0.06
     assert faktacuil_bgm_volume(reference, reference, 25, log) == 0.06
@@ -278,8 +249,3 @@ def test_faktacuil_bgm_takes_first_song_and_logs_it(tmp_path):
     assert any("a.mp3" in line and "b.mp3" in line for line in logs)
 
 
-def test_top3_bgm_unchanged_by_faktacuil_dir(tmp_path):
-    script = {"narration_mode": "top3", "beats": []}
-    out, paths, _ = fk_audio(tmp_path, {"lagu.mp3": b"x"}, {"mystery.mp3": b"m", "main.mp3": b"x"}, script)
-    assert (out["bgm"], out["bgm_main"]) == ("audio/bgm/mystery.mp3", "audio/bgm/main.mp3")
-    assert read_json(paths.root / "audio.json") == {"bgm": "mystery.mp3"}

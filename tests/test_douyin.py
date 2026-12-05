@@ -3,14 +3,14 @@ from urllib.parse import quote
 
 import httpx
 
-from mayzfact.manual.douyin import (
+from faktacuil.manual.douyin import (
     find_item,
     item_id,
     item_media,
     resolve_douyin,
     router_data,
 )
-from mayzfact.manual.types import Media
+from faktacuil.manual.types import Media
 from tests.test_waf import challenge_html
 
 VIDEO_ITEM = {"aweme_id": "7694448955383418155", "desc": "鲎",

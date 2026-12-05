@@ -3,14 +3,14 @@ import threading
 import httpx
 import pytest
 
-from mayzfact.asr import align_heard
-from mayzfact.brief.server import make_server
-from mayzfact.config import Settings, load_settings, settings_for_mode
-from mayzfact.errors import AwaitingInput, PipelineError
-from mayzfact.ffmpeg import audio_duration
-from mayzfact.providers.manual import ManualTTS
-from mayzfact.steps.tts import run_tts
-from mayzfact.store import RunPaths, read_json
+from faktacuil.asr import align_heard
+from faktacuil.brief.server import make_server
+from faktacuil.config import Settings, load_settings, settings_for_mode
+from faktacuil.errors import AwaitingInput, PipelineError
+from faktacuil.ffmpeg import audio_duration
+from faktacuil.providers.manual import ManualTTS
+from faktacuil.steps.tts import run_tts
+from faktacuil.store import RunPaths, read_json
 
 SCRIPT = {"beats": [{"text": "Kucing nggak suka air.", "media": "video", "queries": ["cat"]},
                     {"text": "Tekan like ya.", "media": "video", "queries": ["like"]}]}
@@ -105,11 +105,10 @@ def test_settings_accept_manual_provider(tmp_path):
     faktacuil = settings_for_mode(settings, "faktacuil")
     assert faktacuil.tts_provider == "manual"
     assert faktacuil.manual_language == "id" and faktacuil.manual_asr_model == "openai/whisper-base"
-    assert settings_for_mode(Settings(), "top3").manual_language == "en"
 
 
 def test_real_deps_builds_manual_without_loading_whisper():
-    from mayzfact.pipeline import real_deps
+    from faktacuil.pipeline import real_deps
 
     deps = real_deps(Settings(tts_provider="manual"))
     try:

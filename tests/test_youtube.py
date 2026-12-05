@@ -5,12 +5,13 @@ import httplib2
 import pytest
 from googleapiclient.errors import HttpError
 
-from mayzfact import youtube
-from mayzfact.config import load_settings
-from mayzfact.errors import PipelineError
-from mayzfact.store import RunPaths, read_json, write_json_atomic
+from faktacuil import youtube
+from faktacuil.config import load_settings
+from faktacuil.errors import PipelineError
+from faktacuil.store import RunPaths, read_json, write_json_atomic
 
 TOKEN = '{"token": "a", "refresh_token": "r", "client_id": "c", "client_secret": "s"}'
+CHANNEL_ID = "UCfakta"
 META = {"title": "5 Birds With Real Superpowers #Shorts", "description": "Birds that break the rules.\n#birds",
         "tags": ["birds", "animals"], "category_id": "15"}
 
@@ -21,18 +22,18 @@ def wib(text):
 
 def test_set_env_value_replaces_only_that_line(tmp_path):
     env = tmp_path / ".env"
-    env.write_bytes(b"# komentar\r\nHOOK_NOTE=x\r\n\r\nYOUTUBE_TOKEN_JSON=\r\nBRIEF_PORT=3100\r\n")
-    youtube.set_env_value(env, "YOUTUBE_TOKEN_JSON", TOKEN)
+    env.write_bytes(b"# komentar\r\nHOOK_NOTE=x\r\n\r\nYOUTUBE_TOKEN_JSON_FAKTACUIL=\r\nBRIEF_PORT=3100\r\n")
+    youtube.set_env_value(env, "YOUTUBE_TOKEN_JSON_FAKTACUIL", TOKEN)
     lines = env.read_text(encoding="utf-8").splitlines()
-    assert lines == ["# komentar", "HOOK_NOTE=x", "", f"YOUTUBE_TOKEN_JSON='{TOKEN}'", "BRIEF_PORT=3100"]
-    assert load_settings(env).youtube_token_json == TOKEN  # python-dotenv bisa baca balik
+    assert lines == ["# komentar", "HOOK_NOTE=x", "", f"YOUTUBE_TOKEN_JSON_FAKTACUIL='{TOKEN}'", "BRIEF_PORT=3100"]
+    assert load_settings(env).youtube_token_json_faktacuil == TOKEN  # python-dotenv bisa baca balik
 
 
 def test_set_env_value_appends_when_missing(tmp_path):
     env = tmp_path / ".env"
     env.write_text("HOOK_NOTE=x\n", encoding="utf-8")
-    youtube.set_env_value(env, "YOUTUBE_TOKEN_JSON", TOKEN)
-    assert env.read_text(encoding="utf-8").splitlines()[-1] == f"YOUTUBE_TOKEN_JSON='{TOKEN}'"
+    youtube.set_env_value(env, "YOUTUBE_TOKEN_JSON_FAKTACUIL", TOKEN)
+    assert env.read_text(encoding="utf-8").splitlines()[-1] == f"YOUTUBE_TOKEN_JSON_FAKTACUIL='{TOKEN}'"
 
 
 def test_bad_json_env_never_echoes_its_value():
@@ -52,7 +53,7 @@ def test_settings_hide_youtube_secrets_from_repr(tmp_path):
 
 def test_login_writes_token_to_env(monkeypatch, tmp_path):
     env = tmp_path / ".env"
-    env.write_text("YOUTUBE_TOKEN_JSON=\n", encoding="utf-8")
+    env.write_text("YOUTUBE_TOKEN_JSON_FAKTACUIL=\n", encoding="utf-8")
     seen = {}
 
     class FakeFlow:
@@ -67,7 +68,7 @@ def test_login_writes_token_to_env(monkeypatch, tmp_path):
     monkeypatch.setattr(youtube, "_flow_class", lambda: FakeFlow)
     youtube.login('{"installed": {}}', env)
     assert seen == {"config": {"installed": {}}, "scopes": youtube.SCOPES}
-    assert load_settings(env).youtube_token_json == TOKEN
+    assert load_settings(env).youtube_token_json_faktacuil == TOKEN
 
 
 @pytest.mark.parametrize("bad", [{"title": "x" * 101}, {"title": "a <b>"}, {"description": "a > b"},
@@ -89,16 +90,17 @@ def test_load_meta_reports_problems(tmp_path):
 
 
 def test_next_slot_skips_taken_and_too_soon():
-    now = wib("2026-10-16 00:50")  # 01.00 cuma 10 menit lagi, jadi dilewat
-    assert youtube.next_slot([], now) == wib("2026-10-16 04:00")
-    assert youtube.next_slot([wib("2026-10-16 04:00")], now) == wib("2026-10-17 01:00")
-    assert youtube.next_slot([], wib("2026-10-15 12:00")) == wib("2026-10-16 01:00")
+    now = wib("2026-10-16 11:50")  # 12.00 cuma 10 menit lagi, jadi dilewat
+    assert youtube.next_slot([], now, (12, 17)) == wib("2026-10-16 17:00")
+    assert youtube.next_slot([wib("2026-10-16 17:00")], now, (12, 17)) == wib("2026-10-17 12:00")
+    assert youtube.next_slot([], wib("2026-10-15 18:00"), (12, 17)) == wib("2026-10-16 12:00")
 
 
 def test_taken_slots_reads_uploaded_runs(tmp_path):
-    write_json_atomic(tmp_path / "a" / "youtube.json", {"publish_at": "2026-10-15T21:00:00+07:00"})
+    write_json_atomic(tmp_path / "a" / "youtube.json", {"publish_at": "2026-10-15T12:00:00+07:00", "channel": "faktacuil"})
+    write_json_atomic(tmp_path / "c" / "youtube.json", {"publish_at": "2026-10-15T21:00:00+07:00"})  # upload lama tanpa channel
     (tmp_path / "b").mkdir()
-    assert youtube.taken_slots(tmp_path) == [wib("2026-10-15 21:00")]
+    assert youtube.taken_slots(tmp_path) == [wib("2026-10-15 12:00")]
 
 
 def test_parse_publish_at_is_wib_and_in_the_future():
@@ -133,13 +135,25 @@ class FakeRequest:
 class FakeService:
     def __init__(self, request):
         self.request, self.inserted = request, []
+        self.channel = {"items": [{"id": CHANNEL_ID, "snippet": {"title": "FaktaCuil"}}]}
 
     def videos(self):
         return self
 
+    def channels(self):
+        return self
+
+    def list(self, part, mine):
+        return type("Req", (), {"execute": lambda _self: self.channel})()
+
     def insert(self, part, body, media_body):
         self.inserted.append((part, body))
         return self.request
+
+
+def upload(paths, make_service, publish_at=None, log=print):
+    meta = youtube.UploadMeta(**{**META, "language": "id"})
+    return youtube.upload_video(paths, meta, publish_at, make_service, log, expected_channel_id=CHANNEL_ID)
 
 
 def ready_run(tmp_path):
@@ -152,7 +166,7 @@ def ready_run(tmp_path):
 def test_upload_writes_result_and_logs_progress(tmp_path):
     paths, logs = ready_run(tmp_path), []
     fake = FakeService(FakeRequest())
-    data = youtube.upload_video(paths, youtube.UploadMeta(**META), wib("2026-10-15 21:00"), lambda: fake, logs.append)
+    data = upload(paths, lambda: fake, wib("2026-10-15 21:00"), logs.append)
     assert data["video_id"] == "abc123" and data["url"] == "https://youtube.com/shorts/abc123"
     assert data["studio_url"] == "https://studio.youtube.com/video/abc123/edit"
     assert data["publish_at"] == "2026-10-15T21:00:00+07:00"
@@ -181,8 +195,7 @@ def test_youtube_error_leaves_no_result(tmp_path):
     paths = ready_run(tmp_path)
     error = HttpError(httplib2.Response({"status": 403}), b'{"error": {"message": "quotaExceeded"}}')
     with pytest.raises(PipelineError, match="403"):
-        youtube.upload_video(paths, youtube.UploadMeta(**META), wib("2026-10-15 21:00"),
-                             lambda: FakeService(FakeRequest(error)), print)
+        upload(paths, lambda: FakeService(FakeRequest(error)), wib("2026-10-15 21:00"))
     assert not (paths.root / "youtube.json").exists()
 
 
@@ -219,8 +232,7 @@ def test_connection_errors_tell_to_check_studio_first(tmp_path, error):
            "auth": TransportError("offline"), "reset": ConnectionResetError("reset")}[error]
     paths = ready_run(tmp_path)
     with pytest.raises(PipelineError, match="YouTube Studio"):
-        youtube.upload_video(paths, youtube.UploadMeta(**META), wib("2026-10-15 21:00"),
-                             lambda: FakeService(FakeRequest(exc)), print)
+        upload(paths, lambda: FakeService(FakeRequest(exc)), wib("2026-10-15 21:00"))
     assert not (paths.root / "youtube.json").exists()
 
 
@@ -240,7 +252,7 @@ def test_set_env_value_cleans_up_when_env_is_locked(monkeypatch, tmp_path):
 
     monkeypatch.setattr(os, "replace", locked)
     with pytest.raises(PipelineError, match="login ulang"):
-        youtube.set_env_value(env, "YOUTUBE_TOKEN_JSON", TOKEN)
+        youtube.set_env_value(env, "YOUTUBE_TOKEN_JSON_FAKTACUIL", TOKEN)
     assert [p.name for p in tmp_path.iterdir()] == [".env"]  # file sementara (isinya secret) nggak ketinggalan
     assert env.read_text(encoding="utf-8") == "HOOK_NOTE=x\n"
 
@@ -250,7 +262,7 @@ def test_set_env_value_keeps_env_owner_only(tmp_path):
     env = tmp_path / ".env"
     env.write_text("HOOK_NOTE=x\n", encoding="utf-8")
     env.chmod(0o644)
-    youtube.set_env_value(env, "YOUTUBE_TOKEN_JSON", TOKEN)
+    youtube.set_env_value(env, "YOUTUBE_TOKEN_JSON_FAKTACUIL", TOKEN)
     assert env.stat().st_mode & 0o777 == 0o600
 
 
@@ -262,6 +274,6 @@ def test_video_body_without_schedule_is_public_now():
 def test_upload_now_records_publish_time_as_upload_time(tmp_path):
     paths = ready_run(tmp_path)
     fake = FakeService(FakeRequest())
-    data = youtube.upload_video(paths, youtube.UploadMeta(**META), None, lambda: fake, print)
+    data = upload(paths, lambda: fake)
     assert fake.inserted[0][1]["status"]["privacyStatus"] == "public"
     assert data["publish_at"] == data["uploaded_at"]

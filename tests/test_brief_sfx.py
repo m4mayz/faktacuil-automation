@@ -5,9 +5,9 @@ from pathlib import Path
 import httpx
 import pytest
 
-from mayzfact.brief.prefetch import Prefetcher
-from mayzfact.brief.server import make_server
-from mayzfact.store import RunPaths, read_json, write_json_atomic
+from faktacuil.brief.prefetch import Prefetcher
+from faktacuil.brief.server import make_server
+from faktacuil.store import RunPaths, read_json, write_json_atomic
 from tests.test_brief_prefetch import wait_until
 from tests.test_brief_server import PLAN
 
@@ -138,7 +138,7 @@ def test_media_refuses_files_outside_cache(brief, tmp_path):
 
 
 def test_sfx_label_drops_myinstants_noise():
-    from mayzfact.brief.page import sfx_label
+    from faktacuil.brief.page import sfx_label
     assert sfx_label("punch-gaming-sound-effect-hd_RzlG1GE.mp3") == "punch gaming"
     assert sfx_label("check-mark_oPG7Xo5.mp3") == "check mark"
     assert sfx_label("sound-effect.mp3") == "sound effect"  # isinya cuma kata pengisi: biarin
@@ -245,13 +245,18 @@ def test_transition_radio_shows_saved_choice(brief):
     assert not re.search(r'name="transition-sfx" value="click_random"[^>]*\bchecked\b', html)
 
 
-def test_bgm_volume_endpoint_top3(brief):
+def test_bgm_volume_endpoint_is_cached_per_song_and_voice(brief, monkeypatch):
+    import faktacuil.brief.server as server
+
+    calls = []
+    monkeypatch.setattr(server, "faktacuil_bgm_preview_volume", lambda paths: calls.append(1) or 0.0612)
     _, base, _ = brief
-    assert httpx.get(base + "/api/bgm-volume").json() == {"percent": 12.0}
+    assert httpx.get(base + "/api/bgm-volume").json() == {"percent": 6.1}
+    assert httpx.get(base + "/api/bgm-volume").json() == {"percent": 6.1} and len(calls) == 1
 
 
 def test_faktacuil_bgm_preview_volume_uses_default_song(tmp_path):
-    from mayzfact.audio import FAKTACUIL_BGM_REFERENCE, faktacuil_bgm_preview_volume
+    from faktacuil.audio import FAKTACUIL_BGM_REFERENCE, faktacuil_bgm_preview_volume
     paths = RunPaths(tmp_path / "abc")
     paths.root.mkdir(parents=True)
     songs = tmp_path / "fc"

@@ -1,7 +1,7 @@
 import pytest
 
-from mayzfact.errors import PipelineError
-from mayzfact.timing import beat_offsets, beat_timings
+from faktacuil.errors import PipelineError
+from faktacuil.timing import beat_offsets, beat_timings
 from tests.factories import fake_alignment
 
 
@@ -40,7 +40,7 @@ def test_audio_shorter_than_last_beat_is_an_error():
 
 
 def test_word_timings_group_characters_per_word():
-    from mayzfact.timing import word_timings
+    from faktacuil.timing import word_timings
 
     words = word_timings(fake_alignment("Hi there,  it's ok.", 1.9))
     assert [(w["text"], w["char_start"], w["char_end"]) for w in words] == [

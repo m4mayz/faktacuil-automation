@@ -4,10 +4,10 @@ from pathlib import Path
 
 import httpx
 
-from mayzfact.brief.prefetch import Prefetcher
-from mayzfact.brief.server import make_server
-from mayzfact.errors import PipelineError
-from mayzfact.store import RunPaths, read_json, write_json_atomic
+from faktacuil.brief.prefetch import Prefetcher
+from faktacuil.brief.server import make_server
+from faktacuil.errors import PipelineError
+from faktacuil.store import RunPaths, read_json, write_json_atomic
 from tests.test_brief_server import PLAN
 
 

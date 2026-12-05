@@ -1,7 +1,7 @@
 import httpx
 import pytest
 
-from mayzfact.emoji import emoji_codepoint, ensure_emoji, prepare_cta_emoji
+from faktacuil.emoji import emoji_codepoint, ensure_emoji, prepare_cta_emoji
 
 LOTTIE = {"v": "5.7.4", "fr": 30, "ip": 0, "op": 30, "w": 512, "h": 512, "layers": []}
 

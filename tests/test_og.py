@@ -1,7 +1,7 @@
 import httpx
 
-from mayzfact.manual.og import og_media
-from mayzfact.manual.types import Media
+from faktacuil.manual.og import og_media
+from faktacuil.manual.types import Media
 
 
 def test_og_media():

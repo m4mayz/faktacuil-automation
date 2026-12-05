@@ -4,10 +4,10 @@ from types import SimpleNamespace
 import httpx
 import pytest
 
-from mayzfact import cli
-from mayzfact.config import Settings
-from mayzfact.errors import AwaitingInput, PipelineError
-from mayzfact.pipeline import (
+from faktacuil import cli
+from faktacuil.config import Settings
+from faktacuil.errors import AwaitingInput, PipelineError
+from faktacuil.pipeline import (
     ALL_STEPS,
     STEPS,
     Deps,
@@ -15,10 +15,11 @@ from mayzfact.pipeline import (
     plan_steps,
     run_pipeline,
 )
-from mayzfact.store import RunPaths, read_json, write_json_atomic
-from mayzfact.text import script_text, text_hash
+from faktacuil.store import RunPaths, read_json, write_json_atomic
+from faktacuil.text import script_text, text_hash
 from tests.factories import fake_alignment
-from tests.top3_fixtures import SOURCE_TEXT, playful_script
+from tests.faktacuil_fixtures import SOURCE_TEXT_EN as SOURCE_TEXT
+from tests.faktacuil_fixtures import faktacuil_script
 
 VIDEO_ID = "i2xag_1OJfM"
 KEYS = {"elevenlabs_api_keys": ("e",), "elevenlabs_voice_id": "v"}
@@ -65,11 +66,9 @@ def test_from_locked_step_is_rejected_when_voice_exists(step):
         plan_steps(ALL_DONE, True, step)
 
 
-
 def test_from_step_needs_previous_outputs():
     with pytest.raises(PipelineError, match="belum pernah selesai"):
         plan_steps(done_until("tts"), True, "timeline")
-
 
 
 def test_voice_without_metadata_needs_new_script():
@@ -81,7 +80,7 @@ def test_voice_without_metadata_needs_new_script():
 # --- check_voice ------------------------------------------------------------
 
 def write_voice_state(paths, text_beats, duration_s, sha=None):
-    script = playful_script().model_dump()
+    script = faktacuil_script(cta="none").model_dump()
     script["beats"] = [{"text": t, "media": "video", "queries": ["q"]} for t in text_beats]
     write_json_atomic(paths.script_json, script)
     write_json_atomic(paths.tts_json, {"text_sha256": sha or text_hash(script_text(script["beats"])), "duration_s": duration_s})
@@ -114,8 +113,6 @@ class FakeTTS:
     def synthesize(self, text):
         self.calls += 1
         return self.audio, fake_alignment(text, self.total_s)
-
-
 
 
 def fake_plan(paths, log):
@@ -167,7 +164,7 @@ def run(world, **kwargs):
 
 
 def write_fake_script(paths):
-    write_json_atomic(paths.script_json, playful_script().model_dump())
+    write_json_atomic(paths.script_json, faktacuil_script().model_dump())
 
 
 def start(world, **kwargs):
@@ -187,7 +184,7 @@ def test_full_run_then_rerun_from_fetch_reuses_voice(world):
     timeline = read_json(paths.timeline_json)
     script = read_json(paths.script_json)
     assert len(timeline["shots"]) == len(script["beats"])
-    assert timeline["durationInFrames"] == math.ceil(read_json(paths.tts_json)["duration_s"] * 30 - 1e-6)
+    assert timeline["durationInFrames"] == math.ceil(read_json(paths.tts_json)["duration_s"] * timeline["fps"] - 1e-6)
     voice_mtime = paths.voice_mp3.stat().st_mtime_ns
 
     run(world, from_step="fetch")
@@ -199,8 +196,6 @@ def test_second_plain_run_does_nothing(world):
     start(world)
     run(world)
     assert (world.tts.calls, world.renders) == (1, 1)
-
-
 
 
 def test_edited_script_blocks_fetch_without_calling_tts(world):
@@ -215,7 +210,7 @@ def test_edited_script_blocks_fetch_without_calling_tts(world):
 
 def test_missing_keys_fail_before_any_step(world):
     with pytest.raises(PipelineError, match="ELEVENLABS_API_KEYS"):
-        run(world, mode="top3", settings=Settings(elevenlabs_api_keys=()))
+        run(world, settings=Settings(elevenlabs_api_keys=()))
     assert not (world.runs / VIDEO_ID / "source.json").exists()
 
 
@@ -226,8 +221,8 @@ def test_voicestudio_pipeline_does_not_require_elevenlabs_keys(world):
 
 
 def test_real_deps_selects_voicestudio_without_paid_fallback():
-    from mayzfact.pipeline import real_deps
-    from mayzfact.providers.voicestudio import VoiceStudioTTS
+    from faktacuil.pipeline import real_deps
+    from faktacuil.providers.voicestudio import VoiceStudioTTS
 
     deps = real_deps(Settings(tts_provider="voicestudio", voicestudio_voice="Gen"))
     try:
@@ -236,12 +231,6 @@ def test_real_deps_selects_voicestudio_without_paid_fallback():
         assert tts.voice_id == "Gen"
     finally:
         deps.close()
-
-
-def test_unknown_tts_provider_fails_before_source(world):
-    with pytest.raises(PipelineError, match="tts_provider"):
-        run(world, mode="top3", settings=Settings(tts_provider="typo"))
-    assert not (world.runs / VIDEO_ID / "source.json").exists()
 
 
 def test_from_fetch_does_not_need_elevenlabs_keys(world):
@@ -270,22 +259,10 @@ def test_failed_render_is_retried_on_next_plain_run(world):
 
 
 def test_missing_ffmpeg_fails_before_any_step(world, monkeypatch):
-    monkeypatch.setattr("mayzfact.pipeline.shutil.which", lambda name: None)
+    monkeypatch.setattr("faktacuil.pipeline.shutil.which", lambda name: None)
     with pytest.raises(PipelineError, match="ffmpeg"):
         run(world)
     assert not (world.runs / VIDEO_ID / "source.json").exists()
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 def test_deps_are_closed_after_each_run(world):
@@ -317,10 +294,8 @@ def test_no_render_stops_after_timeline(world):
     assert world.renders == 0
 
 
-
-
 def test_manual_mode_runs_plan_then_waits_for_links(world):
-    from mayzfact.errors import AwaitingInput
+    from faktacuil.errors import AwaitingInput
 
     calls = []
 
@@ -338,8 +313,6 @@ def test_manual_mode_runs_plan_then_waits_for_links(world):
         start(world, no_render=True)
     assert calls == ["plan", "fetch"]
     assert world.tts.calls == 1
-
-
 
 
 def test_manual_fetch_success_continues_to_timeline(world):
@@ -369,13 +342,13 @@ def test_timeline_step_uses_audio_deps(world):
 
     def fake_audio(paths, log):
         seen.append(paths.root.name)
-        return {"bgm": "audio/bgm/mystery.mp3", "sfx": {"hook": "audio/sfx/h.mp3"}}
+        return {"bgm_main": "audio/bgm/main.mp3", "sfx": {"hook": "audio/sfx/h.mp3"}}
 
     world.deps.audio = fake_audio
     paths = start(world, no_render=True)
     timeline = read_json(paths.timeline_json)
     assert seen == [VIDEO_ID]
-    assert timeline["bgm"][0]["src"] == "audio/bgm/mystery.mp3" and timeline["sfx"][0]["from"] == 0
+    assert timeline["bgm"][0]["src"] == "audio/bgm/main.mp3" and timeline["sfx"][0]["from"] == 0
 
 
 def test_audio_failure_never_breaks_timeline(world):
@@ -388,50 +361,23 @@ def test_audio_failure_never_breaks_timeline(world):
 
 
 def test_timeline_step_uses_overlay_deps_and_survives_errors(world):
-    def fake_overlay(paths, log, point_beats=None, first_only=False):
+    def fake_overlay(paths, log):
         return {"clips/shot_01.mp4": {"points": [{"t": 0.5, "x": 1, "y": 2, "w": 3, "h": 4}]}}
 
     world.deps.overlay = fake_overlay
     paths = start(world, no_render=True)
     first_src = read_json(paths.timeline_json)["shots"][0]["src"]
-    world.deps.overlay = lambda p, log, point_beats=None, first_only=False: {first_src: {"points": [{"t": 0.5, "x": 1, "y": 2, "w": 3, "h": 4}]}}
+    world.deps.overlay = lambda p, log: {first_src: {"points": [{"t": 0.5, "x": 1, "y": 2, "w": 3, "h": 4}]}}
     paths = run(world, from_step="timeline", no_render=True)
     assert read_json(paths.timeline_json)["overlays"][0]["type"] == "arrow"
 
-    def broken(paths, log, point_beats=None, first_only=False):
+    def broken(paths, log):
         raise RuntimeError("model rusak")
 
     world.deps.overlay = broken
     paths = run(world, from_step="timeline", no_render=True)
-    assert read_json(paths.timeline_json)["overlays"] == []
-
-
-
-def test_timeline_step_uses_beat_marks_for_emoji_and_arrows(world):
-    seen = {}
-
-    def fake_marks(paths, log):
-        beats = read_json(paths.script_json)["beats"]
-        marks = [{"point": False, "emoji": "", "emoji_word": ""} for _ in beats]
-        marks[0] = {"point": True, "emoji": "🧐", "emoji_word": ""}
-        return {"beats": marks, "emoji": {"🧐": "emoji/1f9d0.json"}}
-
-    def fake_overlay(paths, log, point_beats=None, first_only=False):
-        seen["point_beats"] = point_beats
-        return {}
-
-    world.deps.marks, world.deps.overlay = fake_marks, fake_overlay
-    paths = start(world, no_render=True)
-    timeline = read_json(paths.timeline_json)
-    assert seen["point_beats"] == {0}
-    assert timeline["emojis"][0]["src"] == "emoji/1f9d0.json"
-
-    def broken(paths, log):
-        raise RuntimeError("emoji rusak")
-
-    world.deps.marks = broken
-    paths = run(world, from_step="timeline", no_render=True)
-    assert read_json(paths.timeline_json)["emojis"] == []
+    overlays = read_json(paths.timeline_json)["overlays"]
+    assert len(overlays) == 1 and overlays[0]["keyframes"][0]["x"] == 300  # deteksi gagal: panah ke tengah
 
 
 def test_run_waits_for_script_when_only_source_exists(world):
@@ -457,7 +403,7 @@ def test_run_rejects_script_that_fails_checks_before_tts(world):
     paths = RunPaths(world.runs / VIDEO_ID)
     with pytest.raises(AwaitingInput):
         run(world)
-    script = playful_script().model_dump()
+    script = faktacuil_script().model_dump()
     script["beats"] = [{"text": "Too short.", "media": "video", "queries": ["q"]}]
     write_json_atomic(paths.script_json, script)
     with pytest.raises(PipelineError, match="lolos cek"):
@@ -473,7 +419,7 @@ def test_deleted_script_with_voice_present_is_a_clean_error(world):
 
 
 def test_real_deps_passes_stability_to_elevenlabs():
-    from mayzfact.pipeline import real_deps
+    from faktacuil.pipeline import real_deps
 
     assert real_deps(Settings(**KEYS, elevenlabs_stability=0.5)).tts().stability == 0.5
 
@@ -494,12 +440,13 @@ def test_timeline_step_uses_text_blurs_and_survives_errors(world):
 
 
 def test_real_audio_dep_passes_custom_sfx_from_brief(tmp_path, monkeypatch):
-    import mayzfact.audio as audio_mod
-    from mayzfact.pipeline import real_deps
+    import faktacuil.audio as audio_mod
+    from faktacuil.pipeline import real_deps
 
     paths = RunPaths(tmp_path / "run")
     paths.root.mkdir(parents=True)
-    write_json_atomic(paths.script_json, {"beats": []})
+    write_json_atomic(paths.script_json, {"narration_mode": "faktacuil", "beats": []})
+    write_json_atomic(paths.tts_json, {"duration_s": 4.0})
     write_json_atomic(paths.shots_plan_json, {"shots": [{"index": 0, "start_s": 0.0, "end_s": 2.0},
                                                         {"index": 1, "start_s": 2.0, "end_s": 4.0}]})
     write_json_atomic(paths.links_json, {"shots": {"1": {"url": "https://a.b/v", "sfx": {"file": "uy.mp3", "at_s": 0.5}}}})
@@ -509,63 +456,41 @@ def test_real_audio_dep_passes_custom_sfx_from_brief(tmp_path, monkeypatch):
     assert seen["custom"] == [{"file": "uy.mp3", "at_s": 2.5}]
 
 
-def test_top3_rejects_wrong_structure_before_paid_tts(world):
-    from tests.top3_fixtures import SOURCE_TEXT, top3_script
-
+def test_pipeline_uses_configured_speed_before_tts(world):
     paths = RunPaths(world.runs / VIDEO_ID)
     write_json_atomic(paths.source_json, dict(duration_s=90, transcript=[dict(text=SOURCE_TEXT)]))
-    script = top3_script()
-    script.beats[1].text = 'Number five, basilisk lizards.'
-    write_json_atomic(paths.script_json, script.model_dump())
-    with pytest.raises(PipelineError, match='Top 3'):
-        run(world)
-    assert world.tts.calls == 0
-
-
-def test_top3_pipeline_uses_configured_speed_before_tts(world):
-    from tests.top3_fixtures import SOURCE_TEXT, top3_script
-
-    paths = RunPaths(world.runs / VIDEO_ID)
-    write_json_atomic(paths.source_json, dict(duration_s=90, transcript=[dict(text=SOURCE_TEXT)]))
-    write_json_atomic(paths.script_json, top3_script().model_dump())
-    with pytest.raises(PipelineError, match='between 70 and 76'):
+    write_json_atomic(paths.script_json, faktacuil_script(total_words=80).model_dump())
+    with pytest.raises(PipelineError, match='between 46 and 68'):
         run(world, settings=Settings(**KEYS, video_speed=1.0))
     assert world.tts.calls == 0
 
 
-@pytest.mark.parametrize('duration,estimate,warn', [(55, '50.0', True), (38.5, '35.0', False), (20, '18.2', True)])
-def test_top3_reports_measured_duration_without_touching_paid_audio(tmp_path, duration, estimate, warn):
+@pytest.mark.parametrize('duration,estimate,warn', [(55, '50.0', True), (27.5, '25.0', False), (20, '18.2', True)])
+def test_reports_measured_duration_without_touching_paid_audio(tmp_path, duration, estimate, warn):
     paths = RunPaths(tmp_path)
     write_voice_state(paths, ['Short text for validation.'], duration)
-    script = read_json(paths.script_json)
-    script['narration_mode'] = 'top3'
-    write_json_atomic(paths.script_json, script)
     paths.voice_mp3.write_bytes(b'paid-audio-do-not-touch')
     before = {p.name: p.read_bytes() for p in tmp_path.iterdir()}
     logs = []
     assert check_voice(paths, video_speed=1.1, log=logs.append)['duration_s'] == duration
     assert any(estimate in message for message in logs)
-    assert any('30-40' in message for message in logs) == warn
+    assert any('20-30' in message for message in logs) == warn
     assert before == {p.name: p.read_bytes() for p in tmp_path.iterdir()}
 
 
 @pytest.mark.parametrize('speed', [0, -1, float('nan'), float('inf')])
-def test_top3_invalid_speed_stops_before_paid_tts(world, speed):
-    from tests.top3_fixtures import SOURCE_TEXT, top3_script
-
+def test_invalid_speed_stops_before_paid_tts(world, speed):
     paths = RunPaths(world.runs / VIDEO_ID)
     write_json_atomic(paths.source_json, dict(duration_s=90, transcript=[dict(text=SOURCE_TEXT)]))
-    write_json_atomic(paths.script_json, top3_script().model_dump())
+    write_json_atomic(paths.script_json, faktacuil_script().model_dump())
     with pytest.raises(PipelineError, match='video_speed'):
         run(world, settings=Settings(**KEYS, video_speed=speed))
     assert world.tts.calls == 0
 
 
-def test_top3_out_of_target_resume_reuses_existing_voice(world):
-    from tests.top3_fixtures import SOURCE_TEXT, top3_script
-
+def test_out_of_target_resume_reuses_existing_voice(world):
     paths = RunPaths(world.runs / VIDEO_ID)
-    script = top3_script().model_dump()
+    script = faktacuil_script().model_dump()
     write_json_atomic(paths.source_json, dict(duration_s=90, transcript=[dict(text=SOURCE_TEXT)]))
     write_json_atomic(paths.script_json, script)
     paths.voice_mp3.write_bytes(world.tts.audio)
@@ -578,18 +503,17 @@ def test_top3_out_of_target_resume_reuses_existing_voice(world):
                      from_step='plan', no_render=True, log=logs.append)
     assert world.tts.calls == 0
     assert paths.voice_mp3.read_bytes() == before
-    assert any('30-40' in m for m in logs)
+    assert any('20-30' in m for m in logs)
 
 
-def test_fps_60_only_for_faktacuil(world):
+def test_fps_must_be_30_or_60(world):
     start(world)
-    with pytest.raises(PipelineError, match="FaktaCuil"):
-        run(world, from_step="fetch", fps=60)
     with pytest.raises(PipelineError, match="fps"):
         run(world, from_step="fetch", fps=45)
     assert world.renders == 1
 
 
-def test_top3_default_fps_stays_30(world):
-    start(world)
-    run(world, from_step="fetch", no_render=True)
+def test_other_mode_is_rejected_before_any_step(world):
+    with pytest.raises(PipelineError, match="cuma faktacuil"):
+        run(world, mode="top3")
+    assert not (world.runs / VIDEO_ID / "source.json").exists()

@@ -1,6 +1,6 @@
 import React from 'react';
 import {Video} from '@remotion/media';
-import {AbsoluteFill, Img, interpolate, Sequence, staticFile} from 'remotion';
+import {AbsoluteFill, Img, interpolate, staticFile} from 'remotion';
 import {TextBlurs} from './TextBlurs';
 import {useTimeBase} from './timeBase';
 import type {Shot} from './types';
@@ -30,20 +30,6 @@ export const ShotView: React.FC<{shot: Shot; photoZoom: number}> = ({shot, photo
         })
       : 1;
   const zoomStyle: React.CSSProperties = {transform: `scale(${zoom})`};
-
-  if (shot.decorative) {
-    const offset = shot.loopFrames ? (shot.clipOffset ?? 0) % shot.loopFrames : 0;
-    return <AbsoluteFill style={{overflow: 'hidden', backgroundColor: '#172239'}}>
-      {shot.generated ? <AbsoluteFill style={{
-        background: `radial-gradient(ellipse at ${35 + Math.sin((frame + (shot.clipOffset ?? 0) / k)/50)*20}% 45%, #315778, #151c38 70%)`,
-      }}/> : <AbsoluteFill style={{filter: 'blur(10px) brightness(0.78) saturate(0.95)', scale: 1.06}}>
-        <Sequence from={-offset} layout="none">
-          <Video src={staticFile(shot.src)} muted loop={Boolean(shot.loopFrames)} trimAfter={shot.loopFrames}
-            objectFit="cover" style={{width: '100%', height: '100%'}}/>
-        </Sequence>
-      </AbsoluteFill>}
-    </AbsoluteFill>;
-  }
 
   if (shot.layout === 'full') {
     return (

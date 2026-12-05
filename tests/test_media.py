@@ -1,6 +1,6 @@
 import pytest
 
-from mayzfact.media import downscale_factor, fg_height, layout_for, needed_scale
+from faktacuil.media import downscale_factor, fg_height, layout_for, needed_scale
 
 
 @pytest.mark.parametrize(

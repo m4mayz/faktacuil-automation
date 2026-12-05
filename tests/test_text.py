@@ -1,4 +1,4 @@
-from mayzfact.text import clean_text, ngram_overlap, script_text, text_hash, words
+from faktacuil.text import clean_text, ngram_overlap, script_text, text_hash, words
 
 
 def test_clean_text_turns_fancy_punctuation_into_ascii():

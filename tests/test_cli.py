@@ -1,9 +1,9 @@
 import pytest
 
-from mayzfact import cli
-from mayzfact.config import Settings
-from mayzfact.errors import PipelineError
-from mayzfact.store import RunPaths
+from faktacuil import cli
+from faktacuil.config import Settings
+from faktacuil.errors import PipelineError
+from faktacuil.store import RunPaths
 
 
 def test_cli_rejects_unknown_step():
@@ -58,13 +58,9 @@ def test_cli_import_does_not_load_playwright():
     import subprocess
     import sys
 
-    out = subprocess.run([sys.executable, "-c", "import sys, mayzfact.cli; print('playwright' in sys.modules)"],
+    out = subprocess.run([sys.executable, "-c", "import sys, faktacuil.cli; print('playwright' in sys.modules)"],
                          capture_output=True, text=True, check=True)
     assert out.stdout.strip() == "False"
-
-
-
-
 
 
 def test_cli_no_render_flag(monkeypatch, tmp_path, capsys):
@@ -82,15 +78,15 @@ def test_cli_no_render_flag(monkeypatch, tmp_path, capsys):
 
 
 def test_awaiting_input_exits_with_code_3(monkeypatch, capsys):
-    from mayzfact.errors import AwaitingInput
+    from faktacuil.errors import AwaitingInput
 
     def wait(*args, **kwargs):
-        raise AwaitingInput("fetch", "3 shot perlu diisi. Buka: mayzfact brief abc")
+        raise AwaitingInput("fetch", "3 shot perlu diisi. Buka: faktacuil brief abc")
 
     monkeypatch.setattr(cli, "load_settings", lambda: Settings())
     monkeypatch.setattr(cli, "run_pipeline", wait)
     assert cli.main(["run", "i2xag_1OJfM", "--from", "fetch"]) == 3
-    assert "mayzfact brief abc" in capsys.readouterr().out
+    assert "faktacuil brief abc" in capsys.readouterr().out
 
 
 def test_brief_needs_plan_first(monkeypatch, tmp_path, capsys):
@@ -104,7 +100,7 @@ def test_brief_needs_plan_first(monkeypatch, tmp_path, capsys):
 def test_brief_opens_lan_by_default(monkeypatch, tmp_path, capsys, flags):
     from unittest.mock import ANY, Mock
 
-    from mayzfact.brief import server
+    from faktacuil.brief import server
 
     paths = RunPaths(tmp_path / "i2xag_1OJfM")
     paths.root.mkdir()
@@ -120,8 +116,8 @@ def test_brief_opens_lan_by_default(monkeypatch, tmp_path, capsys, flags):
     monkeypatch.setattr(cli.tunnel_mod, "start_tunnel", start_tunnel)
 
     assert cli.main(["brief", "i2xag_1OJfM", *flags]) == 0
-    from mayzfact.audio import SFX_DIR
-    from mayzfact.config import CACHE_DIR
+    from faktacuil.audio import SFX_DIR
+    from faktacuil.config import CACHE_DIR
     make_server.assert_called_once_with(paths, 3100, host="0.0.0.0", prefetcher=ANY, sfx_dir=SFX_DIR,
                                         media_dir=CACHE_DIR / "manual")
     out = capsys.readouterr().out
@@ -136,7 +132,7 @@ def test_brief_opens_lan_by_default(monkeypatch, tmp_path, capsys, flags):
 def test_brief_keeps_running_locally_when_ngrok_fails(monkeypatch, tmp_path, capsys):
     from unittest.mock import Mock
 
-    from mayzfact.brief import server
+    from faktacuil.brief import server
 
     paths = RunPaths(tmp_path / "i2xag_1OJfM")
     paths.root.mkdir()
@@ -155,7 +151,7 @@ def test_brief_keeps_running_locally_when_ngrok_fails(monkeypatch, tmp_path, cap
 def test_brief_no_ngrok_flag_skips_tunnel(monkeypatch, tmp_path):
     from unittest.mock import Mock
 
-    from mayzfact.brief import server
+    from faktacuil.brief import server
 
     paths = RunPaths(tmp_path / "i2xag_1OJfM")
     paths.root.mkdir()
@@ -183,16 +179,6 @@ def test_tunnel_command_prints_url_and_stops(monkeypatch, capsys):
     link.stop.assert_called_once()
 
 
-def test_login_youtube_writes_into_project_env(monkeypatch):
-    from mayzfact import youtube
-
-    seen = {}
-    monkeypatch.setattr(cli, "load_settings", lambda: Settings(youtube_client_secret_json='{"installed": {}}'))
-    monkeypatch.setattr(youtube, "login", lambda secret, env: seen.update(secret=secret, env=env))
-    assert cli.main(["login", "youtube", "--channel", "mayzfact"]) == 0
-    assert seen["secret"] == '{"installed": {}}' and seen["env"].name == ".env"
-
-
 def test_next_slot_prints_wib_time(monkeypatch, tmp_path, capsys):
     monkeypatch.setattr(cli, "load_settings", lambda: Settings())
     monkeypatch.setattr(cli, "RUNS_DIR", tmp_path)
@@ -202,12 +188,14 @@ def test_next_slot_prints_wib_time(monkeypatch, tmp_path, capsys):
 
 
 def test_upload_without_login_fails_cleanly(monkeypatch, tmp_path, capsys):
-    from mayzfact.store import write_json_atomic
+    from faktacuil.store import write_json_atomic
 
     paths = RunPaths(tmp_path / "NSua7RPoFJg")
     paths.root.mkdir()
     paths.final_mp4.write_bytes(b"mp4")
-    write_json_atomic(paths.root / "upload.json", {"title": "T #Shorts", "description": "d", "tags": [], "category_id": "15"})
+    write_json_atomic(paths.root / "upload.json", {"title": "T #Shorts", "description": "d", "tags": [], "category_id": "15",
+                                                   "language": "id"})
+    write_json_atomic(paths.script_json, {"narration_mode": "faktacuil"})
     monkeypatch.setattr(cli, "load_settings", lambda: Settings())
     monkeypatch.setattr(cli, "RUNS_DIR", tmp_path)
     assert cli.main(["upload", "NSua7RPoFJg", "--at", "2099-01-01 21:00"]) == 1
@@ -222,12 +210,14 @@ def test_upload_needs_exactly_one_of_at_or_now(flags):
 
 
 def test_upload_now_without_login_fails_cleanly(monkeypatch, tmp_path, capsys):
-    from mayzfact.store import write_json_atomic
+    from faktacuil.store import write_json_atomic
 
     paths = RunPaths(tmp_path / "NSua7RPoFJg")
     paths.root.mkdir()
     paths.final_mp4.write_bytes(b"mp4")
-    write_json_atomic(paths.root / "upload.json", {"title": "T #Shorts", "description": "d", "tags": [], "category_id": "15"})
+    write_json_atomic(paths.root / "upload.json", {"title": "T #Shorts", "description": "d", "tags": [], "category_id": "15",
+                                                   "language": "id"})
+    write_json_atomic(paths.script_json, {"narration_mode": "faktacuil"})
     monkeypatch.setattr(cli, "load_settings", lambda: Settings())
     monkeypatch.setattr(cli, "RUNS_DIR", tmp_path)
     assert cli.main(["upload", "NSua7RPoFJg", "--now"]) == 1
@@ -235,7 +225,7 @@ def test_upload_now_without_login_fails_cleanly(monkeypatch, tmp_path, capsys):
 
 
 def test_check_script_reports_problems_and_exit_code(monkeypatch, tmp_path, capsys):
-    from mayzfact.store import write_json_atomic
+    from faktacuil.store import write_json_atomic
 
     paths = RunPaths(tmp_path / "abcdefghijk")
     paths.root.mkdir()
@@ -248,26 +238,13 @@ def test_check_script_reports_problems_and_exit_code(monkeypatch, tmp_path, caps
     paths.script_json.write_text("{not json", encoding="utf-8")
     assert cli.main(["check-script", "abcdefghijk"]) == 1
     assert "JSON" in capsys.readouterr().err
-    from tests.top3_fixtures import top3_script
+    from tests.faktacuil_fixtures import faktacuil_script
 
-    raw = top3_script().model_dump()
+    raw = faktacuil_script().model_dump()
     raw["beats"] = [{"text": "Hello there.", "media": "video", "queries": ["q"]}]
     write_json_atomic(paths.script_json, raw)
     assert cli.main(["check-script", "abcdefghijk"]) == 1
     out = capsys.readouterr().out
-    assert "subscribe" in out and "words" in out
+    assert "search queries" in out and "words" in out
 
 
-def test_brief_refuses_shots_without_reference_frames(monkeypatch, tmp_path, capsys):
-    from mayzfact.store import write_json_atomic
-    from tests.test_brief_server import PLAN
-
-    paths = RunPaths(tmp_path / "i2xag_1OJfM")
-    (paths.root / "plan").mkdir(parents=True)
-    (paths.root / "plan" / "seg_01_0.jpg").write_bytes(b"jpg")
-    write_json_atomic(paths.shots_plan_json, PLAN)  # shot 2 dan 3 ref_frames kosong
-    monkeypatch.setattr(cli, "load_settings", lambda: Settings())
-    monkeypatch.setattr(cli, "RUNS_DIR", tmp_path)
-    assert cli.main(["brief", "i2xag_1OJfM"]) == 1
-    err = capsys.readouterr().err
-    assert "Shot 2, 3" in err and "--from plan --no-render" in err

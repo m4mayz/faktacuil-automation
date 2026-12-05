@@ -5,15 +5,15 @@ import httpx
 import pytest
 from youtube_transcript_api import TranscriptsDisabled
 
-from mayzfact import pipeline
-from mayzfact.config import Settings, load_settings, settings_for_mode
-from mayzfact.errors import AwaitingInput, PipelineError
-from mayzfact.ffmpeg import audio_duration
-from mayzfact.pipeline import _require_script, check_voice, real_deps, run_pipeline
-from mayzfact.providers.elevenlabs import ElevenLabsTTS
-from mayzfact.providers.voicestudio import VoiceStudioTTS
-from mayzfact.store import RunPaths, read_json, write_json_atomic
-from mayzfact.text import script_text, text_hash
+from faktacuil import pipeline
+from faktacuil.config import Settings, load_settings, settings_for_mode
+from faktacuil.errors import AwaitingInput, PipelineError
+from faktacuil.ffmpeg import audio_duration
+from faktacuil.pipeline import _require_script, check_voice, real_deps, run_pipeline
+from faktacuil.providers.elevenlabs import ElevenLabsTTS
+from faktacuil.providers.voicestudio import VoiceStudioTTS
+from faktacuil.store import RunPaths, read_json, write_json_atomic
+from faktacuil.text import script_text, text_hash
 from tests.factories import fake_alignment
 from tests.faktacuil_fixtures import SOURCE_TEXT_EN, faktacuil_script
 from tests.test_pipeline import QUIET, VIDEO_ID, build_world
@@ -29,9 +29,9 @@ def write_faktacuil_run(paths, duration_s=None, script=None):
         write_json_atomic(paths.tts_json, {"text_sha256": text_hash(script_text(script["beats"])), "duration_s": duration_s})
 
 
-def test_settings_for_top3_is_identity():
-    s = Settings()
-    assert settings_for_mode(s, "top3") is s
+def test_settings_for_other_mode_is_rejected():
+    with pytest.raises(PipelineError, match="cuma faktacuil"):
+        settings_for_mode(Settings(), "top3")
 
 
 def test_faktacuil_defaults():
@@ -41,12 +41,12 @@ def test_faktacuil_defaults():
         ERIC, "", "elevenlabs", "random", "", 3.0)
 
 
-def test_settings_for_faktacuil_swaps_voice_tag_hook_and_shot_length():
+def test_settings_for_faktacuil_swaps_voice_tag_and_shot_length():
     base = Settings(faktacuil_elevenlabs_voice_id="IDVOICE")
     s = settings_for_mode(base, "faktacuil")
-    assert (s.elevenlabs_voice_id, s.elevenlabs_delivery_tag, s.elevenlabs_model, s.hook_seconds,
-            s.max_shot_seconds) == ("IDVOICE", "", "eleven_v3", 0.0, 3.0)
-    assert (base.elevenlabs_voice_id, base.max_shot_seconds, base.hook_seconds) == ("TX3LPaxmHKxFdv7VOQHJ", 4.0, 10.0)
+    assert (s.elevenlabs_voice_id, s.elevenlabs_delivery_tag, s.elevenlabs_model,
+            s.max_shot_seconds) == ("IDVOICE", "", "eleven_v3", 3.0)
+    assert (base.elevenlabs_voice_id, base.max_shot_seconds) == ("TX3LPaxmHKxFdv7VOQHJ", 4.0)
 
 
 @pytest.mark.parametrize("base", [Settings(), Settings(tts_provider="voicestudio")])
@@ -74,7 +74,6 @@ def test_global_tts_override_does_not_leak_into_faktacuil():
     base = Settings(tts_provider="voicestudio", voicestudio_voice="Gen", voicestudio_instruct="ceria")
     s = settings_for_mode(base, "faktacuil")
     assert (s.tts_provider, s.voicestudio_voice, s.voicestudio_instruct) == ("elevenlabs", "random", "")
-    assert settings_for_mode(base, "top3") is base
 
 
 def test_faktacuil_voicestudio_uses_faktacuil_fields():
@@ -173,14 +172,13 @@ def test_run_pipeline_switches_settings_before_checks(world, monkeypatch):
 
 def test_real_plan_reads_max_shot_seconds_from_settings(tmp_path, monkeypatch):
     seen = {}
-    monkeypatch.setattr("mayzfact.steps.plan.run_plan", lambda *a, **k: seen.update(k) or {})
+    monkeypatch.setattr("faktacuil.steps.plan.run_plan", lambda *a, **k: seen.update(k) or {})
     paths = RunPaths(tmp_path)
     for p in (paths.script_json, paths.tts_json, paths.source_json):
         write_json_atomic(p, {})
-    for mode, expected in (("faktacuil", (3.0, 0.0)), ("top3", (4.0, 10.0))):
-        deps = real_deps(settings_for_mode(Settings(), mode))
-        deps.plan(paths, lambda m: None)
-        assert (seen["max_shot_s"], seen["hook_seconds"]) == expected
+    deps = real_deps(settings_for_mode(Settings(), "faktacuil"))
+    deps.plan(paths, lambda m: None)
+    assert seen["max_shot_s"] == 3.0
 
 
 def test_new_run_defaults_to_indonesian_source(world):
@@ -197,7 +195,7 @@ def test_new_run_defaults_to_indonesian_source(world):
 
 
 def test_faktacuil_picks_from_active_pool_and_reuses_wav_after_asr_failure(tmp_path, monkeypatch, sine_mp3):
-    from mayzfact.ffmpeg import _run
+    from faktacuil.ffmpeg import _run
 
     paths = RunPaths(tmp_path / "runs" / VIDEO_ID)
     write_faktacuil_run(paths)
@@ -310,7 +308,7 @@ def test_local_json_rejects_bad_faktacuil_fields(tmp_path, value):
 
 
 def test_faktacuil_settings_are_not_env_secrets():
-    from mayzfact.config import ENV_FIELDS
+    from faktacuil.config import ENV_FIELDS
 
     assert not any(name.startswith("faktacuil") for name, _ in ENV_FIELDS.values())
 
@@ -328,8 +326,8 @@ def test_fps_60_needs_fetch_step(world):
 
 def test_real_fetch_passes_fps_and_rife(tmp_path, monkeypatch):
     seen = {}
-    monkeypatch.setattr("mayzfact.steps.fetch.run_fetch", lambda *a, **k: seen.update(k) or {})
-    monkeypatch.setattr("mayzfact.embed.SiglipEncoder", lambda: object())
+    monkeypatch.setattr("faktacuil.steps.fetch.run_fetch", lambda *a, **k: seen.update(k) or {})
+    monkeypatch.setattr("faktacuil.embed.SiglipEncoder", lambda: object())
     tools = tmp_path / "rife"
     (tools / "rife-v4.6").mkdir(parents=True)
     (tools / "rife-ncnn-vulkan.exe").write_bytes(b"")

@@ -4,9 +4,9 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from mayzfact.ffmpeg import normalize_video, probe
-from mayzfact.media import downscale_factor
-from mayzfact.photo import normalize_photo
+from faktacuil.ffmpeg import normalize_video, probe
+from faktacuil.media import downscale_factor
+from faktacuil.photo import normalize_photo
 from tests.factories import stream_types
 
 
@@ -74,7 +74,7 @@ def test_normalize_video_audio_on_silent_source_with_speed(tmp_path, cut_video):
 
 
 def test_normalize_video_passes_atempo_for_speed(tmp_path, make_video, monkeypatch):
-    import mayzfact.ffmpeg as ff
+    import faktacuil.ffmpeg as ff
     seen = []
     monkeypatch.setattr(ff, "_run", lambda args, step: seen.append(args))
     monkeypatch.setattr(ff.os, "replace", lambda a, b: None)
@@ -155,7 +155,7 @@ def test_normalize_60_skips_rife_for_60fps_source(tmp_path, make_video):
 
 
 def test_find_rife(tmp_path, monkeypatch):
-    from mayzfact import rife
+    from faktacuil import rife
     monkeypatch.setattr(rife.shutil, "which", lambda name: None)
     binary = tmp_path / "rife-ncnn-vulkan.exe"
     binary.write_bytes(b"")
@@ -167,7 +167,7 @@ def test_find_rife(tmp_path, monkeypatch):
 
 @pytest.mark.render
 def test_normalize_60_real_rife_smoke(tmp_path, make_video):
-    from mayzfact.rife import find_rife, rife_runner
+    from faktacuil.rife import find_rife, rife_runner
     binary = find_rife("")
     if binary is None:
         pytest.skip("rife-ncnn-vulkan belum dipasang")
@@ -223,7 +223,7 @@ def test_normalize_60_rife_keeps_colors(tmp_path, make_video):
 def test_source_fps_takes_denser_rate_for_vfr(monkeypatch):
     import subprocess
 
-    from mayzfact import ffmpeg
+    from faktacuil import ffmpeg
 
     out = '{"streams": [{"avg_frame_rate": "18/1", "r_frame_rate": "30/1"}]}'
     monkeypatch.setattr(ffmpeg.subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(a, 0, out, ""))

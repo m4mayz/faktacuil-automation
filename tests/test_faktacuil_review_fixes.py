@@ -2,19 +2,19 @@ import pytest
 from google.auth.exceptions import RefreshError
 from google.oauth2.credentials import Credentials
 
-from mayzfact import cli, youtube
-from mayzfact.config import Settings
-from mayzfact.errors import PipelineError
-from mayzfact.models import Script
-from mayzfact.steps.script import check_script
-from mayzfact.steps.timeline import build_timeline
-from mayzfact.store import RunPaths, write_json_atomic
+from faktacuil import cli, youtube
+from faktacuil.config import Settings
+from faktacuil.errors import PipelineError
+from faktacuil.models import Script
+from faktacuil.steps.script import check_script
+from faktacuil.steps.timeline import build_timeline
+from faktacuil.store import RunPaths, write_json_atomic
 from tests.faktacuil_fixtures import (
     SOURCE_TEXT_EN,
     faktacuil_script,
     faktacuil_timeline_fixture,
 )
-from tests.test_faktacuil_upload import META_ID, TOK1, VIDEO, env, make_run  # noqa: F401 (env = fixture)
+from tests.test_faktacuil_upload import META_ID, VIDEO, env, make_run  # noqa: F401 (env = fixture)
 
 
 def problems_for(mutate):
@@ -71,41 +71,20 @@ def test_check_script_cli_range_matches_pipeline(tmp_path, monkeypatch, capsys):
     assert cli.main(["check-script", VIDEO]) == 0, capsys.readouterr().out
 
 
-def test_check_script_cli_top3_keeps_global_speed(tmp_path, monkeypatch, capsys):
-    from tests.top3_fixtures import SOURCE_TEXT, top3_script
+# --- 3. upload cuma buat run FaktaCuil ---
 
-    monkeypatch.setattr(cli, "RUNS_DIR", tmp_path)
-    paths = RunPaths(tmp_path / VIDEO)
-    paths.root.mkdir()
-    write_json_atomic(paths.source_json, {"video_id": VIDEO, "duration_s": 10,
-                                         "transcript": [{"text": SOURCE_TEXT, "start": 0.0, "duration": 10.0}]})
-    write_json_atomic(paths.script_json, top3_script(80).model_dump())
-    monkeypatch.setattr(cli, "load_settings", lambda: Settings(video_speed=1.0))
-    assert cli.main(["check-script", VIDEO]) == 1  # top3 80 kata di speed 1.0: di luar 70-76
-    assert "between" in capsys.readouterr().out
-
-
-# --- 3. top3 menolak metadata bahasa Indonesia ---
-
-def test_top3_upload_rejects_indonesian_metadata(env, tmp_path, capsys):  # noqa: F811
-    paths = make_run(tmp_path, mode="top3", meta=META_ID)
+def test_non_faktacuil_run_upload_is_refused(env, tmp_path, capsys):  # noqa: F811
+    paths = make_run(tmp_path, mode="lama", meta=META_ID)
     assert cli.main(["upload", VIDEO, "--at", "2099-01-01 21:00"]) == 1
     err = capsys.readouterr().err
-    assert "narration_mode" in err and "faktacuil" in err
+    assert "narration_mode" in err and "FaktaCuil" in err
     assert env["tokens"] == [] and not (paths.root / "youtube.json").exists()
 
 
-def test_upload_without_script_json_rejects_indonesian_metadata(env, tmp_path):  # noqa: F811
+def test_upload_without_script_json_is_refused(env, tmp_path):  # noqa: F811
     make_run(tmp_path, mode=None, meta=META_ID)
     assert cli.main(["upload", VIDEO, "--at", "2099-01-01 21:00"]) == 1
     assert env["tokens"] == []
-
-
-@pytest.mark.parametrize("language", ["en", "es"])
-def test_top3_upload_other_languages_unchanged(env, tmp_path, language):  # noqa: F811
-    make_run(tmp_path, mode="top3", meta={**META_ID, "language": language})
-    assert cli.main(["upload", VIDEO, "--at", "2099-01-01 21:00"]) == 0
-    assert env["tokens"] == [TOK1]
 
 
 # --- 4. keyword dengan tanda baca di pinggir ---
@@ -123,12 +102,12 @@ def test_keyword_with_edge_punctuation_is_still_yellow():
 
 def test_service_empty_token_faktacuil_hint():
     with pytest.raises(PipelineError, match="--channel faktacuil"):
-        youtube.service("", channel="faktacuil")
+        youtube.service("")
 
 
 def test_service_incomplete_token_faktacuil_hint():
     with pytest.raises(PipelineError, match="--channel faktacuil") as exc:
-        youtube.service('{"token": "a"}', channel="faktacuil")
+        youtube.service('{"token": "a"}')
     assert "YOUTUBE_TOKEN_JSON_FAKTACUIL" in exc.value.message
 
 
@@ -139,25 +118,6 @@ def test_service_rejected_token_faktacuil_hint(monkeypatch):
     monkeypatch.setattr(Credentials, "refresh", refuse)
     expired = '{"refresh_token": "r", "client_id": "c", "client_secret": "s"}'
     with pytest.raises(PipelineError, match="--channel faktacuil"):
-        youtube.service(expired, channel="faktacuil")
+        youtube.service(expired)
 
-
-def test_service_default_hint_has_no_channel_flag():
-    with pytest.raises(PipelineError) as exc:
-        youtube.service("")
-    assert "--channel" not in exc.value.message
-
-
-def test_cli_faktacuil_upload_passes_channel_to_service(env, tmp_path):  # noqa: F811
-    seen = []
-    import mayzfact.youtube as yt
-
-    original = yt.service
-    yt.service = lambda token, channel="mayzfact": seen.append(channel) or original(token, channel)
-    try:
-        make_run(tmp_path)
-        cli.main(["upload", VIDEO, "--at", "2099-01-01 12:00"])
-    finally:
-        yt.service = original
-    assert seen == ["faktacuil"]
 

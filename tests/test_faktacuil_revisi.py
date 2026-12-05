@@ -1,7 +1,7 @@
-"""Revisi FaktaCuil dari preview gu2M14rfRlU: caption ngilang pas jeda, tanda tanya, intro kayak MayzFact."""
+"""Revisi FaktaCuil dari preview gu2M14rfRlU: caption ngilang pas jeda, tanda tanya, intro kayak format lama."""
 
-from mayzfact.steps.timeline import _captions, build_timeline, to_frame
-from mayzfact.timing import word_timings
+from faktacuil.steps.timeline import _captions, build_timeline, to_frame
+from faktacuil.timing import word_timings
 from tests.faktacuil_fixtures import faktacuil_timeline_fixture
 
 
@@ -35,7 +35,7 @@ def test_word_timings_voice_end_skips_trailing_punctuation():
 
 def test_faktacuil_caption_hides_during_long_pause():
     words = word_timings(alignment_of([BIKIN, RUMAH, MUNGKIN]))
-    caps = _captions(words, 4.0, [], set(), 120, keywords={}, beat_of=[0, 0, 1])
+    caps = _captions(words, 4.0, 120, keywords={}, beat_of=[0, 0, 1])
     rumah = caps[1]
     assert rumah["from"] + rumah["durationInFrames"] == to_frame(2.80 + 0.15)  # 0.15 detik setelah suaranya habis
     bikin = caps[0]
@@ -44,23 +44,16 @@ def test_faktacuil_caption_hides_during_long_pause():
 
 def test_faktacuil_caption_keeps_question_mark():
     words = word_timings(alignment_of([BIKIN, RUMAH, MUNGKIN]))
-    caps = _captions(words, 4.0, [], set(), 120, keywords={0: "rumah"}, beat_of=[0, 0, 1])
+    caps = _captions(words, 4.0, 120, keywords={0: "rumah"}, beat_of=[0, 0, 1])
     assert [c["text"] for c in caps] == ["BIKIN", "RUMAH?", "MUN"]
     assert caps[1]["color"] == "#FFC53D"  # keyword tetap kena walau ada "?"
-
-
-def test_top3_caption_unchanged():
-    words = word_timings(alignment_of([BIKIN, RUMAH, MUNGKIN]))
-    caps = _captions(words, 4.0, [], set(), 120)
-    assert caps[1]["text"] == "RUMAH"
-    assert caps[1]["from"] + caps[1]["durationInFrames"] == to_frame(3.56)  # tetap nyambung ke kata berikutnya
 
 
 AUDIO = {"bgm": None, "bgm_main": "audio/bgm/main.mp3", "riser_s": 2.0,
          "sfx": {"hook": "audio/sfx/hook.mp3", "riser": "audio/sfx/riser.mp3", "cut": "audio/sfx/cut.mp3"}}
 
 
-def test_faktacuil_intro_matches_mayzfact_without_riser():
+def test_faktacuil_intro_matches_faktacuil_without_riser():
     script, alignment, clips = faktacuil_timeline_fixture(25)
     tl = build_timeline(clips, 25, 0.5, script=script, alignment=alignment, audio=AUDIO, log=lambda m: None)
     assert tl["intro"] == {"durationInFrames": 7}
@@ -77,14 +70,6 @@ def test_faktacuil_cta_uses_faktabor_style_over_normal_clips():
     begin, end = scene["from"], scene["from"] + scene["durationInFrames"]
     inside = [s for s in tl["shots"] if begin <= s["from"] < end]
     assert inside and not any(s.get("decorative") for s in inside)  # klip CTA dari brief, tampil normal kayak FaktaBor
-
-
-def test_top3_cta_scene_keeps_mayzfact_style():
-    from tests.test_cta_scene import timeline_fixture
-
-    script, alignment, clips = timeline_fixture()
-    tl = build_timeline(clips, 20, 0.5, script=script, alignment=alignment)
-    assert "style" not in tl["ctaScene"]
 
 
 def _cut_frames(tl):
@@ -110,7 +95,7 @@ def test_pause_caption_never_ends_before_it_starts():
     # Awal kata ke-snap ke suara pertama yang jatuh setelah voice_end (alignment kecepetan).
     words = word_timings(alignment_of([BIKIN, RUMAH, MUNGKIN]))
     words[1]["start_s"] = 3.1
-    caps = _captions(words, 4.0, [], set(), 120, keywords={}, beat_of=[0, 0, 1])
+    caps = _captions(words, 4.0, 120, keywords={}, beat_of=[0, 0, 1])
     rumah = caps[1]
     assert rumah["from"] == to_frame(3.1)
     assert rumah["from"] + rumah["durationInFrames"] == to_frame(3.1 + 0.15)

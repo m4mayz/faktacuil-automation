@@ -11,8 +11,8 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from mayzfact.steps.timeline import scale_frames
-from mayzfact.store import write_json_atomic
+from faktacuil.steps.timeline import scale_frames
+from faktacuil.store import write_json_atomic
 
 ROOT = Path(__file__).resolve().parent.parent
 CUT = 64  # cut palsu di awal shot 2: FaktaCuil nggak punya flashes, tapi jalurnya tetap dicek

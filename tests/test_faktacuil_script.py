@@ -1,12 +1,11 @@
 import pytest
 
-from mayzfact.errors import PipelineError
-from mayzfact.faktacuil import faktacuil_word_range
-from mayzfact.models import Beat, Script
-from mayzfact.steps.script import check_script, load_script
-from mayzfact.store import RunPaths, write_json_atomic
+from faktacuil.errors import PipelineError
+from faktacuil.faktacuil import faktacuil_word_range
+from faktacuil.models import Beat, Script
+from faktacuil.steps.script import check_script, load_script
+from faktacuil.store import RunPaths, write_json_atomic
 from tests.faktacuil_fixtures import SOURCE_TEXT_EN, faktacuil_script
-from tests.top3_fixtures import SOURCE_TEXT, top3_script
 
 
 def test_faktacuil_mode_loads(tmp_path):
@@ -15,12 +14,13 @@ def test_faktacuil_mode_loads(tmp_path):
     assert load_script(paths).narration_mode == "faktacuil"
 
 
-def test_unknown_mode_still_rejected_with_both_modes_named(tmp_path):
+@pytest.mark.parametrize("mode", ["source", "top3"])
+def test_other_mode_rejected_with_faktacuil_named(tmp_path, mode):
     paths = RunPaths(tmp_path)
-    write_json_atomic(paths.script_json, {**top3_script().model_dump(), "narration_mode": "source"})
+    write_json_atomic(paths.script_json, {**faktacuil_script().model_dump(), "narration_mode": mode})
     with pytest.raises(PipelineError) as exc:
         load_script(paths)
-    assert "narration_mode" in exc.value.message and '"top3"' in exc.value.message and '"faktacuil"' in exc.value.message
+    assert "narration_mode" in exc.value.message and '"faktacuil"' in exc.value.message
 
 
 def test_keyword_defaults_empty():
@@ -72,7 +72,7 @@ def test_statement_hook_without_question_passes():
 
 
 def test_word_count_outside_range_reports_bounds(monkeypatch):
-    monkeypatch.setattr("mayzfact.faktacuil.FAKTACUIL_RAW_WPS", 2.0)  # rentang jadi 44-66, fixture 69 kata
+    monkeypatch.setattr("faktacuil.faktacuil.FAKTACUIL_RAW_WPS", 2.0)  # rentang jadi 44-66, fixture 69 kata
     assert any("between 44 and 66" in p for p in check_script(faktacuil_script(), SOURCE_TEXT_EN)[0])
 
 
@@ -81,12 +81,6 @@ def test_hyphenated_keyword_allowed():
     data["beats"][6]["text"] = "Ternyata kardus mirip sarang kupu-kupu,"
     data["beats"][6]["keyword"] = "kupu-kupu"
     assert not any("keyword" in p for p in check_script(Script(**data), SOURCE_TEXT_EN)[0])
-
-
-def test_top3_rejects_keyword():
-    s = top3_script()
-    s.beats[2].keyword = "water"
-    assert "Top 3 beats must not set keyword." in check_script(s, SOURCE_TEXT)[0]
 
 
 @pytest.mark.parametrize("mutate,needle", [
@@ -107,5 +101,5 @@ def test_approved_word_count_overrides_faktacuil_range():
 
 
 def test_word_range_ignores_float_noise(monkeypatch):
-    monkeypatch.setattr("mayzfact.faktacuil.FAKTACUIL_RAW_WPS", 2.5)
+    monkeypatch.setattr("faktacuil.faktacuil.FAKTACUIL_RAW_WPS", 2.5)
     assert faktacuil_word_range(0.56) == (35, 28, 42)  # 20 * 1.4 = 28.000000000000004

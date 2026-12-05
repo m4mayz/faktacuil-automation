@@ -3,7 +3,7 @@ import json
 
 import httpx
 
-from mayzfact.providers.elevenlabs import ElevenLabsTTS, list_voices
+from faktacuil.providers.elevenlabs import ElevenLabsTTS, list_voices
 
 ALIGNMENT = {"characters": ["H", "i"], "character_start_times_seconds": [0.0, 0.1], "character_end_times_seconds": [0.1, 0.2]}
 
@@ -49,7 +49,7 @@ def test_list_voices_normalizes_labels():
 def test_synthesize_does_not_retry_read_timeout():
     import pytest
 
-    from mayzfact.errors import PipelineError
+    from faktacuil.errors import PipelineError
 
     calls = []
 
@@ -90,7 +90,7 @@ def test_synthesize_falls_back_to_next_key_on_quota():
 def test_synthesize_does_not_switch_key_on_bad_request():
     import pytest
 
-    from mayzfact.errors import PipelineError
+    from faktacuil.errors import PipelineError
 
     client, seen = _keyed_client({"k1": (400, {"detail": "bad text"}), "k2": (200, OK_BODY)})
     with pytest.raises(PipelineError, match="400"):
@@ -101,7 +101,7 @@ def test_synthesize_does_not_switch_key_on_bad_request():
 def test_synthesize_reports_when_all_keys_fail_without_leaking_keys():
     import pytest
 
-    from mayzfact.errors import PipelineError
+    from faktacuil.errors import PipelineError
 
     client, seen = _keyed_client({"k1": (401, QUOTA), "k2": (403, {"detail": "no permission"})})
     with pytest.raises(PipelineError, match="Semua 2 key") as exc:

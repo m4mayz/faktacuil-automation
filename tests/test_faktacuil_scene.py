@@ -2,10 +2,10 @@ import math
 
 import pytest
 
-from mayzfact.cta import clean
-from mayzfact.cta_scene import build_scene, faktacuil_cta_stop
-from mayzfact.steps.timeline import FPS, _beat_of, _shot_entries
-from mayzfact.timing import word_timings
+from faktacuil.cta import clean
+from faktacuil.cta_scene import build_scene, faktacuil_cta_stop
+from faktacuil.steps.timeline import FPS, _beat_of, _shot_entries
+from faktacuil.timing import word_timings
 from tests.faktacuil_fixtures import faktacuil_script, faktacuil_timeline_fixture
 
 
@@ -27,7 +27,7 @@ def frame(words, token):
 
 def build(script):
     script, clips, entries, words, beat_of, total = scene_inputs(script)
-    return build_scene(script, clips["shots"], entries, words, beat_of, [], total)
+    return build_scene(script, clips["shots"], entries, words, beat_of, total)
 
 
 def test_lucky_scene_has_like_stage_only():
@@ -54,7 +54,7 @@ def test_emoji_scene_runs_to_video_end():
     script = v2("emoji")
     scene = build(script)
     total = scene_inputs(script)[5]
-    assert scene["from"] + scene["durationInFrames"] == total and scene["emoji"] == "🍯" and "theme" not in scene
+    assert scene["from"] + scene["durationInFrames"] == total and scene["emoji"] == "🐱" and "theme" not in scene
 
 
 def test_emoji_scene_clicks_on_emoji_word():
@@ -83,7 +83,7 @@ def test_scene_is_none_without_cta_scene():
 
 def test_faktacuil_scene_stops_when_answer_starts():
     script, clips, entries, words, beat_of, total = scene_inputs()
-    scene = build_scene(script, clips["shots"], entries, words, beat_of, [], total)
+    scene = build_scene(script, clips["shots"], entries, words, beat_of, total)
     answer_start = next(e["from"] for e, s in zip(entries, clips["shots"]) if s["beat"] == 6)
     assert scene["from"] + scene["durationInFrames"] == answer_start
     assert faktacuil_cta_stop(clips["shots"], entries, {4, 5}, total) == answer_start

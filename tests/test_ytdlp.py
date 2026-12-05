@@ -2,8 +2,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from mayzfact.errors import PipelineError
-from mayzfact.ytdlp import run_ytdlp, youtube_url, ytdlp_command
+from faktacuil.errors import PipelineError
+from faktacuil.ytdlp import run_ytdlp, youtube_url, ytdlp_command
 
 
 def test_ytdlp_command_without_cookies_or_sections(tmp_path):
@@ -21,7 +21,7 @@ def test_ytdlp_command_without_cookies_or_sections(tmp_path):
 def test_run_ytdlp_skips_existing_file(tmp_path, monkeypatch):
     dest = tmp_path / "s.mp4"
     dest.write_bytes(b"ada")
-    monkeypatch.setattr("mayzfact.ytdlp.subprocess.run", lambda *a, **k: pytest.fail("nggak boleh download ulang"))
+    monkeypatch.setattr("faktacuil.ytdlp.subprocess.run", lambda *a, **k: pytest.fail("nggak boleh download ulang"))
     assert run_ytdlp("u", dest) == dest
 
 
@@ -30,7 +30,7 @@ def test_run_ytdlp_failure_cleans_tmp(tmp_path, monkeypatch):
         (tmp_path / "z.tmp.mp4").write_bytes(b"setengah")
         return SimpleNamespace(returncode=1, stderr="ERROR: Unsupported URL", stdout="")
 
-    monkeypatch.setattr("mayzfact.ytdlp.subprocess.run", fake_run)
+    monkeypatch.setattr("faktacuil.ytdlp.subprocess.run", fake_run)
     with pytest.raises(PipelineError, match="Unsupported URL"):
         run_ytdlp("u", tmp_path / "z.mp4")
     assert list(tmp_path.iterdir()) == []
@@ -45,7 +45,7 @@ def test_run_ytdlp_timeout_cleans_partial_files(tmp_path, monkeypatch):
         (tmp_path / "z.tmp.f137.mp4").write_bytes(b"x")
         raise subprocess.TimeoutExpired(cmd, 5)
 
-    monkeypatch.setattr("mayzfact.ytdlp.subprocess.run", fake_run)
+    monkeypatch.setattr("faktacuil.ytdlp.subprocess.run", fake_run)
     with pytest.raises(PipelineError, match="timeout"):
         run_ytdlp("u", tmp_path / "z.mp4", timeout_s=5)
     assert list(tmp_path.iterdir()) == []

@@ -2,8 +2,8 @@ import shutil
 
 import pytest
 
-from mayzfact.store import RunPaths, read_json
-from mayzfact.textblur import PAD, merge_boxes, prepare_text_blurs, text_boxes_from_ocr
+from faktacuil.store import RunPaths, read_json
+from faktacuil.textblur import PAD, merge_boxes, prepare_text_blurs, text_boxes_from_ocr
 
 
 def test_ocr_result_keeps_confident_text_only():

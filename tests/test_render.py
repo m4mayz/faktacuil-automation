@@ -6,9 +6,9 @@ from pathlib import Path
 import pytest
 from PIL import Image, ImageChops
 
-from mayzfact.steps.render import render_command, run_render, speed_command, speed_up
-from mayzfact.steps.timeline import build_timeline
-from mayzfact.store import RunPaths, write_json_atomic
+from faktacuil.steps.render import render_command, run_render, speed_command, speed_up
+from faktacuil.steps.timeline import build_timeline
+from faktacuil.store import RunPaths, write_json_atomic
 from tests.factories import fake_alignment
 
 
@@ -59,8 +59,8 @@ def test_run_render_speed_up_does_not_clash_with_its_own_tmp_file(tmp_path, monk
                              "-pix_fmt", "yuv420p", "-c:a", "aac", cmd[5]], **kw)
         return real_run(cmd, **kw)
 
-    monkeypatch.setattr("mayzfact.steps.render.shutil.which", lambda _name: "npx")
-    monkeypatch.setattr("mayzfact.steps.render.subprocess.run", fake_run)
+    monkeypatch.setattr("faktacuil.steps.render.shutil.which", lambda _name: "npx")
+    monkeypatch.setattr("faktacuil.steps.render.subprocess.run", fake_run)
     out = run_render(paths, remotion_dir, speed=1.2)
     assert out == paths.final_mp4
     probe = real_run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(out)],
@@ -82,23 +82,17 @@ def test_render_fixture_timeline(tmp_path, make_video, make_photo, sine_mp3):
         {"file": "clips/shot_02.mp4", "kind": "video", "start_s": 1.5, "width": 1920, "height": 1080},
         {"file": "clips/shot_03.jpg", "kind": "photo", "start_s": 2.0, "width": 1600, "height": 1000},
     ]}
-    text = "Look here. Number one, crab. Old."
-    script = {"beats": [{"text": "Look here."}, {"text": "Number one, crab."}, {"text": "Old."}]}
+    text = "Look here. A crab. Old."
+    script = {"beats": [{"text": "Look here."}, {"text": "A crab."}, {"text": "Old."}]}
     (paths.root / "audio" / "sfx").mkdir(parents=True)
     shutil.copy(sine_mp3, paths.root / "audio" / "sfx" / "boom.mp3")
     shutil.copy(sine_mp3, paths.root / "audio" / "bgm.mp3")
-    audio = {"bgm": "audio/bgm.mp3", "sfx": {"hook": "audio/sfx/boom.mp3", "number": "audio/sfx/boom.mp3"}}
+    audio = {"bgm": "audio/bgm.mp3", "sfx": {"hook": "audio/sfx/boom.mp3"}}
     timeline = build_timeline(clips, audio_duration_s=3.0, fg_min_ratio=0.5, script=script,
                               alignment=fake_alignment(text, 2.97), audio=audio,
                               overlays={"clips/shot_01.mp4": {"points": [{"t": 0.2, "x": 300, "y": 600, "w": 400, "h": 500}]},
                                         "clips/shot_03.jpg": {"points": [{"t": 0.0, "x": 200, "y": 100, "w": 600, "h": 500}]}})
-    assert timeline["countdown"] and timeline["captions"] and timeline["bgm"] and timeline["sfx"] and timeline["overlays"]
-    (paths.root / "emoji").mkdir()
-    write_json_atomic(paths.root / "emoji" / "1f9d0.json",
-                      {"v": "5.7.4", "fr": 30, "ip": 0, "op": 30, "w": 100, "h": 100, "nm": "t", "ddd": 0, "assets": [], "layers": []})
-    timeline["emojis"] = [{"src": "emoji/1f9d0.json", "from": 5, "durationInFrames": 25}]
-    timeline["cta"] = [{"kind": "like", "from": 30, "durationInFrames": 16, "clickAt": 4},
-                       {"kind": "subscribe", "from": 46, "durationInFrames": 27, "clickAt": 14}]
+    assert timeline["captions"] and timeline["bgm"] and timeline["sfx"] and timeline["overlays"]
     write_json_atomic(paths.timeline_json, timeline)
 
     run_render(paths)
@@ -121,7 +115,7 @@ def test_render_fixture_timeline(tmp_path, make_video, make_photo, sine_mp3):
 
 
 @pytest.mark.render
-@pytest.mark.parametrize("style", ["faktacuil", "faktacuil-box", None], ids=["faktacuil", "faktacuil-box", "mayzfact"])
+@pytest.mark.parametrize("style", ["faktacuil", "faktacuil-box", None], ids=["faktacuil", "faktacuil-box", "tanpa-style"])
 def test_still_watermark_only_for_faktacuil(tmp_path, style):
     faktacuil = style is not None
     remotion = Path(__file__).resolve().parents[1] / "remotion"
@@ -165,7 +159,7 @@ def test_speed_command_uses_fps(tmp_path):
 
 
 def test_run_render_speed_up_uses_timeline_fps(tmp_path, monkeypatch):
-    import mayzfact.steps.render as render
+    import faktacuil.steps.render as render
 
     paths = RunPaths(tmp_path / "run")
     paths.root.mkdir(parents=True)
@@ -180,7 +174,7 @@ def test_run_render_speed_up_uses_timeline_fps(tmp_path, monkeypatch):
 
 
 def test_render_speed_skips_video_speed_once_voice_is_sped_up():
-    from mayzfact.steps.render import render_speed
+    from faktacuil.steps.render import render_speed
 
     assert render_speed({"voice_speed": 1.1}, 1.1) == 1.0
     assert render_speed({"voice_speed": 1.0}, 1.1) == 1.0

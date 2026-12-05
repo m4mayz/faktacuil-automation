@@ -1,38 +1,35 @@
-"""Pengecualian panjang naskah yang disetujui untuk satu run Top 3."""
-from mayzfact.models import CtaScene, Script
-from mayzfact.steps.script import narration_word_range
+"""Pengecualian panjang naskah yang disetujui untuk satu run."""
+import pytest
+from pydantic import ValidationError
+
+from faktacuil.models import Script
+from faktacuil.steps.script import check_script, narration_word_range
+from tests.faktacuil_fixtures import faktacuil_script
+
+
+def _data(**extra) -> dict:
+    return {**faktacuil_script().model_dump(), **extra}
 
 
 def test_approved_word_count_survives_json_and_sets_exact_budget():
-    script = Script.model_validate({
-        'narration_mode': 'top3', 'beats': [], 'approved_word_count': 131,
-        'cta_scene': CtaScene(theme='volcano', transform_word='turns', comment_text='NOPE'),
-    })
+    script = Script.model_validate(_data(approved_word_count=131))
     restored = Script.model_validate_json(script.model_dump_json())
     assert narration_word_range(restored, 1.0) == (131, 131, 131)
 
 
 def test_default_budget_stays_unchanged():
-    script = Script(narration_mode='top3', beats=[],
-                    cta_scene=CtaScene(theme='volcano', transform_word='turns', comment_text='NOPE'))
-    assert narration_word_range(script, 1.0) == (73, 70, 76)
+    assert narration_word_range(faktacuil_script(), 1.0) == (57, 46, 68)
 
 
 def test_invalid_approved_counts_are_rejected():
-    import pytest
-    from pydantic import ValidationError
     for count in [0, -1, 501, True, 131.5, '131']:
         with pytest.raises(ValidationError):
-            Script(narration_mode='top3', beats=[], approved_word_count=count,
-                   cta_scene=CtaScene(theme='volcano', transform_word='turns', comment_text='NOPE'))
+            Script.model_validate(_data(approved_word_count=count))
 
 
 def test_approval_does_not_disable_other_script_checks():
-    from mayzfact.steps.script import check_script
-    script = Script(narration_mode='top3', approved_word_count=1, beats=[{
-        'text': 'Wrong.', 'media': 'video', 'queries': [],
-    }], cta_scene=CtaScene(theme='volcano', transform_word='turns', comment_text='NOPE'))
-    issues, _ = check_script(script, '', video_speed=1.0)
+    data = _data(approved_word_count=69)
+    data['beats'][0]['queries'] = []
+    issues, _ = check_script(Script.model_validate(data), '', video_speed=1.0)
     assert not any('The narration has' in issue for issue in issues)
-    assert any('Top 3 requires exactly' in issue for issue in issues)
     assert any('no search queries' in issue for issue in issues)

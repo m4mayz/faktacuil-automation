@@ -6,10 +6,6 @@ export type Shot = {
   durationInFrames: number;
   fgHeight?: number;
   blurs?: BlurBox[]; // kotak blur teks, piksel layar
-  decorative?: boolean; // CTA: full-screen blur kuat, tanpa foreground tajam
-  clipOffset?: number; // frame yang sudah dipakai dari background ini; boleh lebih dari satu loop
-  loopFrames?: number;
-  generated?: boolean; // fallback warna bergerak kalau belum ada video sebelumnya
   volume?: number; // shot di-unmute di brief: volume audio klip (0-2)
 };
 
@@ -22,20 +18,6 @@ export type Caption = {
 };
 
 export type CaptionStyle = 'faktacuil' | 'faktacuil-box';
-
-export type CountdownCard = {
-  number: number;
-  label: string;
-  numberFrom: number;
-  numberAt: number;
-  numberDuration: number;
-  cardFrom: number;
-  cardDuration: number;
-  src: string;
-  kind: 'video' | 'photo';
-  clipOffset: number;
-  blurs?: BlurBox[]; // kotak blur teks, piksel di box 820x820
-};
 
 export type Sfx = {
   src: string;
@@ -79,13 +61,6 @@ export type Overlay = {
   keyframes: OverlayKeyframe[];
 };
 
-export type EmojiOverlay = {
-  src: string;
-  from: number;
-  durationInFrames: number;
-  x?: number; // pusat horizontal; default 540 (tengah)
-};
-
 export type CtaStage = {
   kind: 'like' | 'transform' | 'subscribe' | 'comment';
   from: number;
@@ -94,19 +69,8 @@ export type CtaStage = {
   triggerAt?: number;
 };
 
-// Stiker FaktaCuil dipisah dari tema top3 biar stiker baru FaktaCuil nggak ikut ke top3 (D-061).
 export type StickerTheme =
   | 'volcano' | 'unicorn' | 'honey' | 'puppy' | 'lion' | 'shark' | 'toilet' | 'cat' | 'zebra' | 'wheel' | 'chili' | 'golfball';
-
-export type CtaSceneData = {
-  theme: Exclude<StickerTheme, 'wheel' | 'chili' | 'golfball'>;
-  commentText: string;
-  from: number;
-  durationInFrames: number;
-  stages: CtaStage[];
-  cues: {kind: CtaStage['kind']; from: number; word: string}[];
-  style?: undefined; // top3 nggak pernah pakai gaya FaktaCuil
-};
 
 // Scene CTA FaktaCuil v2: tengah (lucky/subscribe) atau akhir (emoji). Lihat D-061.
 export type FaktaCuilSceneData = {
@@ -134,15 +98,11 @@ export type TimelineProps = {
   audio: string;
   photoZoom: number;
   shots: Shot[];
-  countdown?: CountdownCard[];
   captions?: Caption[];
   bgm?: Bgm | Bgm[] | null;
   sfx?: Sfx[];
   intro?: Intro | null;
-  transitions?: Transition[];
-  flashes?: Transition[];
   overlays?: Overlay[];
-  emojis?: EmojiOverlay[];
-  ctaScene?: CtaSceneData | FaktaCuilSceneData;
+  ctaScene?: FaktaCuilSceneData;
   captionStyle?: CaptionStyle;
 };

@@ -17,7 +17,7 @@ const LIKED_HOLD = 20;
 const STICKER_GAP = 2;
 const STICKER_SIZE = 440;
 const STICKER_Y = 1030;
-// Harus sama kayak FAKTACUIL_SUBSCRIBE_CLICK di mayzfact/steps/timeline.py.
+// Harus sama kayak FAKTACUIL_SUBSCRIBE_CLICK di faktacuil/steps/timeline.py.
 const SUB_CLICK = 12;
 
 type StickerMotion = {dx: number; dy: number; rotate: number; scale: number; opacity: number};

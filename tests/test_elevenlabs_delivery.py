@@ -6,15 +6,15 @@ import json
 import httpx
 import pytest
 
-from mayzfact.config import Settings
-from mayzfact.errors import PipelineError
-from mayzfact.pipeline import real_deps
-from mayzfact.providers.elevenlabs import ElevenLabsTTS
-from mayzfact.steps.timeline import run_timeline
-from mayzfact.steps.tts import run_tts
-from mayzfact.store import RunPaths, read_json, write_json_atomic
-from mayzfact.text import text_hash
-from mayzfact.timing import beat_timings, word_timings
+from faktacuil.config import Settings
+from faktacuil.errors import PipelineError
+from faktacuil.pipeline import real_deps
+from faktacuil.providers.elevenlabs import ElevenLabsTTS
+from faktacuil.steps.timeline import run_timeline
+from faktacuil.steps.tts import run_tts
+from faktacuil.store import RunPaths, read_json, write_json_atomic
+from faktacuil.text import text_hash
+from faktacuil.timing import beat_timings, word_timings
 from tests.factories import fake_alignment
 
 
@@ -172,7 +172,7 @@ def test_calm_measure_failure_resumes_raw_pending_without_paying_or_slicing_twic
 
 @pytest.mark.parametrize("tag", ["calm", "", "soft spoken"])
 def test_production_factory_forwards_approved_or_local_delivery_to_request(monkeypatch, tag):
-    import mayzfact.pipeline as pipeline
+    import faktacuil.pipeline as pipeline
 
     requests = []
 

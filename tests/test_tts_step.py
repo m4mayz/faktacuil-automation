@@ -5,11 +5,11 @@ import wave
 
 import pytest
 
-from mayzfact.errors import PipelineError
-from mayzfact.ffmpeg import audio_duration
-from mayzfact.steps.tts import run_tts
-from mayzfact.store import RunPaths, read_json, write_json_atomic
-from mayzfact.text import script_text, text_hash
+from faktacuil.errors import PipelineError
+from faktacuil.ffmpeg import audio_duration
+from faktacuil.steps.tts import run_tts
+from faktacuil.store import RunPaths, read_json, write_json_atomic
+from faktacuil.text import script_text, text_hash
 from tests.factories import fake_alignment
 
 SCRIPT = {
@@ -53,7 +53,7 @@ def test_run_tts_writes_voice_and_metadata(tmp_path, sine_mp3):
 
 
 def test_failed_measure_does_not_bill_elevenlabs_twice(tmp_path, sine_mp3):
-    from mayzfact.errors import PipelineError
+    from faktacuil.errors import PipelineError
 
     paths = RunPaths(tmp_path)
     tts = FakeTTS(sine_mp3.read_bytes())
@@ -86,7 +86,7 @@ def test_tts_records_provider_without_logging_elevenlabs_for_local_voice(tmp_pat
 def test_pending_audio_from_different_provider_is_not_overwritten(tmp_path, sine_mp3):
     import pytest
 
-    from mayzfact.errors import PipelineError
+    from faktacuil.errors import PipelineError
 
     paths = RunPaths(tmp_path)
     old = FakeTTS(sine_mp3.read_bytes())
@@ -153,7 +153,7 @@ def test_native_wav_is_preserved_with_compatible_mp3(tmp_path, sine_wav):
 
 
 def test_wav_ffmpeg_failure_retries_saved_native_without_synthesis(tmp_path, sine_wav, monkeypatch):
-    import mayzfact.steps.tts as tts_step
+    import faktacuil.steps.tts as tts_step
 
     paths = RunPaths(tmp_path)
     tts = NativeWavTTS(sine_wav)
@@ -185,7 +185,7 @@ def test_wav_ffmpeg_failure_retries_saved_native_without_synthesis(tmp_path, sin
 
 
 def test_wav_retry_keeps_alignment_after_trimming_a_pause(tmp_path, sine_wav, monkeypatch):
-    import mayzfact.steps.tts as tts_step
+    import faktacuil.steps.tts as tts_step
 
     source = io.BytesIO(sine_wav)
     output = io.BytesIO()
@@ -300,25 +300,6 @@ def test_orphan_pending_metadata_is_not_overwritten(tmp_path, sine_wav):
     assert sorted(p.name for p in tmp_path.iterdir()) == ["tts.incoming.json"]
 
 
-def test_plan_voice_onset_uses_native_wav_from_tts_metadata(tmp_path, sine_wav, monkeypatch):
-    import mayzfact.voice_onset as onset
-    from mayzfact.steps.plan import _voiced_words
-
-    paths = RunPaths(tmp_path)
-    data = run_tts(paths, SCRIPT, NativeWavTTS(sine_wav), log=lambda _: None)
-    read_paths = []
-    real_envelope = onset.voice_envelope
-
-    def envelope(path):
-        read_paths.append(path)
-        return real_envelope(path)
-
-    monkeypatch.setattr(onset, "voice_envelope", envelope)
-    words = _voiced_words(paths, data, lambda _: None)
-    assert words and words[0]["text"] == "Look"
-    assert read_paths == [tmp_path / "voice.wav"]
-
-
 def test_legacy_paid_mp3_pending_without_identity_or_format_is_resumed(tmp_path, sine_mp3):
     paths = RunPaths(tmp_path)
     (tmp_path / "voice.incoming.mp3").write_bytes(sine_mp3.read_bytes())
@@ -336,7 +317,7 @@ def test_legacy_paid_mp3_pending_without_identity_or_format_is_resumed(tmp_path,
 
 
 def test_native_wav_flows_from_tts_to_remotion_timeline(tmp_path, sine_wav):
-    from mayzfact.steps.timeline import run_timeline
+    from faktacuil.steps.timeline import run_timeline
 
     paths = RunPaths(tmp_path)
     tts = run_tts(paths, SCRIPT, NativeWavTTS(sine_wav), log=lambda _: None)
@@ -352,7 +333,7 @@ def test_native_wav_flows_from_tts_to_remotion_timeline(tmp_path, sine_wav):
 
 @pytest.mark.parametrize("changed", ["script", "provider_name", "voice_id", "model_id", "audio_format"])
 def test_saved_native_after_ffmpeg_failure_cannot_be_replaced_by_other_request(tmp_path, sine_wav, monkeypatch, changed):
-    import mayzfact.steps.tts as tts_step
+    import faktacuil.steps.tts as tts_step
 
     paths = RunPaths(tmp_path)
 
@@ -395,7 +376,7 @@ def test_default_voice_speed_keeps_audio_and_records_1x(tmp_path, sine_mp3):
 
 
 def test_wav_retry_does_not_speed_up_twice(tmp_path, sine_wav, monkeypatch):
-    import mayzfact.steps.tts as tts_step
+    import faktacuil.steps.tts as tts_step
 
     paths = RunPaths(tmp_path)
     tts = NativeWavTTS(sine_wav)

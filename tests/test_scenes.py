@@ -1,7 +1,7 @@
 from PIL import Image
 
-from mayzfact.ffmpeg import extract_frame, sample_frames
-from mayzfact.scenes import detect_cuts, merge_cuts, segments
+from faktacuil.ffmpeg import extract_frame, sample_frames
+from faktacuil.scenes import detect_cuts, merge_cuts, segments
 
 # Cut asli dari 10 detik awal i2xag_1OJfM (filter scene 0.25)
 I2X_CUTS = [0.0667, 1.15, 1.1833, 1.2333, 1.2667, 1.3167, 1.6833, 1.7333, 1.9, 1.9833,

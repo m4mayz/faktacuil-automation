@@ -5,10 +5,10 @@ import wave
 import httpx
 import pytest
 
-from mayzfact.config import Settings
-from mayzfact.errors import PipelineError
-from mayzfact.pipeline import real_deps
-from mayzfact.providers.voicestudio import VoiceStudioTTS
+from faktacuil.config import Settings
+from faktacuil.errors import PipelineError
+from faktacuil.pipeline import real_deps
+from faktacuil.providers.voicestudio import VoiceStudioTTS
 
 
 def wav_bytes():

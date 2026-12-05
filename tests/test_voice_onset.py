@@ -1,6 +1,6 @@
 import numpy as np
 
-from mayzfact.voice_onset import STEP_S, snap_word_starts, voice_envelope
+from faktacuil.voice_onset import STEP_S, snap_word_starts, voice_envelope
 
 
 def env_with_voice(total_s, voiced):

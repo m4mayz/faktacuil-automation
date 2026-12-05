@@ -1,8 +1,8 @@
 import httpx
 import pytest
 
-from mayzfact.errors import PipelineError
-from mayzfact.net import download, request_json, retry_call
+from faktacuil.errors import PipelineError
+from faktacuil.net import download, request_json, retry_call
 
 
 def client_with(handler):

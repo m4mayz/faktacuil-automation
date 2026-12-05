@@ -2,9 +2,9 @@
 import pytest
 from youtube_transcript_api import TranscriptsDisabled
 
-from mayzfact.steps.script import check_script_file
-from mayzfact.steps.source import run_source, youtube_transcript_id
-from mayzfact.store import RunPaths, read_json, write_json_atomic
+from faktacuil.steps.script import check_script_file
+from faktacuil.steps.source import run_source, youtube_transcript_id
+from faktacuil.store import RunPaths, read_json, write_json_atomic
 from tests.faktacuil_fixtures import SOURCE_TEXT_EN, faktacuil_script
 
 EN = [{"text": SOURCE_TEXT_EN, "start": 0.0, "duration": 20.0}]
@@ -55,7 +55,7 @@ def test_youtube_transcript_id_asks_id_and_swallows_missing(monkeypatch):
             seen["languages"] = languages
             raise TranscriptsDisabled(video_id)
 
-    monkeypatch.setattr("mayzfact.steps.source.YouTubeTranscriptApi", Api)
+    monkeypatch.setattr("faktacuil.steps.source.YouTubeTranscriptApi", Api)
     assert youtube_transcript_id("abcdefghijk") == []
     assert seen["languages"] == ["id"]
 
@@ -63,7 +63,7 @@ def test_youtube_transcript_id_asks_id_and_swallows_missing(monkeypatch):
 def _check(tmp_path, script, source):
     paths = RunPaths(tmp_path)
     write_json_atomic(paths.script_json, script.model_dump())
-    return check_script_file(paths, source, bgm_choices=None)
+    return check_script_file(paths, source)
 
 
 def _source(transcript_id):
@@ -91,17 +91,9 @@ def test_faktacuil_falls_back_to_english(tmp_path, transcript_id):
     assert any("copied from the source" in p for p in problems)
 
 
-def test_top3_ignores_transcript_id(tmp_path):
-    from tests.top3_fixtures import SOURCE_TEXT, top3_script
-    paths = RunPaths(tmp_path)
-    write_json_atomic(paths.script_json, top3_script().model_dump())
-    source = {"duration_s": 90, "transcript": [{"text": SOURCE_TEXT}], "transcript_id": ID_OTHER}
-    assert check_script_file(paths, source, bgm_choices=None) == []
-
-
 def test_pipeline_source_step_passes_fetch_transcript_id(tmp_path):
-    from mayzfact.config import Settings
-    from mayzfact.pipeline import Deps, _run_step
+    from faktacuil.config import Settings
+    from faktacuil.pipeline import Deps, _run_step
 
     deps = Deps(fetch_transcript=lambda v: EN, tts=None, http=None, render=None, plan=None, fetch=None,
                 fetch_transcript_id=lambda v: ID_OTHER)
@@ -131,18 +123,3 @@ def test_prefer_id_jatuh_ke_en_kalau_indonesia_kosong(tmp_path):
     assert data["transcript_id"] == []
 
 
-def test_pipeline_top3_tetap_wajib_transkrip_english(tmp_path):
-    """Tanpa prefer_id (Top 3), source nggak punya transkrip EN harus tetap gagal."""
-    from mayzfact.config import Settings
-    from mayzfact.pipeline import Deps, _run_step
-
-    def no_en(v):
-        raise TranscriptsDisabled(v)
-
-    deps = Deps(fetch_transcript=no_en, tts=None, http=None, render=None, plan=None, fetch=None,
-                fetch_transcript_id=lambda v: ID_OTHER)
-    paths = RunPaths(tmp_path / "abcdefghijk")
-    paths.root.mkdir()
-    with pytest.raises(TranscriptsDisabled):
-        _run_step("source", paths, Settings(), deps, lambda m: None)
-    assert not paths.source_json.exists()

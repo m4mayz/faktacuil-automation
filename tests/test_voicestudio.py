@@ -1,7 +1,7 @@
 import pytest
 
-from mayzfact.errors import PipelineError
-from mayzfact.timing import beat_timings, word_timings
+from faktacuil.errors import PipelineError
+from faktacuil.timing import beat_timings, word_timings
 
 
 @pytest.mark.parametrize("valid", [True, False])
@@ -10,7 +10,7 @@ def test_indonesian_asr_uses_only_single_word_segments(tmp_path, sine_mp3, valid
 
     import httpx
 
-    from mayzfact.providers.voicestudio import VoiceStudioTTS
+    from faktacuil.providers.voicestudio import VoiceStudioTTS
 
     def endpoint(request):
         if request.url.path == "/profiles":
@@ -41,7 +41,7 @@ def test_indonesian_asr_uses_only_single_word_segments(tmp_path, sine_mp3, valid
 
 
 def test_word_alignment_keeps_exact_script_and_real_word_boundaries():
-    from mayzfact.providers.voicestudio import alignment_from_words
+    from faktacuil.providers.voicestudio import alignment_from_words
 
     text = "Look, it's OLD! Number five, the camel."
     tokens = ["look", "it's", "old", "number", "five", "the", "camel"]
@@ -64,14 +64,14 @@ def test_word_alignment_keeps_exact_script_and_real_word_boundaries():
     [{"word": "Hello", "start": 0.1}], [],
 ])
 def test_bad_transcript_or_timing_is_not_fabricated(words):
-    from mayzfact.providers.voicestudio import alignment_from_words
+    from faktacuil.providers.voicestudio import alignment_from_words
 
     with pytest.raises(PipelineError, match="VoiceStudio"):
         alignment_from_words("Hello.", words)
 
 
 def test_countdown_numeral_from_real_asr_keeps_spelled_script():
-    from mayzfact.providers.voicestudio import alignment_from_words
+    from faktacuil.providers.voicestudio import alignment_from_words
 
     # Cuplikan respons nyata Gen: WhisperX menulis "Number 5.".
     alignment = alignment_from_words("Number five,", [
@@ -86,7 +86,7 @@ def test_countdown_numeral_from_real_asr_keeps_spelled_script():
 
 
 def test_standalone_punctuation_keeps_exact_script_without_extra_asr_word():
-    from mayzfact.providers.voicestudio import alignment_from_words
+    from faktacuil.providers.voicestudio import alignment_from_words
 
     text = "Hello — world!"
     alignment = alignment_from_words(text, [
@@ -107,7 +107,7 @@ def test_non_object_transcription_json_is_actionable(tmp_path, sine_mp3, payload
 
     import httpx
 
-    from mayzfact.providers.voicestudio import VoiceStudioTTS
+    from faktacuil.providers.voicestudio import VoiceStudioTTS
 
     def handle(request):
         if request.url.path == "/profiles":
@@ -129,7 +129,7 @@ def test_non_object_transcription_json_is_actionable(tmp_path, sine_mp3, payload
 
 
 def test_out_of_order_words_are_rejected():
-    from mayzfact.providers.voicestudio import alignment_from_words
+    from faktacuil.providers.voicestudio import alignment_from_words
 
     with pytest.raises(PipelineError, match="VoiceStudio"):
         alignment_from_words("Hi there", [
@@ -143,7 +143,7 @@ def test_voicestudio_resolves_gen_generates_mp3_and_aligns(tmp_path, sine_mp3):
 
     import httpx
 
-    from mayzfact.providers.voicestudio import VoiceStudioTTS
+    from faktacuil.providers.voicestudio import VoiceStudioTTS
 
     calls = []
 
@@ -179,7 +179,7 @@ def test_voicestudio_resolves_gen_generates_mp3_and_aligns(tmp_path, sine_mp3):
 def test_alignment_retry_reuses_audio_and_success_reuses_alignment(tmp_path, sine_mp3):
     import httpx
 
-    from mayzfact.providers.voicestudio import VoiceStudioTTS
+    from faktacuil.providers.voicestudio import VoiceStudioTTS
 
     calls = []
 
@@ -208,7 +208,7 @@ def test_alignment_retry_reuses_audio_and_success_reuses_alignment(tmp_path, sin
 
 @pytest.mark.parametrize("payload", [None, {}, [{"word": "Hi", "start": True, "end": 2.0}]])
 def test_malformed_words_have_actionable_error(payload):
-    from mayzfact.providers.voicestudio import alignment_from_words
+    from faktacuil.providers.voicestudio import alignment_from_words
 
     with pytest.raises(PipelineError, match="VoiceStudio"):
         alignment_from_words("Hi", payload)
@@ -218,7 +218,7 @@ def test_malformed_words_have_actionable_error(payload):
 def test_malformed_profiles_are_reported_as_pipeline_error(tmp_path, response):
     import httpx
 
-    from mayzfact.providers.voicestudio import VoiceStudioTTS
+    from faktacuil.providers.voicestudio import VoiceStudioTTS
 
     with httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(200, text=response))) as client:
         p = VoiceStudioTTS("http://127.0.0.1:3900", "Gen", "cosyvoice", client, cache_dir=tmp_path)
@@ -229,7 +229,7 @@ def test_malformed_profiles_are_reported_as_pipeline_error(tmp_path, response):
 def test_connection_error_is_local_only_and_not_retried(tmp_path):
     import httpx
 
-    from mayzfact.providers.voicestudio import VoiceStudioTTS
+    from faktacuil.providers.voicestudio import VoiceStudioTTS
 
     calls = []
 
@@ -248,7 +248,7 @@ def test_connection_error_is_local_only_and_not_retried(tmp_path):
 def test_missing_or_ambiguous_gen_never_uses_default(tmp_path, profiles):
     import httpx
 
-    from mayzfact.providers.voicestudio import VoiceStudioTTS
+    from faktacuil.providers.voicestudio import VoiceStudioTTS
 
     def handle(request):
         assert request.url.path == "/profiles"

@@ -11,13 +11,11 @@ const defaultProps: TimelineProps = {
   audio: '',
   photoZoom: 1.08,
   shots: [],
-  countdown: [],
   captions: [],
   bgm: null,
   sfx: [],
   intro: null,
   overlays: [],
-  emojis: [],
 };
 
 const calculateMetadata: CalculateMetadataFunction<TimelineProps> = async ({props}) => ({

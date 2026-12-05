@@ -1,5 +1,5 @@
 """Naskah FaktaCuil terkontrol buat test; bukan output TTS/API produksi."""
-from mayzfact.models import Beat, Script
+from faktacuil.models import Beat, Script
 
 SOURCE_TEXT_EN = (
     "Cats love boxes because small spaces make them feel safe. "
@@ -38,7 +38,7 @@ def faktacuil_script(total_words: int = 69, cta: str = "lucky") -> Script:
         {"text": "dan itu naluri bawaan mereka.", "media": "video", "keyword": ""},
     ]
     if kind == "emoji":
-        rows.append({"text": "Tapi mengapa ada emoji madu saat tekan like?", "media": "video", "keyword": "", "cta": True})
+        rows.append({"text": "Tapi mengapa ada emoji kucing saat tekan like?", "media": "video", "keyword": "", "cta": True})
     if with_quiz:
         rows.append({"text": "Nah coba tebak berapa kali aku bilang kardus?", "media": "video", "keyword": "", "cta": True})
 
@@ -56,7 +56,7 @@ def faktacuil_script(total_words: int = 69, cta: str = "lucky") -> Script:
     scenes = {
         "lucky": {"format": "lucky", "theme": "honey"},
         "subscribe": {"format": "subscribe", "theme": "honey"},
-        "emoji": {"format": "emoji", "emoji": "🍯"},
+        "emoji": {"format": "emoji", "emoji": "🐱"},
     }
     return Script(
         narration_mode="faktacuil",
@@ -72,18 +72,18 @@ def faktacuil_script(total_words: int = 69, cta: str = "lucky") -> Script:
 
 def emoji_question_script() -> dict:
     script = faktacuil_script(total_words=57, cta="none").model_dump()
-    script["cta_scene"] = {"format": "emoji_question", "emoji": "🐈‍⬛"}
+    script["cta_scene"] = {"format": "emoji_question", "emoji": "🐱"}
     script["beats"].extend([
         Beat(text=text, media="video", queries=list(QUERIES)).model_dump()
-        for text in ("Lalu mengapa ada kucing hitam", "saat kamu menekan tombol like?")
+        for text in ("Lalu mengapa ada emoji kucing", "saat kamu menekan tombol like?")
     ])
     return script
 
 
 def faktacuil_timeline_fixture(duration: float = 25, script: dict | None = None):
     """(script, alignment, clips) dengan 1 shot per beat, pola timeline_fixture di test_cta_scene."""
-    from mayzfact.text import script_text
-    from mayzfact.timing import beat_timings
+    from faktacuil.text import script_text
+    from faktacuil.timing import beat_timings
     from tests.factories import fake_alignment
 
     script = script or faktacuil_script().model_dump()

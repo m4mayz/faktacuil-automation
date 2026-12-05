@@ -1,6 +1,6 @@
 import pytest
 
-from mayzfact.config import (
+from faktacuil.config import (
     ENV_FIELDS,
     Settings,
     load_settings,
@@ -10,15 +10,15 @@ from mayzfact.config import (
 
 
 def test_env_holds_only_secrets():
-    assert set(ENV_FIELDS) == {"ELEVENLABS_API_KEYS", "YOUTUBE_CLIENT_SECRET_JSON", "YOUTUBE_TOKEN_JSON",
+    assert set(ENV_FIELDS) == {"ELEVENLABS_API_KEYS", "YOUTUBE_CLIENT_SECRET_JSON",
                                "YOUTUBE_TOKEN_JSON_FAKTACUIL", "NGROK_BASIC_AUTH"}
 
 
 def test_non_secret_settings_live_in_code():
     s = settings_from_env({"MAX_SHOT_SECONDS": "2", "ELEVENLABS_VOICE_ID": "lain"})
     assert (s.elevenlabs_voice_id, s.elevenlabs_model, s.max_shot_seconds,
-            s.fg_min_height_ratio, s.hook_seconds, s.brief_port) == (
-        "TX3LPaxmHKxFdv7VOQHJ", "eleven_v3", 4.0, 0.5, 10.0, 3100)
+            s.fg_min_height_ratio, s.brief_port) == (
+        "TX3LPaxmHKxFdv7VOQHJ", "eleven_v3", 4.0, 0.5, 3100)
 
 
 @pytest.mark.parametrize("name", ["clip_source", "pexels_api_key", "pixabay_api_key", "hook_platforms", "clip_platforms",
@@ -53,7 +53,7 @@ def test_environment_overrides_dotenv(tmp_path, monkeypatch):
 
 
 def test_secrets_are_hidden_from_repr():
-    text = repr(Settings(elevenlabs_api_keys=("KEYVAL",), youtube_token_json="TOKVAL", youtube_client_secret_json="SECVAL",
+    text = repr(Settings(elevenlabs_api_keys=("KEYVAL",), youtube_token_json_faktacuil="TOKVAL", youtube_client_secret_json="SECVAL",
                          ngrok_basic_auth="NGROKVAL"))
     assert not any(v in text for v in ("KEYVAL", "TOKVAL", "SECVAL", "NGROKVAL"))
 
@@ -90,7 +90,7 @@ def test_local_tts_override_is_not_a_secret(tmp_path):
 def test_invalid_local_tts_settings_fail_closed(tmp_path, value):
     import json
 
-    from mayzfact.errors import PipelineError
+    from faktacuil.errors import PipelineError
 
     (tmp_path / "settings.local.json").write_text(json.dumps(value), encoding="utf-8")
     with pytest.raises(PipelineError, match="settings.local.json"):
@@ -119,7 +119,7 @@ def test_voice_quality_options_are_local_and_provider_default_is_unchanged(tmp_p
 def test_invalid_voice_quality_options_fail_closed(tmp_path, value):
     import json
 
-    from mayzfact.errors import PipelineError
+    from faktacuil.errors import PipelineError
 
     (tmp_path / "settings.local.json").write_text(json.dumps(value), encoding="utf-8")
     with pytest.raises(PipelineError):
@@ -175,7 +175,7 @@ def test_elevenlabs_delivery_settings_can_be_overridden_locally(tmp_path, tag, s
 def test_invalid_elevenlabs_delivery_overrides_fail_closed(tmp_path, field, value):
     import json
 
-    from mayzfact.errors import PipelineError
+    from faktacuil.errors import PipelineError
 
     (tmp_path / "settings.local.json").write_text(json.dumps({field: value}), encoding="utf-8")
     with pytest.raises(PipelineError, match=field):

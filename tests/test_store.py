@@ -1,6 +1,6 @@
 import os
 
-from mayzfact.store import RunPaths, read_json, tmp_path_for, write_json_atomic
+from faktacuil.store import RunPaths, read_json, tmp_path_for, write_json_atomic
 
 
 def test_write_json_atomic_roundtrip_without_leftover(tmp_path):
@@ -30,7 +30,7 @@ def test_run_paths_source_mp4_and_no_hook_files(tmp_path):
 
 
 def test_run_paths_manual_files(tmp_path):
-    from mayzfact.errors import AwaitingInput, PipelineError
+    from faktacuil.errors import AwaitingInput, PipelineError
 
     paths = RunPaths(tmp_path)
     assert paths.shots_plan_json == tmp_path / "shots_plan.json"
@@ -42,7 +42,7 @@ def test_run_paths_manual_files(tmp_path):
 
 
 def test_atomic_write_retries_when_windows_locks_target(tmp_path, monkeypatch):
-    import mayzfact.store as store
+    import faktacuil.store as store
 
     real = os.replace
     calls = []

@@ -3,10 +3,10 @@ import json
 import httpx
 import pytest
 
-from mayzfact.errors import PipelineError
-from mayzfact.manual.obtain import Obtainer
-from mayzfact.manual.tiktok import resolve_tiktok
-from mayzfact.manual.types import Media
+from faktacuil.errors import PipelineError
+from faktacuil.manual.obtain import Obtainer
+from faktacuil.manual.tiktok import resolve_tiktok
+from faktacuil.manual.types import Media
 
 VIDEO_HTML = """
 <div class="tk-result-content"><div class="video-info"><img src="https://p16.example/thumb.jpeg"><h3>Platypus</h3></div>

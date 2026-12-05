@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 from PIL import Image, ImageDraw
 
-from mayzfact.embed import SiglipEncoder, can_open_image, mean_unit, unit
+from faktacuil.embed import SiglipEncoder, can_open_image, mean_unit, unit
 
 
 def test_unit_and_mean_unit():
@@ -50,7 +50,7 @@ def test_siglip_loads_from_project_models_dir(monkeypatch, tmp_path):
     import sys
     import types
 
-    from mayzfact.config import MODELS_DIR
+    from faktacuil.config import MODELS_DIR
 
     seen = {}
     fake = types.ModuleType("open_clip")

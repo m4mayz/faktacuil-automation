@@ -1,4 +1,4 @@
-# AGENTS.md — mayzfact-automation
+# AGENTS.md — faktacuil-automation
 
 Panduan buat AI agent (Claude Code, Codex, OpenCode, Antigravity, dan lainnya) yang bantu Akmal di repo ini. Baca sampai habis sebelum mulai kerja.
 
@@ -15,11 +15,11 @@ Peran agent di sini:
 - **Operator:** jalanin CLI, berhenti di checkpoint yang butuh Akmal, ngecek hasilnya.
 - **Developer:** benerin bug dan nambah fitur.
 
-Naskah, keyword klip, dan tanda emoji/panah ditulis **agent** ke `runs/<id>/script.json`. Untuk FaktaCuil, tulis ulang transkrip source tanpa fact-check eksternal atau disclaimer tambahan. Jalankan `mayzfact check-script` untuk cek format dan overlap. Kirim naskah final persis ke chat dan tunggu approval Akmal sebelum bikin suara atau buka brief upload audio. Approval angle bukan approval naskah. Nggak ada LLM eksternal di pipeline. Aturan lengkap ada di skill `bikin-faktacuil`.
+Naskah dan query klip ditulis **agent** ke `runs/<id>/script.json`. Untuk FaktaCuil, tulis ulang transkrip source tanpa fact-check eksternal atau disclaimer tambahan. Jalankan `faktacuil check-script` untuk cek format dan overlap. Kirim naskah final persis ke chat dan tunggu approval Akmal sebelum bikin suara atau buka brief upload audio. Approval angle bukan approval naskah. Nggak ada LLM eksternal di pipeline. Aturan lengkap ada di skill `bikin-faktacuil`.
 
 ## Bikin video
 
-**FaktaCuil adalah satu-satunya channel aktif (D-062).** Kalau Akmal nggak menyebut channel, pakai `.agents/skills/bikin-faktacuil/SKILL.md`. MayzFact Top 3 dan `.agents/skills/bikin-short/SKILL.md` cuma untuk referensi serta kompatibilitas run lama.
+**Repo ini cuma FaktaCuil (D-080).** Pakai `.agents/skills/bikin-faktacuil/SKILL.md`. Format MayzFact Top 3 udah dihapus; run dan kodenya cuma ada di git history.
 
 Codex, OpenCode, dan Antigravity nemu skill-skill ini otomatis. Agent lain baca file-nya langsung.
 
@@ -27,10 +27,10 @@ Codex, OpenCode, dan Antigravity nemu skill-skill ini otomatis. Agent lain baca 
 
 | Path | Isi |
 | --- | --- |
-| `mayzfact/` | package Python: CLI `mayzfact`, step pipeline di `steps/`, aturan naskah di `steps/script.py` |
+| `faktacuil/` | package Python: CLI `faktacuil`, step pipeline di `steps/`, aturan naskah di `steps/script.py` |
 | `remotion/` | komponen video (React + Remotion 4) |
 | `runs/<id>/` | hasil per video; Git cuma simpan `youtube.json` dan `timeline.json`, termasuk timeline di `revisions/` |
-| `assets/bgm/` | 2 BGM dari Akmal: `mystery.mp3` di hook, `main.mp3` mulai "Number" pertama (D-038) |
+| `assets/bgm/` | `main.mp3`: BGM cadangan kalau koleksi lagu FaktaCuil lokal kosong |
 | `assets/channels/faktacuil/` | branding FaktaCuil (avatar, banner, watermark, deskripsi) ikut di-commit. `bgm/` isinya lagu FaktaCuil dari Akmal, lokal dan di-gitignore (berhak cipta, D-051) |
 | `assets/sfx/sfx.json` | momen → nama file SFX myinstants. File mp3-nya ke-download otomatis |
 | `assets/emoji/`, `models/` | cache yang ke-download otomatis: Lottie Noto, model SigLIP + OWLv2 (±1,4 GB) |
@@ -40,7 +40,7 @@ Codex, OpenCode, dan Antigravity nemu skill-skill ini otomatis. Agent lain baca 
 
 File penting di `runs/<id>/`:
 
-- `script.json`: naskah per beat (ditulis agent), termasuk `queries`/`queries_zh`, tanda `point`/`emoji`/`emoji_word`, dan `hook_queries`. `narration_mode` `top3` atau `faktacuil` (D-050, D-051) dan `cta_scene` wajib; run format lama ditolak pipeline, file-nya dibiarin.
+- `script.json`: naskah per beat (ditulis agent), termasuk `queries`, `keyword`, `subject`, dan `cta_scene`/`cta_quiz` opsional. `narration_mode` wajib `"faktacuil"` (D-051, D-080); field lama (`queries_zh`, `point`, `emoji`, `emoji_word`, `hook_queries`) tetap kebaca tapi nggak dipakai.
 - `voice.wav`, `voice.mp3` dan `tts.json`: suara dan timing. Jangan dihapus. `tts-profile.json` mengunci voice hasil undian untuk retry TTS.
 - `tts-request.txt` + `voice.upload.{mp3,wav,m4a}`: provider suara `manual` (D-067). Teks buat di-paste Akmal ke web ElevenLabs, dan file hasil upload-nya. Jangan dihapus.
 - `links.json`: link klip per shot dari halaman brief (plus start/end detik kalau diisi, SFX kustom `sfx: {file, at_s}`, `speed`, dan `volume` 0–2 kalau shot di-unmute), plus `transition_sfx` (`click`/`none`; nggak ada = klik + random).
@@ -58,20 +58,20 @@ File penting di `runs/<id>/`:
 
 ```bash
 uv sync                                               # setup Python
-uv run mayzfact run <url|id> --no-render              # lanjut dari step yang belum ada; exit 3 = nunggu naskah / nunggu link
-uv run mayzfact check-script <id>                     # cek script.json yang ditulis agent
-uv run mayzfact brief <id>                            # halaman isi link, port 3100, kebuka ke LAN + ngrok ber-password; link di-download di background. Provider manual sebelum plan: halaman upload suara
-uv run mayzfact tunnel 3000                           # tunnel ngrok ber-password ke Studio (atau port lain)
-uv run mayzfact run <id> --from fetch --no-render     # download + potong klip, terus timeline
-uv run mayzfact run <id> --from timeline --no-render  # bikin ulang timeline aja
-uv run mayzfact run <id> --from render                # render final.mp4 (5–8 menit)
-uv run mayzfact run <id> --from fetch                 # FaktaCuil otomatis 60fps + RIFE, preview = final (D-078); --fps 30 cuma buat preview kilat
-uv run mayzfact login youtube                         # login Google untuk FaktaCuil (YOUTUBE_TOKEN_JSON_FAKTACUIL)
-uv run mayzfact voices                                # list voice ElevenLabs di akun
-uv run mayzfact voice-sample <voice_id> --name <slug>  # sampel suara FaktaCuil, pakai kredit; nolak nimpa file
-uv run mayzfact next-slot                             # slot kosong FaktaCuil (12.00/17.00 WIB)
-uv run mayzfact upload <id> --at "YYYY-MM-DD HH:MM"  # upload terjadwal, jam WIB
-uv run mayzfact upload <id> --now                     # langsung public (cuma kalau Akmal minta)
+uv run faktacuil run <url|id> --no-render              # lanjut dari step yang belum ada; exit 3 = nunggu naskah / nunggu link
+uv run faktacuil check-script <id>                     # cek script.json yang ditulis agent
+uv run faktacuil brief <id>                            # halaman isi link, port 3100, kebuka ke LAN + ngrok ber-password; link di-download di background. Provider manual sebelum plan: halaman upload suara
+uv run faktacuil tunnel 3000                           # tunnel ngrok ber-password ke Studio (atau port lain)
+uv run faktacuil run <id> --from fetch --no-render     # download + potong klip, terus timeline
+uv run faktacuil run <id> --from timeline --no-render  # bikin ulang timeline aja
+uv run faktacuil run <id> --from render                # render final.mp4 (5–8 menit)
+uv run faktacuil run <id> --from fetch                 # FaktaCuil otomatis 60fps + RIFE, preview = final (D-078); --fps 30 cuma buat preview kilat
+uv run faktacuil login youtube                         # login Google untuk FaktaCuil (YOUTUBE_TOKEN_JSON_FAKTACUIL)
+uv run faktacuil voices                                # list voice ElevenLabs di akun
+uv run faktacuil voice-sample <voice_id> --name <slug>  # sampel suara FaktaCuil, pakai kredit; nolak nimpa file
+uv run faktacuil next-slot                             # slot kosong FaktaCuil (12.00/17.00 WIB)
+uv run faktacuil upload <id> --at "YYYY-MM-DD HH:MM"  # upload terjadwal, jam WIB
+uv run faktacuil upload <id> --now                     # langsung public (cuma kalau Akmal minta)
 cd remotion && npx remotion studio src/index.ts --public-dir=../runs/<id> --props=../runs/<id>/timeline.json --port=3000 --no-open
 ```
 
@@ -94,9 +94,9 @@ cd remotion && npx tsc --noEmit -p .
 
 ### Keamanan (wajib)
 
-- Jangan print, log, atau commit isi `.env` (`ELEVENLABS_API_KEYS`, `YOUTUBE_CLIENT_SECRET_JSON`, `YOUTUBE_TOKEN_JSON`, `YOUTUBE_TOKEN_JSON_FAKTACUIL`, `NGROK_BASIC_AUTH`), cookie, atau apa pun di `browser-profiles/` (sisa mode auto, isinya cookie session).
-- `.env` cuma buat rahasia. Setting lain ada di `Settings` (`mayzfact/config.py`); ubah di situ, jangan nambah variabel ke `.env`.
-- Upload ke YouTube itu aksi keluar yang nggak bisa ditarik. Jalanin `mayzfact upload` cuma setelah Akmal oke preview video-nya. Jamnya langsung slot kosong berikutnya (`next-slot`), nggak usah nanya; kabarin jam tayangnya setelah upload (D-037). Run FaktaCuil otomatis ke channel FaktaCuil pakai token kedua dan dicek akunnya dulu; kalau akun salah, jangan diakalin, minta Akmal login ulang.
+- Jangan print, log, atau commit isi `.env` (`ELEVENLABS_API_KEYS`, `YOUTUBE_CLIENT_SECRET_JSON`, `YOUTUBE_TOKEN_JSON_FAKTACUIL`, `NGROK_BASIC_AUTH`), cookie, atau apa pun di `browser-profiles/` (sisa mode auto, isinya cookie session).
+- `.env` cuma buat rahasia. Setting lain ada di `Settings` (`faktacuil/config.py`); ubah di situ, jangan nambah variabel ke `.env`.
+- Upload ke YouTube itu aksi keluar yang nggak bisa ditarik. Jalanin `faktacuil upload` cuma setelah Akmal oke preview video-nya. Jamnya langsung slot kosong berikutnya (`next-slot`), nggak usah nanya; kabarin jam tayangnya setelah upload (D-037). Run FaktaCuil otomatis ke channel FaktaCuil pakai token kedua dan dicek akunnya dulu; kalau akun salah, jangan diakalin, minta Akmal login ulang.
 - Jangan solve captcha yang butuh manusia. Jangan rotasi proxy/IP. Jangan spoof fingerprint, termasuk impersonation `curl_cffi` di yt-dlp.
 - Kalau link klip minta captcha atau login, jangan diakalin. Kasih tau Akmal shot mana, minta link lain atau upload file.
 - Challenge yang diselesaiin browser biasa tanpa manusia (WAF proof-of-work Douyin) boleh (D-018).

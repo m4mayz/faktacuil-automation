@@ -1,9 +1,9 @@
 import pytest
 
-from mayzfact import cli
-from mayzfact.config import Settings
-from mayzfact.faktacuil import VOICE_SAMPLE_TEXT_ID
-from mayzfact.text import words
+from faktacuil import cli
+from faktacuil.config import Settings
+from faktacuil.faktacuil import VOICE_SAMPLE_TEXT_ID
+from faktacuil.text import words
 
 
 def test_voice_sample_writes_mp3_and_reports_tempo(monkeypatch, tmp_path, capsys):

@@ -1,17 +1,17 @@
 import pytest
 
-from mayzfact.overlay import (
+from faktacuil.overlay import (
     fill_points,
     prepare_overlays,
     sample_times,
     screen_box,
     shot_query,
 )
-from mayzfact.store import RunPaths, read_json
+from faktacuil.store import RunPaths, read_json
 
 BEATS = [{"text": "Look at this.", "queries": ["giant bird tower"]},
-         {"text": "Number five, horseshoe crab.", "queries": ["crab"]},
-         {"text": "It is old.", "queries": ["fossil crab"]}]
+         {"text": "This is a horseshoe crab.", "queries": ["crab"], "subject": "horseshoe crab"},
+         {"text": "It is old.", "queries": ["fossil crab"], "subject": "fossil crab"}]
 SCRIPT = {"beats": BEATS}
 
 
@@ -64,7 +64,7 @@ def test_shot_query_prefers_subject_then_plan_then_queries():
     assert shot_query(clip(2, 2, "c"), BEATS, subjects, plan) == "horseshoe crab"
 
 
-def test_prepare_overlays_detects_caches_and_skips_cards(tmp_path, make_video):
+def test_prepare_overlays_detects_and_caches(tmp_path, make_video):
     paths = RunPaths(tmp_path / "run")
     (paths.root / "clips").mkdir(parents=True)
     import shutil
@@ -77,7 +77,7 @@ def test_prepare_overlays_detects_caches_and_skips_cards(tmp_path, make_video):
     detector = FakeDetector({"fossil crab": [0.5, 0.05]})
     logs = []
     out = prepare_overlays(paths, clips, SCRIPT, None, detector, fg_min_ratio=0.5, log=logs.append)
-    assert "clips/shot_02.mp4" not in out  # beat countdown ketutup card
+    assert out["clips/shot_02.mp4"]["points"] is not None
     assert out["clips/shot_01.mp4"]["points"][0] == {"t": 0.5, "x": 270, "y": 480, "w": 540, "h": 960}
     assert [p["t"] for p in out["clips/shot_01.mp4"]["points"]] == [0.5, 1.5]
     assert out["clips/shot_03.mp4"]["points"] is not None  # 1 dari 2 titik valid = 50%, masih lolos
@@ -103,7 +103,7 @@ def test_prepare_overlays_drops_undetected_shot(tmp_path, make_video):
 def test_owlv2_finds_a_red_square(tmp_path):
     from PIL import Image, ImageDraw
 
-    from mayzfact.detect import Owlv2Detector
+    from faktacuil.detect import Owlv2Detector
 
     image = tmp_path / "a.jpg"
     canvas = Image.new("RGB", (640, 640), "white")
@@ -124,7 +124,7 @@ def test_one_failing_clip_keeps_other_results_cached(tmp_path, make_video):
 
     class Flaky(FakeDetector):
         def best_box(self, image, query):
-            if query == "horseshoe crab":
+            if query == "fossil crab":
                 raise RuntimeError("model error")
             return super().best_box(image, query)
 
@@ -151,19 +151,3 @@ def test_short_clip_is_not_detected_and_key_has_ratio(tmp_path, make_video):
     assert len(detector.calls) > calls  # ratio beda → posisi layar beda → deteksi ulang
 
 
-
-def test_prepare_overlays_only_detects_clips_with_point_beats(tmp_path, make_video):
-    import shutil
-
-    paths = RunPaths(tmp_path / "run")
-    (paths.root / "clips").mkdir(parents=True)
-    for name in ("long.mp4", "shot_03.mp4"):
-        shutil.copy(make_video(1080, 1920, 2.2), paths.root / "clips" / name)
-    # klip panjang mulai di beat 0 dan nutup beat 0-1 (klip berikutnya mulai di beat 2)
-    clips = {"shots": [clip(0, 0, "clips/long.mp4", end=2.0), clip(1, 2, "clips/shot_03.mp4", start=4.0, end=6.0)]}
-    detector = FakeDetector()
-    out = prepare_overlays(paths, clips, SCRIPT, None, detector, fg_min_ratio=0.5, log=lambda m: None, point_beats={1})
-    assert list(out) == ["clips/long.mp4"]
-    assert prepare_overlays(paths, clips, SCRIPT, None, FakeDetector(), fg_min_ratio=0.5, log=lambda m: None,
-                            point_beats=set()) == {}
-    assert "clips/long.mp4" in read_json(paths.root / "overlays.json")  # hasil deteksi lama nggak ikut kebuang

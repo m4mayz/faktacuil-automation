@@ -1,6 +1,6 @@
 import pytest
 
-from mayzfact.faktacuil import (
+from faktacuil.faktacuil import (
     count_word,
     faktacuil_cta_indices,
     id_like_begin,
@@ -8,9 +8,8 @@ from mayzfact.faktacuil import (
     quiz_count,
     quiz_index,
 )
-from mayzfact.narration import cta_beat_indices, cta_indices
+from faktacuil.narration import cta_indices
 from tests.faktacuil_fixtures import faktacuil_script
-from tests.top3_fixtures import top3_script
 
 
 @pytest.mark.parametrize("text,expected", [
@@ -40,9 +39,7 @@ def test_like_word_outside_cta_makes_block_non_contiguous():
     assert faktacuil_cta_indices(beats) == [4, 5, 6, 7]  # anchor terakhir narik blok; check_script nolak (test_faktacuil_review_fixes)
 
 
-def test_cta_indices_dispatch_keeps_top3():
-    top = top3_script()
-    assert cta_indices(top) == cta_beat_indices(top.beats)
+def test_cta_indices_uses_faktacuil_block():
     assert cta_indices(faktacuil_script()) == [4, 5]
 
 

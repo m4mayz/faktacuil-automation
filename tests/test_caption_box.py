@@ -1,17 +1,16 @@
 import pytest
 from pydantic import ValidationError
 
-from mayzfact.cta import _EDGE_PUNCT
-from mayzfact.models import Script
-from mayzfact.steps.timeline import (
+from faktacuil.cta import _EDGE_PUNCT
+from faktacuil.models import Script
+from faktacuil.steps.timeline import (
     CAPTION_KEYWORD,
     _beat_of,
     _box_chunks,
     build_timeline,
 )
-from mayzfact.timing import word_timings
+from faktacuil.timing import word_timings
 from tests.faktacuil_fixtures import faktacuil_script, faktacuil_timeline_fixture
-from tests.top3_fixtures import top3_script
 
 
 def box_timeline():
@@ -26,11 +25,6 @@ def test_caption_style_defaults_to_word_and_rejects_unknown():
     assert faktacuil_script().caption_style == "word"
     with pytest.raises(ValidationError):
         Script(**{**faktacuil_script().model_dump(), "caption_style": "neon"})
-
-
-def test_box_caption_style_is_faktacuil_only():
-    with pytest.raises(ValidationError, match="caption_style"):
-        Script(**{**top3_script().model_dump(), "caption_style": "box"})
 
 
 def test_default_faktacuil_captions_have_no_group():

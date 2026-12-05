@@ -1,7 +1,7 @@
 import React from 'react';
 import type {BlurBox} from './types';
 
-// Kotak blur di atas teks yang kebaca di klip (watermark, username, subtitle bawaan). Posisi dari mayzfact/textblur.py.
+// Kotak blur di atas teks yang kebaca di klip (watermark, username, subtitle bawaan). Posisi dari faktacuil/textblur.py.
 export const TextBlurs: React.FC<{boxes?: BlurBox[]; style?: React.CSSProperties}> = ({boxes = [], style}) => {
   if (boxes.length === 0) {
     return null;
