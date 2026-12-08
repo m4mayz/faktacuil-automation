@@ -103,7 +103,7 @@ Untuk CTA tengah, beat yang nyebut `muncul` ada setelah ajakan like. Untuk `emoj
 ```
 
 - `answer` = jumlah kata `cta_quiz.word` sebelum beat kuis. Hitung manual, `check-script` yang mastiin (case-insensitive, kata utuh; "kardusnya" atau "kardus-kardus" nggak ikut, kalimat kuis sendiri nggak dihitung).
-- `emoji` di kedua format emoji wajib salah satu animasi like bertema YouTube (D-079, `YT_LIKE_EMOJI` di `faktacuil/faktacuil.py`): 💡 edukasi/sains, 🎵 musik, ✈️ travel/tempat, 🛞 kendaraan, 🍴 masak/makanan, 🐱 kucing, 🐾 anjing, 😂 komedi, 😱 horor, 📺 TV, dan bola/alat tiap olahraga (🏀 🏈 ⚽ 🏏 ⚾ 🎾 ⛳ 🏒). Pilih yang cocok sama topik dominan Short; kalau topiknya nggak masuk kategori mana pun, pakai 💡. Objek di kalimat CTA harus sama dengan emoji-nya ("emoji kucing" ↔ 🐱). `check-script` cuma ngecek daftarnya; kecocokan topik dicek waktu review naskah.
+- `emoji` di kedua format emoji wajib salah satu animasi like bertema YouTube (D-079, D-081, `YT_LIKE_EMOJI` di `faktacuil/faktacuil.py`): 💡 edukasi/sains, 🎵 musik, ✈️ travel/tempat, 🛞 kendaraan, 🍴 masak/makanan, 🐱 kucing, 🐾 tapak kaki anjing, 😂 komedi, 😱 horor, 📺 TV, dan bola/alat tiap olahraga (🏀 🏈 ⚽ 🏏 ⚾ 🎾 ⛳ 🏒). Pilih yang cocok sama topik dominan Short; kalau tidak ada yang cocok, fallback **😂**, bukan 💡. Jangan menganggap semua video fakta otomatis bertema 💡. Objek/reaksi di kalimat CTA harus sama dengan target (kucing ↔ 🐱, tapak kaki anjing ↔ 🐾, ketawa ↔ 😂). Deskripsi dan hashtag wajib mengikuti target yang sama, termasuk template comedy untuk fallback meski topiknya berbeda. Ikuti [pasangan CTA dan metadata](references/youtube-like-metadata.md). `check-script` mengecek allowlist; kecocokan topik, CTA, dan deskripsi dicek agent.
 - Format `question`/`reveal`/`escape`/`escalate` udah dihapus. `emoji_question` format baru yang terpisah, bukan nama baru untuk `question` atau `emoji`.
 
 `caption_style` opsional (D-069). Pakai cuma kalau Akmal minta tes style ini:
@@ -160,7 +160,7 @@ uv run faktacuil check-script <id>
 
 ## 3. Checkpoint: Akmal review naskah
 
-Kirim naskah final persis seperti yang bakal dibacain, per beat beserta dasar dari transkrip, `queries`, dan `keyword` caption. Beat CTA dasarnya "CTA gimmick" (kalau ada). Buat format emoji, cek emoji-nya ada di daftar D-079, cocok sama topik, dan sama dengan objek di kalimat (misal "emoji kucing" ↔ 🐱). **Tunggu Akmal okein versi naskah ini** sebelum bikin suara atau buka brief upload audio. Kalau naskah direvisi, kirim ulang dan tunggu approval baru. Approval angle atau konsep nggak cukup.
+Kirim naskah final persis seperti yang bakal dibacain, per beat beserta dasar dari transkrip, `queries`, dan `keyword` caption. Beat CTA dasarnya "CTA gimmick" (kalau ada). Buat format emoji, cek target di allowlist D-079, cocok topik atau fallback 😂 sesuai D-081, sama dengan objek/reaksi di kalimat, dan punya pasangan tema deskripsi di [referensi metadata](references/youtube-like-metadata.md). **Tunggu Akmal okein versi naskah ini** sebelum bikin suara atau buka brief upload audio. Kalau naskah direvisi, kirim ulang dan tunggu approval baru. Approval angle atau konsep nggak cukup.
 
 ## 4. Suara dan plan
 
@@ -225,18 +225,18 @@ Detail brief/timeline FaktaCuil:
 
 ## 8. Metadata YouTube
 
-Tulis `runs/<id>/upload.json`. Cuma format judul yang berubah (D-063); deskripsi, hashtag, tags, kategori, dan bahasa tetap.
+Tulis `runs/<id>/upload.json` sesuai D-081 dan [template CTA + metadata](references/youtube-like-metadata.md). Berlaku untuk upload baru; jangan edit video yang sudah di-upload tanpa permintaan Akmal.
 
 ```json
-{"title": "Kenapa Kawat Kandang Ayam Dicat Hitam?", "description": "...", "tags": ["fakta unik", "..."], "category_id": "22", "language": "id"}
+{"title": "Kenapa Kawat Kandang Ayam Dicat Hitam❓", "description": "...", "tags": ["fakta unik", "..."], "category_id": "24", "language": "id"}
 ```
 
 - **language** wajib `"id"`. Upload ditolak kalau bukan.
-- **title:** bahasa Indonesia, Title Case, langsung sebut objek atau aksi yang dibahas. Pakai pertanyaan atau pernyataan spesifik yang bikin penasaran dan dijawab di video. Contoh: "Kenapa Kawat Kandang Ayam Dicat Hitam?" atau "Cara Pakai Topi Renang Biar Nggak Lepas". Maksimal 100 karakter, tanpa emoji, hashtag, `<`, atau `>`. Jangan copy judul source; tulis sendiri. Pakai untuk upload baru, bukan untuk edit video yang sudah di-upload.
-- **description:** 2–4 kalimat bahasa Indonesia: ulang hook, kasih jawaban singkat, tutup pakai kalimat seru atau pertanyaan + 1 emoji yang nyambung (misal 🇯🇵). Terus baris baru, hashtag: `#faktaunik #faktamenarik`, 3–8 hashtag topik huruf kecil (`#jepang #rumahjepang #arsitektur`), terus `#shorts #shortvideo #youtubeshorts #fyp #viral #viralshorts`. Maksimal 5000 byte, tanpa `<` `>`.
+- **title:** bahasa Indonesia, Title Case, langsung sebut objek/aksi, pertanyaan atau pernyataan spesifik yang dijawab di video. Akhiri dengan satu emoji sesuai judul: `❓` pertanyaan biasa, `‼️` pernyataan/peringatan tegas, atau `⁉️` pertanyaan heran/mengejutkan. Maksimal 100 karakter termasuk emoji; jangan tambah emoji lain, hashtag, `<`, atau `>`. Jangan copy judul source; tulis sendiri.
+- **description:** untuk CTA `emoji`/`emoji_question`, frasa English bertema target animasi + emoji terkait, baris kosong, hashtag tema yang sama, mengikuti gaya ShortTime; bukan ringkasan naskah + emoji. Anjing target 🐾 dengan tema dogs; fallback 😂 wajib template comedy walau topik berbeda. Hashtag cukup yang ada di template target; jangan gabungkan blok hashtag format lama. Template comedy yang sekarang sudah dikunci Akmal: frasa dan hashtag tetap persis di referensi, jangan diubah atau diganti salinan ShortTime. Template seluruh allowlist dan aturan deskripsi untuk CTA lain/tanpa CTA ada di [referensi metadata](references/youtube-like-metadata.md). Maksimal 5000 byte UTF-8, tanpa `<` atau `>`.
 - **tags:** wajib diisi (Akmal, beda dari FaktaBor): tags bahasa Indonesia, topik + frasa pencarian (`fakta unik`, `rumah jepang`, `rumah tahan gempa`, …), total ≤450 karakter.
-- **category_id:** `"22"` (People & Blogs), sama kayak FaktaBor.
-- **Keyword tren (D-074):** baca `assets/channels/faktacuil/search-trends.txt` (baris `#` = komentar). Keyword yang nyambung sama topik video masuk ke tags, boleh juga ke judul atau deskripsi kalau kalimatnya tetap natural. Yang nggak nyambung jangan dipaksa. File ini diisi manual sama Akmal dari app YouTube Studio HP; jangan diubah kecuali Akmal minta.
+- **category_id:** `"24"` (Entertainment), pilihan format channel Akmal; bukan pemicu animasi yang diasumsikan.
+- **Keyword tren (D-074):** baca `assets/channels/faktacuil/search-trends.txt` (baris `#` = komentar). Keyword yang nyambung sama isi video masuk ke tags, boleh ke judul secara natural. Di deskripsi CTA emoji, pertahankan tema target animasi; jangan campur keyword tren yang mengaburkannya. Yang nggak nyambung jangan dipaksa. File ini diisi manual sama Akmal dari app YouTube Studio HP; jangan diubah kecuali Akmal minta.
 
 ## 9. Versi final 60fps, jadwal, dan upload
 

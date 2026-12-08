@@ -691,6 +691,7 @@ Keputusan penting project mayzfact-automation. Detail teknis Fase 1 ada di [`doc
 ## D-063: Judul upload baru FaktaCuil langsung sebut objek
 
 - Akmal menyetujui judul spesifik tanpa emoji setelah perbandingan dengan ShortTime. Gantikan aturan judul D-053 saja. Deskripsi, hashtag, tags, kategori, bahasa, dan video yang sudah di-upload tetap.
+- Aturan tanpa emoji dan metadata terkait diganti D-081 untuk upload baru; catatan historis ini bukan aturan aktif.
 
 ## D-064: Stiker CTA roda mobil untuk FaktaCuil
 
@@ -791,3 +792,12 @@ Keputusan penting project mayzfact-automation. Detail teknis Fase 1 ada di [`doc
 - File run FaktaCuil lama tetap kebaca: field `point`/`emoji`/`emoji_word`/`queries_zh`/`hook_queries` masih diterima, `shots_plan.json` tetap nulis field lama (null/kosong).
 - Timeline FaktaCuil nggak nulis lagi key `countdown`/`emojis`/`transitions`/`flashes` yang dulu selalu kosong; isinya selain itu sama persis (dicek regen 7 run).
 - 23 run Top 3 (`youtube.json`, `timeline.json`, `revisions/`) dihapus dari repo, masih ada di git history. Folder lokal + media-nya nggak dihapus.
+
+## D-081: CTA emoji berpasangan dengan deskripsi bertema animasi like
+
+- Disetujui Akmal (2026-12-09) setelah membandingkan ShortTime: deskripsi dipakai sebagai sinyal target animasi like. Ini dasar aturan operator dari pengamatan Akmal, bukan fitur API pemilih animasi atau klaim bahwa judul/category memicunya.
+- Pilih target dari allowlist D-079 yang cocok dengan topik dominan. Anjing memakai tapak kaki 🐾, bukan 🐶. Kalau tidak ada target yang cocok, fallback 😂 dan deskripsi comedy meskipun topiknya jauh dari komedi; fallback 💡 lama tidak berlaku. 💡 tetap boleh untuk topik edukasi/sains yang cocok.
+- CTA `emoji`/`emoji_question`: objek/reaksi narasi, `cta_scene.emoji`, tema deskripsi, dan hashtag harus satu target. Deskripsi bergaya ShortTime: frasa English bertema animasi + emoji terkait, baris kosong, lalu hashtag tema; bukan ringkasan video + emoji. Arahan final Akmal membatalkan gabungan hashtag: CTA emoji hanya memakai hashtag template target, tanpa blok fakta/topik/shorts/fyp/viral lama. Format non-CTA-emoji tetap. Template comedy dikunci persis: `Unexpected Laughs, Silly Moments & Everyday Humor 😂🤣 A Little Comedy to Make You Smile`, lalu `#comedy #funny #humor #laugh #funnymoments #comedyshorts`; jangan diubah lagi atau kembali memakai salinan ShortTime. Contoh/template semua target ada di `.agents/skills/bikin-faktacuil/references/youtube-like-metadata.md`; template baru bukan klaim sudah diuji di YouTube.
+- Judul tetap Indonesia, Title Case, spesifik dan ditulis sendiri, maksimal 100 karakter. Akhiri satu dari ❓ (pertanyaan), ‼️ (pernyataan/peringatan tegas), atau ⁉️ (pertanyaan heran). Tanpa emoji lain atau hashtag. Ini mengganti larangan emoji D-063.
+- Category upload baru menjadi Entertainment (`24`). Bahasa video tetap `id`; tags tetap Indonesia yang relevan ke isi, maksimal 450 karakter. Format deskripsi non-CTA-emoji tetap; tidak memaksa semua video punya CTA.
+- Scope upload baru saja. Jangan migrasi run lama, ubah suara/render, atau edit video yang sudah di-upload tanpa permintaan. Metadata ditulis agent; validator/upload API yang sudah menerima emoji judul dan category eksplisit tidak perlu diubah.

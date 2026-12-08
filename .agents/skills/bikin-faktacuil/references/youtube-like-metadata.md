@@ -1,0 +1,61 @@
+# CTA emoji dan deskripsi YouTube
+
+Aturan D-081, disetujui Akmal. Berlaku untuk upload baru; jangan edit metadata video yang sudah di-upload tanpa permintaan. Ini aturan operator berdasarkan pengamatan Akmal di ShortTime, bukan setting API untuk memilih animasi YouTube. Jangan menjanjikan semua template di bawah sudah diuji langsung di YouTube.
+
+## Pilih target sebelum menulis CTA
+
+1. Cocokkan topik dominan dengan animasi di `YT_LIKE_EMOJI` (`faktacuil/faktacuil.py`). Gunakan emoji yang tersedia saja; anjing memakai tapak kaki 🐾, bukan 🐶. Golf memakai ⛳ sebagai padanan bola golf karena tidak ada emoji bola golf.
+2. Kalau tidak ada target yang cocok, pakai 😂 dan template comedy, walaupun topik video jauh dari komedi. 💡 hanya untuk topik edukasi/sains yang memang cocok, bukan fallback semua video fakta.
+3. Tulis objek/reaksi CTA sesuai target: kucing ↔ 🐱, tapak kaki anjing ↔ 🐾, ketawa ↔ 😂. Source yang punya CTA tidak membebaskan review ini; pertahankan target source kalau cocok dengan aturan tersebut, bukan menyalin emoji sembarang.
+4. Gunakan target yang sama untuk `cta_scene.emoji`, kalimat CTA, dan tema deskripsi/hashtag. Review pasangan ini sebelum approval naskah dan sekali lagi sebelum upload.
+
+## Deskripsi bergaya ShortTime
+
+Untuk CTA `emoji`/`emoji_question`, pakai satu baris frasa English yang menonjolkan tema animasi + emoji terkait, baris kosong, lalu hanya hashtag tema dari template. Jangan gabungkan blok hashtag format lama (`#faktaunik #faktamenarik`, hashtag topik isi video, atau blok shorts/fyp/viral); arahan gabungan sebelumnya dibatalkan Akmal. Hashtag seperti `#golfshorts` atau `#comedyshorts` yang memang ada di template tetap dipakai. Bukan ringkasan naskah yang ditempeli emoji atau ajakan like. Deskripsi boleh berbeda dari topik hanya untuk fallback comedy. Maksimal 5000 byte UTF-8, tanpa `<` atau `>`.
+
+Template kerja berikut mencakup seluruh allowlist. Kolom Hashtag adalah seluruh hashtag untuk deskripsi CTA emoji, tanpa tambahan blok lama. Variasi kata boleh selama tema dan target tetap cocok, kecuali template comedy yang sudah dikunci Akmal: pertahankan frasa dan hashtag pada tabel persis, jangan tulis ulang atau kembali menyalin ShortTime. Memakai 🐶/🐕 di teks deskripsi anjing tidak mengubah target CTA-nya: tetap 🐾.
+
+| Emoji CTA | Tema | Frasa deskripsi | Hashtag |
+| --- | --- | --- | --- |
+| 💡 | edukasi/sains | Science Facts, Learning & Discoveries 💡 | #science #learning #education #discovery #sciencefacts #educationalshorts |
+| 🎵 | musik | Music, Songs & Musical Moments 🎵🎶 | #music #songs #musical #musicians #musicshorts |
+| ✈️ | travel/tempat | Travel Destinations, Amazing Places & Hidden Gems ✈️🌍 | #travel #traveldestination #amazingplaces #hiddengems #tourism #travelshorts |
+| 🛞 | kendaraan | Cars, Wheels & Motor Vehicle Moments 🛞🚗 | #cars #wheels #motorvehicle #automotive #carvideos #carshorts |
+| 🍴 | masak/makanan | Cooking, Food & Delicious Recipes 🍴🍽️ | #cooking #food #recipes #foodie #cookingvideos #foodshorts |
+| 🐱 | kucing | Cute Cats, Funny Kittens & Cat Moments 🐱🐈 | #cat #cats #kitten #kittens #cutecats #funnycats #catlover #catvideos #catshorts |
+| 🐾 | anjing | Cute Dogs, Funny Puppies & Hilarious Dog Moments 🐾🐶🐕 | #dog #dogs #puppy #puppies #cutedogs #funnydogs #doglover #dogvideos #pets #dogshorts |
+| 😂 | komedi/fallback | Unexpected Laughs, Silly Moments & Everyday Humor 😂🤣 A Little Comedy to Make You Smile | #comedy #funny #humor #laugh #funnymoments #comedyshorts |
+| 😱 | horor | Horror, Scary Stories & Frightening Moments 😱 | #horror #scary #scarystories #frightening #horrorshorts |
+| 📺 | TV | TV Shows, Television & TV Moments 📺 | #tv #television #tvshows #tvmoments #tvshorts |
+| 🏀 | basket | Basketball, Hoops & Basketball Highlights 🏀 | #basketball #hoops #basketballhighlights #basketballshorts #sports |
+| 🏈 | American football | American Football, Touchdowns & Football Highlights 🏈 | #americanfootball #touchdown #footballhighlights #footballshorts #sports |
+| ⚽ | sepak bola | Soccer, Football Skills & Match Highlights ⚽ | #soccer #football #footballskills #matchhighlights #footballshorts #sports |
+| 🏏 | kriket | Cricket, Batting & Cricket Highlights 🏏 | #cricket #batting #crickethighlights #cricketshorts #sports |
+| ⚾ | baseball | Baseball, Home Runs & Baseball Highlights ⚾ | #baseball #homerun #baseballhighlights #baseballshorts #sports |
+| 🎾 | tenis | Tennis, Rallies & Tennis Highlights 🎾 | #tennis #tennisplayer #tennishighlights #tennisshorts #sports |
+| ⛳ | golf | Golf, Golf Balls & Golf Highlights ⛳ | #golf #golfball #golfhighlights #golfshorts #sports |
+| 🏒 | hoki | Hockey, Pucks & Hockey Highlights 🏒 | #hockey #icehockey #puck #hockeyhighlights #hockeyshorts #sports |
+
+Kalau tidak memakai CTA emoji (`lucky`, `subscribe`, kuis, atau tanpa CTA), deskripsi tetap format ringkasan: 2–4 kalimat Indonesia, hook → jawaban singkat → kalimat seru/pertanyaan + 1 emoji terkait; baris baru `#faktaunik #faktamenarik`, 3–8 hashtag topik huruf kecil, lalu `#shorts #shortvideo #youtubeshorts #fyp #viral #viralshorts`. Jangan menambah CTA atau menggantinya otomatis hanya demi metadata.
+
+## Judul dan metadata lain
+
+- Judul Indonesia, Title Case, spesifik menyebut objek/aksi, maksimal 100 karakter termasuk emoji. Tulis sendiri, bukan copy source. Akhiri dengan satu dari `❓`, `‼️`, atau `⁉️`: `❓` untuk pertanyaan biasa; `‼️` untuk pernyataan/peringatan tegas; `⁉️` untuk pertanyaan heran/mengejutkan. Jangan tumpuk ketiganya, tambahkan emoji lain, hashtag, `<`, atau `>`.
+- Contoh: `Kenapa Kawat Kandang Ayam Dicat Hitam❓`, `Jangan Asal Makan Rumput Laut yang Terdampar di Pantai‼️`, `Kucing Punya Sembilan Nyawa⁉️`.
+- `category_id`: `"24"` (Entertainment). Ini pilihan format channel dari Akmal, bukan klaim bahwa category memicu animasi.
+- `language`: `"id"`. Tags tetap bahasa Indonesia, relevan ke isi video dan frasa pencarian, total ≤450 karakter. Deskripsi English bukan alasan mengganti bahasa video atau tags ke English.
+- Keyword tren hanya yang relevan ke topik; boleh masuk tags/judul secara natural. Di deskripsi CTA emoji, jangan merusak tema target animasi demi keyword tren.
+
+## Contoh fallback rumput laut
+
+```json
+{
+  "title": "Jangan Asal Makan Rumput Laut yang Terdampar di Pantai‼️",
+  "description": "Unexpected Laughs, Silly Moments & Everyday Humor 😂🤣 A Little Comedy to Make You Smile\n\n#comedy #funny #humor #laugh #funnymoments #comedyshorts",
+  "tags": ["fakta unik", "rumput laut", "bull kelp", "rumput laut di pantai"],
+  "category_id": "24",
+  "language": "id"
+}
+```
+
+Contoh ini pasangan CTA tertawa (`cta_scene.emoji: "😂"`), bukan perintah mengubah run rumput laut yang sudah tayang.
