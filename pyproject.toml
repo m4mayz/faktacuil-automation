@@ -16,7 +16,7 @@ dependencies = [
   "torch>=2.9",
   "transformers>=4.40",
   "youtube-transcript-api>=1.2",
-  "yt-dlp>=2026.8.19",
+  "yt-dlp>=2026.12.7.232651.dev0",
 ]
 
 [project.scripts]
