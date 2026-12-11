@@ -743,6 +743,8 @@ Keputusan penting project mayzfact-automation. Detail teknis Fase 1 ada di [`doc
 
 ## D-073: Slot FaktaCuil pindah ke 12.00 & 17.00 WIB
 
+- **Status:** diganti D-082.
+
 - Akmal minta jam tayang FaktaCuil jadi 12.00 dan 17.00 WIB (sebelumnya 08.00 & 12.00, D-055). `faktacuil_slot_hours = (12, 17)`, tetap maksimal 2 video per hari.
 - Data 3 Des 2026: median views 12 video jam 08.00 ±29rb, 7 video jam 12.00 ±28,5rb. 96% views dari feed Shorts, jadi jam tayang belum kelihatan ngaruh; ini keputusan Akmal, bukan hasil data.
 - Video yang udah terjadwal nggak dipindah (geko 4 Des tetap 08.00). Slot MayzFact (01.00/04.00) nggak berubah.
@@ -801,3 +803,8 @@ Keputusan penting project mayzfact-automation. Detail teknis Fase 1 ada di [`doc
 - Judul tetap Indonesia, Title Case, spesifik dan ditulis sendiri, maksimal 100 karakter. Akhiri satu dari ❓ (pertanyaan), ‼️ (pernyataan/peringatan tegas), atau ⁉️ (pertanyaan heran). Tanpa emoji lain atau hashtag. Ini mengganti larangan emoji D-063.
 - Category upload baru menjadi Entertainment (`24`). Bahasa video tetap `id`; tags tetap Indonesia yang relevan ke isi, maksimal 450 karakter. Format deskripsi non-CTA-emoji tetap; tidak memaksa semua video punya CTA.
 - Scope upload baru saja. Jangan migrasi run lama, ubah suara/render, atau edit video yang sudah di-upload tanpa permintaan. Metadata ditulis agent; validator/upload API yang sudah menerima emoji judul dan category eksplisit tidak perlu diubah.
+
+## D-082: Slot FaktaCuil balik ke 08.00 & 12.00 WIB
+
+- Akmal minta jam tayang FaktaCuil balik ke 08.00 dan 12.00 WIB (2026-12-11), mengganti D-073. `faktacuil_slot_hours = (8, 12)`, tetap maksimal 2 video per hari.
+- Video yang udah terjadwal nggak dipindah otomatis; `next-slot` cuma ngisi slot kosong berikutnya.

@@ -96,7 +96,7 @@ Butuh `YOUTUBE_CLIENT_SECRET_JSON` di `.env` (JSON OAuth client dari Google Clou
 
 ```bash
 uv run faktacuil login youtube                          # token FaktaCuil disimpan ke YOUTUBE_TOKEN_JSON_FAKTACUIL di .env
-uv run faktacuil next-slot                              # slot tayang FaktaCuil berikutnya (12.00/17.00 WIB)
+uv run faktacuil next-slot                              # slot tayang FaktaCuil berikutnya (08.00/12.00 WIB)
 uv run faktacuil upload <id> --at "YYYY-MM-DD HH:MM"    # upload terjadwal (jam WIB)
 uv run faktacuil upload <id> --now                      # langsung public, tanpa jadwal
 ```

@@ -69,7 +69,7 @@ uv run faktacuil run <id> --from fetch                 # FaktaCuil otomatis 60fp
 uv run faktacuil login youtube                         # login Google untuk FaktaCuil (YOUTUBE_TOKEN_JSON_FAKTACUIL)
 uv run faktacuil voices                                # list voice ElevenLabs di akun
 uv run faktacuil voice-sample <voice_id> --name <slug>  # sampel suara FaktaCuil, pakai kredit; nolak nimpa file
-uv run faktacuil next-slot                             # slot kosong FaktaCuil (12.00/17.00 WIB)
+uv run faktacuil next-slot                             # slot kosong FaktaCuil (08.00/12.00 WIB)
 uv run faktacuil upload <id> --at "YYYY-MM-DD HH:MM"  # upload terjadwal, jam WIB
 uv run faktacuil upload <id> --now                     # langsung public (cuma kalau Akmal minta)
 cd remotion && npx remotion studio src/index.ts --public-dir=../runs/<id> --props=../runs/<id>/timeline.json --port=3000 --no-open

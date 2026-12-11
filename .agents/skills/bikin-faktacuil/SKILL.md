@@ -22,7 +22,7 @@ Jangan lompatin checkpoint. Di tiap checkpoint, berhenti dan bilang ke Akmal per
 - Watermark bawaan render: logo + nama FaktaCuil di tengah atas, opacity 64%, tanpa pill.
 - CTA opsional (D-061): `lucky`/`subscribe` di tengah, `emoji`/`emoji_question` di akhir, atau kuis hitung kata di akhir. Kuis bisa digabung dengan CTA tengah, bukan CTA emoji.
 - BGM 1 lagu sepanjang video, dari folder lokal.
-- Suara ElevenLabs voice Eric, slot tayang 12.00/17.00 WIB, upload ke channel FaktaCuil.
+- Suara ElevenLabs voice Eric, slot tayang 08.00/12.00 WIB, upload ke channel FaktaCuil.
 
 ## 1. Source
 
@@ -253,7 +253,7 @@ uv run faktacuil upload <id> --at "<YYYY-MM-DD HH:MM>"   # terjadwal
 uv run faktacuil upload <id> --now                         # langsung public, cuma kalau Akmal minta
 ```
 
-- Slot FaktaCuil **12.00 dan 17.00 WIB**, maksimal 2 video per hari (Akmal 2026-12-03, D-073). Upload nggak tentu tiap hari, jadi pakai slot kosong berikutnya tanpa nanya Akmal, terus kabarin jam tayangnya setelah upload (D-037). Kalau Akmal nyebut jam sendiri, pakai jam itu.
+- Slot FaktaCuil **08.00 dan 12.00 WIB**, maksimal 2 video per hari (Akmal 2026-12-11, D-082). Upload nggak tentu tiap hari, jadi pakai slot kosong berikutnya tanpa nanya Akmal, terus kabarin jam tayangnya setelah upload (D-037). Kalau Akmal nyebut jam sendiri, pakai jam itu.
 - `upload` cuma jalan kalau `script.json` punya `narration_mode` `"faktacuil"`, pakai token `YOUTUBE_TOKEN_JSON_FAKTACUIL`. Jangan tambah flag.
 - Sebelum `videos().insert`, kode ngecek akun yang login beneran channel FaktaCuil. Upload nggak bisa ditarik, jadi cek ini wajib.
 - Error "Belum login channel FaktaCuil" atau "Token YouTube ditolak": minta Akmal jalanin `uv run faktacuil login youtube --channel faktacuil` (browser kebuka), terus ulang.
