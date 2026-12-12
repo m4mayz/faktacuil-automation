@@ -10,8 +10,8 @@ import {ShotView} from './ShotView';
 import {SoundLayer} from './SoundLayer';
 import type {TimelineProps} from './types';
 
-// Narator 80% pilihan Akmal; volume BGM/SFX tetap, jadi relatif ke suara jadi lebih keras.
-const VOICE_VOLUME = 0.8;
+// Narator 90% pilihan Akmal; volume BGM/SFX tetap, jadi relatif ke suara jadi lebih keras.
+const VOICE_VOLUME = 0.9;
 
 export const ShortVideo: React.FC<TimelineProps> = ({audio, shots, photoZoom, captions = [], bgm = null, sfx = [], intro = null, overlays = [], ctaScene, captionStyle}) => {
   const {fps} = useVideoConfig();
