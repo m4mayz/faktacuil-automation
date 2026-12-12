@@ -2,7 +2,9 @@
   "video_id": "LJazIoqPvyE",
   "url": "https://youtube.com/shorts/LJazIoqPvyE",
   "studio_url": "https://studio.youtube.com/video/LJazIoqPvyE/edit",
-  "publish_at": "2026-12-13T12:00:00+07:00",
   "uploaded_at": "2026-12-12T12:50:19+07:00",
-  "channel": "faktacuil"
+  "channel": "faktacuil",
+  "scheduled_publish_at": "2026-12-13T12:00:00+07:00",
+  "published_now_at": "2026-12-12T12:51:09+07:00",
+  "publish_at": "2026-12-12T12:51:09+07:00"
 }
