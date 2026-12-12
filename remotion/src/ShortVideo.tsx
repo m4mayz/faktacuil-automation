@@ -10,6 +10,9 @@ import {ShotView} from './ShotView';
 import {SoundLayer} from './SoundLayer';
 import type {TimelineProps} from './types';
 
+// Narator 80% pilihan Akmal; volume BGM/SFX tetap, jadi relatif ke suara jadi lebih keras.
+const VOICE_VOLUME = 0.8;
+
 export const ShortVideo: React.FC<TimelineProps> = ({audio, shots, photoZoom, captions = [], bgm = null, sfx = [], intro = null, overlays = [], ctaScene, captionStyle}) => {
   const {fps} = useVideoConfig();
   return (
@@ -26,7 +29,7 @@ export const ShortVideo: React.FC<TimelineProps> = ({audio, shots, photoZoom, ca
       {ctaScene ? <FaktaCuilCta scene={ctaScene}/> : null}
       <Captions captions={captions} style={captionStyle} />
       {captionStyle?.startsWith('faktacuil') ? <FaktaCuilWatermark /> : null}
-      {audio ? <Audio src={staticFile(audio)} /> : null}
+      {audio ? <Audio src={staticFile(audio)} volume={VOICE_VOLUME} /> : null}
       <SoundLayer bgm={bgm} sfx={sfx} />
     </AbsoluteFill>
   );
