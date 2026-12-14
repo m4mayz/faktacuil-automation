@@ -45,6 +45,13 @@ export type Transition = {
   durationInFrames: number;
 };
 
+// Transisi @remotion/transitions di cut habis hook, berpusat di `from` (cut-nya).
+export type HookTransition = {
+  type: 'blurSlide' | 'crossZoom' | 'pushCut';
+  from: number;
+  durationInFrames: number;
+};
+
 export type OverlayKeyframe = {
   frame: number;
   x: number;
@@ -105,4 +112,5 @@ export type TimelineProps = {
   overlays?: Overlay[];
   ctaScene?: FaktaCuilSceneData;
   captionStyle?: CaptionStyle;
+  hookTransition?: HookTransition | null;
 };
