@@ -11,21 +11,24 @@ from faktacuil.manual.links import IMAGE_EXTS, SPEEDS, TRANSITION_SFX
 _CSS = """
 :root {
   color-scheme: dark;
-  --bg: #0e0f11;
-  --s1: #16171a;
-  --s2: #1d1e22;
-  --s3: #25272c;
-  --line: rgba(255, 255, 255, 0.08);
-  --line-2: rgba(255, 255, 255, 0.14);
-  --edge: #6b6e76;
-  --t1: #ececee;
-  --t2: #a9abb1;
-  --t3: #8e9198;
-  --ink: #0e0f11;
-  --accent: #6aa6ff;
-  --ok: #6cc48f;
-  --warn: #e3b341;
-  --err: #ff7a6e;
+  --bg: #1a2438;
+  --s1: #222e46;
+  --s2: #2b3953;
+  --s3: #354562;
+  --line: rgba(170, 195, 255, 0.10);
+  --line-2: rgba(170, 195, 255, 0.18);
+  --edge: #7a8db5;
+  --t1: #f2f5fb;
+  --t2: #bcc7dc;
+  --t3: #a3b0cb;
+  --ink: #0e1626;
+  --accent: #5ca6ff;
+  --blue-soft: #27406a;
+  --brand: #ffc53d;
+  --brand-ink: #2a1a0e;
+  --ok: #6cd49a;
+  --warn: #ffa14a;
+  --err: #ff8077;
   --r-sm: 6px;
   --r: 8px;
   --r-lg: 12px;
@@ -36,7 +39,7 @@ _CSS = """
   --topbar-h: 96px;
   --dock-h: 0px;
   accent-color: var(--accent);
-  scrollbar-color: #4a4d54 var(--bg);
+  scrollbar-color: #4a5a7c var(--bg);
 }
 @media (pointer: coarse) {
   :root { --tap: 44px; }
@@ -85,7 +88,7 @@ img, video { max-inline-size: 100%; }
   min-block-size: 48px; padding: 6px 16px;
 }
 .title { margin: 0; font-size: 16px; font-weight: 600; white-space: nowrap; }
-.title .mono { color: var(--t2); font-weight: 500; }
+.title .mono { color: var(--brand); font-weight: 500; }
 .stats { margin: 0; font-size: 13px; color: var(--t2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .stats .dur { color: var(--t3); }
 .sync { margin: 0 0 0 auto; font-size: 13px; color: var(--t2); min-inline-size: 0; text-align: right; }
@@ -102,19 +105,19 @@ img, video { max-inline-size: 100%; }
   display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
   padding: 2px 8px;
   position: relative;
-  border: 1px dashed #4a4d54; border-radius: var(--r-sm);
+  border: 1px dashed #5b6d93; border-radius: var(--r-sm);
   background: transparent; color: var(--t3);
   font: 500 12px/1.15 var(--mono);
   transition: background-color 0.12s var(--ease), opacity 0.12s var(--ease);
 }
 .shot-chip .chip-dur { font-size: 10px; color: var(--t3); }
-.shot-chip.is-filled { border-style: solid; border-color: transparent; background: var(--s3); color: var(--t1); }
+.shot-chip.is-filled { border-style: solid; border-color: transparent; background: var(--blue-soft); color: var(--t1); }
 .shot-chip[data-state="error"]::after, .shot-chip[data-state="warn"]::after {
   content: ""; position: absolute; left: 6px; right: 6px; bottom: 3px;
   block-size: 2px; border-radius: 1px; background: var(--err);
 }
 .shot-chip[data-state="warn"]::after { background: var(--warn); }
-.shot-chip[aria-current="true"] { box-shadow: inset 0 0 0 2px var(--accent); color: var(--t1); }
+.shot-chip[aria-current="true"] { box-shadow: inset 0 0 0 2px var(--brand); color: var(--t1); }
 .shot-chip.is-dim { opacity: 0.35; }
 
 /* Layout: satu kolom di HP/tablet, dua kolom (player sticky kiri) mulai 1024px. */
@@ -134,15 +137,15 @@ img, video { max-inline-size: 100%; }
 }
 .btn:active:not(:disabled) { transform: scale(0.98); }
 .btn:disabled { color: var(--t3); border-style: dashed; background: transparent; }
-.btn.primary { background: var(--t1); border-color: var(--t1); color: var(--ink); }
+.btn.primary { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); font-weight: 600; }
 .btn.upload { position: relative; overflow: hidden; }
 .btn.upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
 .btn.upload:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (hover: hover) {
   .btn:hover:not(:disabled) { background: var(--s3); }
-  .btn.primary:hover:not(:disabled) { background: #ffffff; }
+  .btn.primary:hover:not(:disabled) { background: #ffd166; }
   .shot-chip:hover { background: var(--s2); }
-  .shot-chip.is-filled:hover { background: #2d2f35; }
+  .shot-chip.is-filled:hover { background: #30507f; }
 }
 .icon-btn {
   position: relative;
@@ -259,7 +262,7 @@ img, video { max-inline-size: 100%; }
   display: grid; gap: 8px; padding: 12px 16px;
   background: var(--s1); border: 1px solid var(--line); border-radius: var(--r-lg);
 }
-.progress[data-state="failed"] { border-color: rgba(255, 122, 110, 0.5); }
+.progress[data-state="failed"] { border-color: rgba(255, 128, 119, 0.5); }
 .progress-head { margin: 0; font-weight: 600; }
 .meter-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 13px; color: var(--t2); }
 .meter-row progress { grid-column: 1 / -1; inline-size: 100%; block-size: 6px; }
@@ -307,7 +310,7 @@ select {
   font-size: 13px; color: var(--t2);
   transition: background-color 0.12s var(--ease);
 }
-.pill input:checked + span { background: var(--t1); border-color: var(--t1); color: var(--ink); font-weight: 500; }
+.pill input:checked + span { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); font-weight: 500; }
 .pill input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
 .source-frames > summary { display: flex; align-items: center; gap: 8px; min-block-size: var(--tap); font-size: 13px; font-weight: 600; color: var(--t2); }
 .source-shot { margin-top: 12px; }
@@ -326,7 +329,8 @@ select {
   font-size: 13px; font-weight: 500;
 }
 .filter-btn span { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--t3); }
-.filter-btn[aria-pressed="true"] { background: var(--s3); color: var(--t1); box-shadow: inset 0 0 0 1px var(--line-2); }
+.filter-btn[aria-pressed="true"] { background: var(--blue-soft); color: var(--t1); box-shadow: inset 0 0 0 1px var(--line-2); }
+.filter-btn[aria-pressed="true"] span { color: var(--t2); }
 .filter-btn.has-issue span { color: var(--err); }
 @media (max-width: 559.98px) {
   .filters { inline-size: 100%; overflow-x: auto; }
@@ -341,8 +345,8 @@ select {
   padding: 12px;
   background: var(--s1); border: 1px solid var(--line); border-radius: var(--r-lg);
 }
-.shot[data-status="error"] { border-color: rgba(255, 122, 110, 0.45); }
-.shot[data-status="warn"] { border-color: rgba(227, 179, 65, 0.4); }
+.shot[data-status="error"] { border-color: rgba(255, 128, 119, 0.5); }
+.shot[data-status="warn"] { border-color: rgba(255, 161, 74, 0.5); }
 @container shots (min-width: 720px) {
   .shot {
     gap: 12px 20px; padding: 16px;
@@ -353,7 +357,7 @@ select {
   }
 }
 .shot-head { grid-area: head; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
-.shot-num { margin: 0 4px 0 0; font: 600 16px/1 var(--mono); font-variant-numeric: tabular-nums; color: var(--t1); }
+.shot-num { margin: 0 4px 0 0; font: 600 16px/1 var(--mono); font-variant-numeric: tabular-nums; color: var(--brand); }
 .beat > button {
   display: inline-flex; align-items: center; gap: 6px;
   min-block-size: var(--tap); padding: 0 10px;
@@ -1830,7 +1834,7 @@ def render_page(run_id: str, plan: dict, links: dict, status: dict, source: str 
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#0e0f11">
+  <meta name="theme-color" content="#1a2438">
   <link rel="icon" href="data:,">
   <title>Brief #{escape(run_id)} · FaktaCuil</title>
   <style>{_CSS}</style>
