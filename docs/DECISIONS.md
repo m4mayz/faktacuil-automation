@@ -842,3 +842,9 @@ Keputusan penting project mayzfact-automation. Detail teknis Fase 1 ada di [`doc
 - File di-download ke `cache/yt-like/` (aset Google, repo public, jadi nggak di-commit), lalu di-copy ke `runs/<id>/emoji/` dan ditulis ke `ctaScene.likeSrc`. Render nggak butuh internet.
 - Tombol like: lingkaran gelap, titik sentuh, "Suka", dan +1 tetap; hati diganti jempol YouTube yang main pas di-tap. Efek khusus hati dibuang di mode ini. Stiker: ikon tema di lingkaran gelap semi-transparan + drop shadow (Akmal minta animasinya pasti kelihatan di video), main f4→f24 lalu ditahan. Bola olahraga di animasi YouTube masih terbang di pojok kanvas pada f24, jadi stiker digeser per tema biar ikonnya di tengah lingkaran (`STICKER_CENTER` di `remotion/src/ytLike.ts`, diukur dari render lottie-web); tombol like tetap pakai bingkai asli YouTube. Frame Lottie dihitung manual (`<Freeze>`), jadi 30fps dan 60fps sama.
 - Hiasan: offline, file rusak, atau emoji di luar tabel → tanpa `likeSrc`, CTA balik ke hati + Noto.
+
+## D-086: Blur teks klip default mati
+
+- Akmal (2026-12-14) minta blur teks (D-038 no. 4) defaultnya mati.
+- `Settings.text_blur = False`: `real_deps` nggak masang step `textblur`, jadi `timeline.json` nggak punya `blurs` dan RapidOCR nggak jalan. Nyalain lagi per PC lewat `settings.local.json` (`"text_blur": true`).
+- Run lama yang `timeline.json`-nya udah punya `blurs` tetap ke-blur sampai di-rebuild `--from timeline`.

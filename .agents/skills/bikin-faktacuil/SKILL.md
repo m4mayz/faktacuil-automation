@@ -17,7 +17,7 @@ Jangan lompatin checkpoint. Di tiap checkpoint, berhenti dan bilang ke Akmal per
 
 - Naskah wajib `"narration_mode": "faktacuil"`. Tanpa itu pipeline nolak.
 - Source video Inggris atau Indonesia. Agent nulis ulang ke bahasa Indonesia santai.
-- Visual: intro + SFX hook di detik 0, 1 panah di shot pertama, 1 transisi `@remotion/transitions` di cut habis hook (`blurSlide`, `crossZoom`, atau `pushCut`, diundi per video ID; D-084), SFX transisi cuma habis hook dan pas kelompok shot ganti, dan blur teks klip. Nggak ada emoji per beat.
+- Visual: intro + SFX hook di detik 0, 1 panah di shot pertama, 1 transisi `@remotion/transitions` di cut habis hook (`blurSlide`, `crossZoom`, atau `pushCut`, diundi per video ID; D-084), SFX transisi cuma habis hook dan pas kelompok shot ganti. Blur teks klip default mati (D-086), nyala cuma kalau `text_blur: true` di `settings.local.json`. Nggak ada emoji per beat.
 - Caption default 1 kata pakai Fredoka Bold (D-072), kata `keyword` kuning (`#FFC53D`). Mode opt-in `"caption_style": "box"` tetap Arimo Bold (D-069), lihat di bawah `cta_quiz`.
 - Watermark bawaan render: logo + nama FaktaCuil di tengah atas, opacity 64%, tanpa pill.
 - CTA opsional (D-061): `lucky`/`subscribe` di tengah, `emoji`/`emoji_question` di akhir, atau kuis hitung kata di akhir. Kuis bisa digabung dengan CTA tengah, bukan CTA emoji.

@@ -181,6 +181,11 @@ def test_real_plan_reads_max_shot_seconds_from_settings(tmp_path, monkeypatch):
     assert seen["max_shot_s"] == 3.0
 
 
+def test_text_blur_off_by_default():
+    assert real_deps(settings_for_mode(Settings(), "faktacuil")).textblur is None
+    assert real_deps(Settings(text_blur=True)).textblur is not None
+
+
 def test_new_run_defaults_to_indonesian_source(world):
     def no_english(video_id):
         raise TranscriptsDisabled(video_id)

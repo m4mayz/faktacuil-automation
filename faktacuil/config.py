@@ -44,6 +44,7 @@ class Settings:
     video_speed: float = 1.1  # suara dipercepat di step tts (nada tetap), video 1x (D-077); 1.0 = normal
     max_shot_seconds: float = 4.0
     fg_min_height_ratio: float = 0.5
+    text_blur: bool = False  # blur teks klip (D-038) opt-in, default mati (D-086)
     video_fps: int = 30  # 60 cuma dari `run --fps 60`, versi final setelah preview dioke (D-076)
     rife_path: str = ""  # kosong = cari di PATH, terus ../tools/rife
     brief_port: int = 3100

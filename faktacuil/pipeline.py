@@ -267,7 +267,7 @@ def real_deps(settings: Settings) -> Deps:
         fetch=fetch,
         audio=audio,
         overlay=overlay,
-        textblur=textblur,
+        textblur=textblur if settings.text_blur else None,
         cta_emoji=cta_emoji,
         cta_like=cta_like,
         close=close,
