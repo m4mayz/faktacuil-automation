@@ -85,7 +85,7 @@ def test_emoji_cta_must_be_a_youtube_like_animation(fmt):
     for ok in ["🐱", "⛳", "✈️", "✈"]:
         raw["cta_scene"]["emoji"] = ok
         assert check_script(Script(**raw), SOURCE_TEXT_EN)[0] == []
-    for bad in ["🍯", "🐈‍⬛", "🌋"]:
+    for bad in ["🍯", "🐈‍⬛", "🌋", "🏒"]:  # 🏒: animasi like hoki nggak ada di gstatic (D-085)
         raw["cta_scene"]["emoji"] = bad
         assert any("YouTube like animation" in p for p in check_script(Script(**raw), SOURCE_TEXT_EN)[0])
 

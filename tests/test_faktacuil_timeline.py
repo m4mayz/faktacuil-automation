@@ -81,6 +81,13 @@ def test_emoji_scene_gets_lottie_src_only_when_given():
     assert "emojiSrc" not in timeline(script=v2("emoji"))["ctaScene"]
 
 
+def test_emoji_scene_gets_youtube_like_src_only_for_emoji_formats():
+    like = "emoji/animated_like_cat_dark_v2.json"
+    assert timeline(script=v2("emoji"), cta_like_src=like)["ctaScene"]["likeSrc"] == like
+    assert "likeSrc" not in timeline(script=v2("emoji"))["ctaScene"]
+    assert "likeSrc" not in timeline(script=v2("lucky"), cta_like_src=like)["ctaScene"]
+
+
 def test_emoji_question_scene_keeps_emoji_and_clicks_on_like():
     raw = emoji_question_script()
     _, alignment, _ = faktacuil_timeline_fixture(25, raw)
@@ -197,6 +204,28 @@ def test_pipeline_passes_cta_emoji_to_timeline(world):
                          runs_dir=world.runs, no_render=True, **QUIET)
     assert seen == {"paths": VIDEO_ID}
     assert read_json(paths.timeline_json)["ctaScene"]["emojiSrc"] == "emoji/1f36f.json"
+
+
+def test_pipeline_passes_youtube_like_to_timeline(world):
+    write_faktacuil_run(RunPaths(world.runs / VIDEO_ID), script=faktacuil_script(cta="emoji").model_dump())
+    world.deps.cta_like = lambda paths, log: "emoji/animated_like_cat_dark_v2.json"
+    paths = run_pipeline(VIDEO_ID, settings=Settings(elevenlabs_api_keys=("k",)), deps=world.deps,
+                         runs_dir=world.runs, no_render=True, **QUIET)
+    assert read_json(paths.timeline_json)["ctaScene"]["likeSrc"] == "emoji/animated_like_cat_dark_v2.json"
+
+
+def test_pipeline_youtube_like_failure_keeps_old_cta(world):
+    write_faktacuil_run(RunPaths(world.runs / VIDEO_ID), script=faktacuil_script(cta="emoji").model_dump())
+    logs = []
+
+    def boom(paths, log):
+        raise RuntimeError("gstatic mati")
+
+    world.deps.cta_like = boom
+    paths = run_pipeline(VIDEO_ID, settings=Settings(elevenlabs_api_keys=("k",)), deps=world.deps,
+                         runs_dir=world.runs, no_render=True, log=logs.append)
+    assert "likeSrc" not in read_json(paths.timeline_json)["ctaScene"]
+    assert any("like YouTube dilewat" in line and "gstatic mati" in line for line in logs)
 
 
 def test_pipeline_emoji_cta_failure_falls_back_to_static(world):

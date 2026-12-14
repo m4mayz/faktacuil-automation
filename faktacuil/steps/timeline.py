@@ -321,6 +321,7 @@ def build_timeline(
     blurs: dict | None = None,
     audio_file: str = "voice.mp3",
     cta_emoji_src: str | None = None,
+    cta_like_src: str | None = None,
     seed: str = "",
     log: Callable[[str], None] = print,
 ) -> dict:
@@ -357,6 +358,8 @@ def build_timeline(
         cta = _faktacuil_clicks(scene)
         if scene.get('format') in FAKTACUIL_EMOJI_FORMATS and cta_emoji_src:
             scene['emojiSrc'] = cta_emoji_src
+        if scene.get('format') in FAKTACUIL_EMOJI_FORMATS and cta_like_src:
+            scene['likeSrc'] = cta_like_src
     _add_blurs(blurs or {}, shots, entries, fg_min_ratio)
     shown = _faktacuil_arrow(overlays, entries, shots)
     if scene:
@@ -418,7 +421,7 @@ def scale_frames(data: dict, fps: int) -> dict:
 
 def run_timeline(paths: RunPaths, clips: dict, tts: dict, *, fg_min_ratio: float, script: dict | None = None,
                  audio: dict | None = None, overlays: dict | None = None,
-                 blurs: dict | None = None, cta_emoji_src: str | None = None,
+                 blurs: dict | None = None, cta_emoji_src: str | None = None, cta_like_src: str | None = None,
                  log: Callable[[str], None] = print) -> dict:
     audio_file = tts.get("audio_file", "voice.mp3")
     if audio_file not in ("voice.mp3", "voice.wav"):
@@ -436,7 +439,8 @@ def run_timeline(paths: RunPaths, clips: dict, tts: dict, *, fg_min_ratio: float
             log(f"[timeline] energi suara gagal dibaca, timing pakai alignment: {exc}")
     data = build_timeline(clips, tts["duration_s"], fg_min_ratio, script=script, alignment=tts.get("alignment"),
                           audio=audio, overlays=overlays, voice_envelope=envelope, blurs=blurs,
-                          audio_file=audio_file, cta_emoji_src=cta_emoji_src, seed=paths.root.name, log=log)
+                          audio_file=audio_file, cta_emoji_src=cta_emoji_src, cta_like_src=cta_like_src,
+                          seed=paths.root.name, log=log)
     try:
         data = scale_frames(data, clips.get("fps", FPS))
     except ValueError as exc:

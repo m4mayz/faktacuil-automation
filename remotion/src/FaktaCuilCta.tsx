@@ -1,5 +1,5 @@
 import React from 'react';
-import {interpolate, Sequence} from 'remotion';
+import {Freeze, interpolate, Sequence} from 'remotion';
 import {Lottie} from '@remotion/lottie';
 import {useLottieJson} from './Emojis';
 import {MobileLike} from './FaktaCuilLike';
@@ -7,6 +7,7 @@ import {MobileSubscribe} from './FaktaCuilSubscribe';
 import {Sticker} from './FaktaCuilStickers';
 import {useTimeBase} from './timeBase';
 import type {FaktaCuilSceneData} from './types';
+import {likeStickerFrame, stickerShift} from './ytLike';
 
 // Referensi urutan CTA tengah: FaktaBor pJe_Qok8qDA.
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
@@ -17,6 +18,8 @@ const LIKED_HOLD = 20;
 const STICKER_GAP = 2;
 const STICKER_SIZE = 440;
 const STICKER_Y = 1030;
+// Kotak Lottie stiker YouTube: ikon tema ±45% kanvas, jadi ikonnya kira-kira seukuran emoji 440px dulu.
+const LIKE_STICKER_LOTTIE = 600;
 // Harus sama kayak FAKTACUIL_SUBSCRIBE_CLICK di faktacuil/steps/timeline.py.
 const SUB_CLICK = 12;
 
@@ -58,6 +61,7 @@ export const FaktaCuilCtaVisual: React.FC<{scene: FaktaCuilSceneData; frame: num
   scene, frame, lottieRate = 1,
 }) => {
   const lottie = useLottieJson(scene.emojiSrc);
+  const like = useLottieJson(scene.likeSrc);
   const likeCue = scene.cues.find((cue) => cue.kind === 'like');
   const likeStage = scene.stages.find((stage) => stage.kind === 'like');
   const clickAt = likeCue ? likeCue.from - scene.from
@@ -89,6 +93,28 @@ export const FaktaCuilCtaVisual: React.FC<{scene: FaktaCuilSceneData; frame: num
             position: 'absolute' as const, left: PILL_X + m.dx, top: STICKER_Y + m.dy, translate: '-50% -50%',
             rotate: `${m.rotate}deg`, scale: m.scale, opacity: m.opacity, width: STICKER_SIZE, height: STICKER_SIZE,
           };
+          if (like) {
+            const px = (v: number) => Math.round((v * LIKE_STICKER_LOTTIE) / 48 * 100) / 100;
+            const [sx, sy] = stickerShift(scene.likeSrc);
+            // Lingkaran gelap kayak tombol like + bayangan: ikon putih YouTube tetap kebaca di footage terang.
+            return (
+              <div data-cta-emoji="youtube" style={box}>
+                <div data-cta-emoji-backdrop="true" style={{
+                  position: 'absolute', inset: 0, borderRadius: '50%', background: 'rgba(16,16,18,0.55)',
+                  border: '3px solid rgba(255,255,255,0.22)', boxShadow: '0 14px 40px rgba(0,0,0,.35)',
+                }}/>
+                <div style={{
+                  position: 'absolute', left: '50%', top: '50%', translate: `calc(-50% + ${px(sx)}px) calc(-50% + ${px(sy)}px)`,
+                  width: LIKE_STICKER_LOTTIE,
+                  height: LIKE_STICKER_LOTTIE, filter: 'drop-shadow(0 6px 14px rgba(0,0,0,.55))',
+                }}>
+                  <Freeze frame={likeStickerFrame(stickerFrame, like.fr)}>
+                    <Lottie animationData={like} style={{width: LIKE_STICKER_LOTTIE, height: LIKE_STICKER_LOTTIE}}/>
+                  </Freeze>
+                </div>
+              </div>
+            );
+          }
           if (scene.emojiSrc && lottie) {
             return (
               <div data-cta-emoji="lottie" style={box}>
@@ -114,7 +140,10 @@ export const FaktaCuilCtaVisual: React.FC<{scene: FaktaCuilSceneData; frame: num
           </div>
         );
       })() : null}
-      {frame < pillEnd ? <MobileLike frame={frame} clickAt={clickAt} end={pillEnd} x={PILL_X} y={hasEmoji ? LIKE_Y_EMOJI : PILL_Y}/> : null}
+      {frame < pillEnd ? (
+        <MobileLike frame={frame} clickAt={clickAt} end={pillEnd} x={PILL_X} y={hasEmoji ? LIKE_Y_EMOJI : PILL_Y}
+          lottie={hasEmoji ? like : null}/>
+      ) : null}
       {subFrom !== null && frame >= subFrom && frame < subEnd ? (
         <MobileSubscribe frame={frame - subFrom} clickAt={subClickAt} end={subEnd - subFrom} x={PILL_X} y={PILL_Y}/>
       ) : null}

@@ -28,7 +28,7 @@ YT_LIKE_EMOJI: dict[str, str] = {
     "💡": "learning", "🎵": "music", "✈": "travel", "🛞": "motorvehicle", "🍴": "cooking",
     "🐱": "cat", "🐾": "dog", "😂": "comedy", "😱": "horror", "📺": "tv",
     "🏀": "basketball", "🏈": "football", "⚽": "soccer", "🏏": "cricket", "⚾": "baseball",
-    "🎾": "tennis", "⛳": "golf", "🏒": "hockey",
+    "🎾": "tennis", "⛳": "golf",
 }
 
 

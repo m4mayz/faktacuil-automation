@@ -13,28 +13,27 @@ Aturan D-081, disetujui Akmal. Berlaku untuk upload baru; jangan edit metadata v
 
 Untuk CTA `emoji`/`emoji_question`, pakai satu baris frasa English yang menonjolkan tema animasi + emoji terkait, baris kosong, lalu hanya hashtag tema dari template. Jangan gabungkan blok hashtag format lama (`#faktaunik #faktamenarik`, hashtag topik isi video, atau blok shorts/fyp/viral); arahan gabungan sebelumnya dibatalkan Akmal. Hashtag seperti `#golfshorts` atau `#comedyshorts` yang memang ada di template tetap dipakai. Bukan ringkasan naskah yang ditempeli emoji atau ajakan like. Deskripsi boleh berbeda dari topik hanya untuk fallback comedy. Maksimal 5000 byte UTF-8, tanpa `<` atau `>`.
 
-Template kerja berikut mencakup seluruh allowlist. Kolom Hashtag adalah seluruh hashtag untuk deskripsi CTA emoji, tanpa tambahan blok lama. Variasi kata boleh selama tema dan target tetap cocok, kecuali template comedy yang sudah dikunci Akmal: pertahankan frasa dan hashtag pada tabel persis, jangan tulis ulang atau kembali menyalin ShortTime. Memakai 🐶/🐕 di teks deskripsi anjing tidak mengubah target CTA-nya: tetap 🐾.
+Template kerja berikut mencakup seluruh allowlist: 17 animasi like bertema yang file Lottie-nya dicek ada di `gstatic.com/youtube/img/lottie/custom_animated_like_icon/` (2026-12-14, D-085). Kolom Animasi YouTube adalah nama file tema itu; kata temanya (`learning`, `motorvehicle`, `americanfootball`, dan seterusnya) sudah ada di hashtag. Hoki 🏒 tidak ada animasinya, jadi topik hoki memakai fallback comedy. Kolom Hashtag adalah seluruh hashtag untuk deskripsi CTA emoji, tanpa tambahan blok lama. Variasi kata boleh selama tema dan target tetap cocok, kecuali template comedy yang sudah dikunci Akmal: pertahankan frasa dan hashtag pada tabel persis, jangan tulis ulang atau kembali menyalin ShortTime. Memakai 🐶/🐕 di teks deskripsi anjing tidak mengubah target CTA-nya: tetap 🐾.
 
-| Emoji CTA | Tema | Frasa deskripsi | Hashtag |
-| --- | --- | --- | --- |
-| 💡 | edukasi/sains | Science Facts, Learning & Discoveries 💡 | #science #learning #education #discovery #sciencefacts #educationalshorts |
-| 🎵 | musik | Music, Songs & Musical Moments 🎵🎶 | #music #songs #musical #musicians #musicshorts |
-| ✈️ | travel/tempat | Travel Destinations, Amazing Places & Hidden Gems ✈️🌍 | #travel #traveldestination #amazingplaces #hiddengems #tourism #travelshorts |
-| 🛞 | kendaraan | Cars, Wheels & Motor Vehicle Moments 🛞🚗 | #cars #wheels #motorvehicle #automotive #carvideos #carshorts |
-| 🍴 | masak/makanan | Cooking, Food & Delicious Recipes 🍴🍽️ | #cooking #food #recipes #foodie #cookingvideos #foodshorts |
-| 🐱 | kucing | Cute Cats, Funny Kittens & Cat Moments 🐱🐈 | #cat #cats #kitten #kittens #cutecats #funnycats #catlover #catvideos #catshorts |
-| 🐾 | anjing | Cute Dogs, Funny Puppies & Hilarious Dog Moments 🐾🐶🐕 | #dog #dogs #puppy #puppies #cutedogs #funnydogs #doglover #dogvideos #pets #dogshorts |
-| 😂 | komedi/fallback | Unexpected Laughs, Silly Moments & Everyday Humor 😂🤣 A Little Comedy to Make You Smile | #comedy #funny #humor #laugh #funnymoments #comedyshorts |
-| 😱 | horor | Horror, Scary Stories & Frightening Moments 😱 | #horror #scary #scarystories #frightening #horrorshorts |
-| 📺 | TV | TV Shows, Television & TV Moments 📺 | #tv #television #tvshows #tvmoments #tvshorts |
-| 🏀 | basket | Basketball, Hoops & Basketball Highlights 🏀 | #basketball #hoops #basketballhighlights #basketballshorts #sports |
-| 🏈 | American football | American Football, Touchdowns & Football Highlights 🏈 | #americanfootball #touchdown #footballhighlights #footballshorts #sports |
-| ⚽ | sepak bola | Soccer, Football Skills & Match Highlights ⚽ | #soccer #football #footballskills #matchhighlights #footballshorts #sports |
-| 🏏 | kriket | Cricket, Batting & Cricket Highlights 🏏 | #cricket #batting #crickethighlights #cricketshorts #sports |
-| ⚾ | baseball | Baseball, Home Runs & Baseball Highlights ⚾ | #baseball #homerun #baseballhighlights #baseballshorts #sports |
-| 🎾 | tenis | Tennis, Rallies & Tennis Highlights 🎾 | #tennis #tennisplayer #tennishighlights #tennisshorts #sports |
-| ⛳ | golf | Golf, Golf Balls & Golf Highlights ⛳ | #golf #golfball #golfhighlights #golfshorts #sports |
-| 🏒 | hoki | Hockey, Pucks & Hockey Highlights 🏒 | #hockey #icehockey #puck #hockeyhighlights #hockeyshorts #sports |
+| Emoji CTA | Tema | Animasi YouTube | Frasa deskripsi | Hashtag |
+| --- | --- | --- | --- | --- |
+| 💡 | edukasi/sains | `animated_like_learning_dark_v2` | Science Facts, Learning & Discoveries 💡 | #science #learning #education #discovery #sciencefacts #educationalshorts |
+| 🎵 | musik | `animated_like_music_dark_v5` | Music, Songs & Musical Moments 🎵🎶 | #music #songs #musical #musicians #musicshorts |
+| ✈️ | travel/tempat | `animated_like_travel_dark_v2` | Travel Destinations, Amazing Places & Hidden Gems ✈️🌍 | #travel #traveldestination #amazingplaces #hiddengems #tourism #travelshorts |
+| 🛞 | kendaraan | `animated_like_motorvehicle_dark_v3` | Cars, Wheels & Motor Vehicle Moments 🛞🚗 | #cars #wheels #motorvehicle #automotive #carvideos #carshorts |
+| 🍴 | masak/makanan | `animated_like_cooking_dark_v2` | Cooking, Food & Delicious Recipes 🍴🍽️ | #cooking #food #recipes #foodie #cookingvideos #foodshorts |
+| 🐱 | kucing | `animated_like_cat_dark_v2` | Cute Cats, Funny Kittens & Cat Moments 🐱🐈 | #cat #cats #kitten #kittens #cutecats #funnycats #catlover #catvideos #catshorts |
+| 🐾 | anjing | `animated_like_dog_dark_v2` | Cute Dogs, Funny Puppies & Hilarious Dog Moments 🐾🐶🐕 | #dog #dogs #puppy #puppies #cutedogs #funnydogs #doglover #dogvideos #pets #dogshorts |
+| 😂 | komedi/fallback | `animated_like_comedy_dark_v3` | Unexpected Laughs, Silly Moments & Everyday Humor 😂🤣 A Little Comedy to Make You Smile | #comedy #funny #humor #laugh #funnymoments #comedyshorts |
+| 😱 | horor | `animated_like_horror_dark_v2` | Horror, Scary Stories & Frightening Moments 😱 | #horror #scary #scarystories #frightening #horrorshorts |
+| 📺 | TV | `animated_like_tv_dark_v4` | TV Shows, Television & TV Moments 📺 | #tv #television #tvshows #tvmoments #tvshorts |
+| 🏀 | basket | `animated_like_basketball_dark_v2` | Basketball, Hoops & Basketball Highlights 🏀 | #basketball #hoops #basketballhighlights #basketballshorts #sports |
+| 🏈 | American football | `animated_like_americanfootball_dark_v2` | American Football, Touchdowns & Football Highlights 🏈 | #americanfootball #touchdown #footballhighlights #footballshorts #sports |
+| ⚽ | sepak bola | `animated_like_soccer_dark_v2` | Soccer, Football Skills & Match Highlights ⚽ | #soccer #football #footballskills #matchhighlights #footballshorts #sports |
+| 🏏 | kriket | `animated_like_cricket_dark_v2` | Cricket, Batting & Cricket Highlights 🏏 | #cricket #batting #crickethighlights #cricketshorts #sports |
+| ⚾ | baseball | `animated_like_baseball_dark_v2` | Baseball, Home Runs & Baseball Highlights ⚾ | #baseball #homerun #baseballhighlights #baseballshorts #sports |
+| 🎾 | tenis | `animated_like_tennis_dark_v2` | Tennis, Rallies & Tennis Highlights 🎾 | #tennis #tennisplayer #tennishighlights #tennisshorts #sports |
+| ⛳ | golf | `animated_like_golf_dark_v2` | Golf, Golf Balls & Golf Highlights ⛳ | #golf #golfball #golfhighlights #golfshorts #sports |
 
 Kalau tidak memakai CTA emoji (`lucky`, `subscribe`, kuis, atau tanpa CTA), deskripsi tetap format ringkasan: 2–4 kalimat Indonesia, hook → jawaban singkat → kalimat seru/pertanyaan + 1 emoji terkait; baris baru `#faktaunik #faktamenarik`, 3–8 hashtag topik huruf kecil, lalu `#shorts #shortvideo #youtubeshorts #fyp #viral #viralshorts`. Jangan menambah CTA atau menggantinya otomatis hanya demi metadata.
 

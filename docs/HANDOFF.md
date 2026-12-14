@@ -768,3 +768,17 @@
   - Render beneran (`npx remotion render --frames`) timeline sintetis dari 3 klip yang dipotong dari `source.mp4` run `dUGWsSRQ3SQ` (cadangan 0,2 dtk kayak fetch): `pushCut`, `blurSlide`, `crossZoom` di 30fps, plus `crossZoom` di 60fps. Semua jalan, transisi berpusat di cut, nggak ada frame hitam. HTML-in-canvas + WebGL2 jalan di headless render laptop.
   - Klip shot lama yang cadangannya cuma 0,05 dtk (kasus speed > 1): footage nahan frame terakhir selama transisi, nggak ada frame hitam.
 - **Belum dites:** render di winrunner (tunnel SSH lagi mati pas dicek), dan run beneran end-to-end `--from timeline` + render.
+
+# Handoff — CTA emoji pakai animasi like YouTube (D-085)
+
+- **Updated:** 2026-12-14.
+- **Branch:** `fase-cta-yt-like` (dari `fase-hook-transition`), belum merge/push. Spec `docs/superpowers/specs/2026-12-14-youtube-like-cta-design.md`, plan `docs/superpowers/plans/2026-12-14-youtube-like-cta.md`, keputusan D-085.
+- **Selesai:**
+  - Template like: 🏒 dihapus dari `YT_LIKE_EMOJI` (animasi hokinya nggak ada), tabel di `references/youtube-like-metadata.md` dapet kolom nama animasi YouTube.
+  - Python: `YT_LIKE_LOTTIE` + `prepare_cta_like` di `faktacuil/emoji.py` (download ke `cache/yt-like/`, copy ke `runs/<id>/emoji/`), `Deps.cta_like` di pipeline (dibungkus try/except), `ctaScene.likeSrc` dari `build_timeline` cuma buat format `emoji`/`emoji_question`.
+  - Remotion: `remotion/src/ytLike.ts` (frame tombol/stiker + geser posisi tengah stiker), `MobileLike` nerima `lottie` (jempol YouTube, tanpa efek hati), stiker `data-cta-emoji="youtube"` di lingkaran gelap + drop shadow. Tanpa `likeSrc` balik ke tampilan lama.
+- **Verifikasi:**
+  - Render beneran timeline sintetis (klip `out/verify-hook`, footage langit terang + arena): 🐱 dan 🏀 di 30fps, 🐱 di 60fps. Jempol outline kelihatan sebelum tap, ikon tema main pas tap, +1 tetap ada, stiker kebaca di atas langit putih. Frame 30fps f dan 60fps 2f sama.
+  - Still 🏀 dan 🏏 setelah fix posisi: ikon di tengah lingkaran.
+  - Test SSR `remotion/tests/faktacuil-cta-ytlike.cjs` (lewat `tests/test_cta_ytlike_remotion.py`), test Python di `tests/test_cta_emoji.py` dan `tests/test_faktacuil_timeline.py`.
+- **Belum dites:** run beneran end-to-end (`--from timeline` + render) di run yang CTA-nya `emoji`, download asli dari gstatic lewat pipeline (test pakai MockTransport; file di cache diambil manual pas riset), dan 15 tema lain selain 🐱/🏀/🏏 di render Remotion (posisinya cuma dicek di preview lottie-web).
