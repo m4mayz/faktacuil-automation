@@ -17,7 +17,7 @@ Jangan lompatin checkpoint. Di tiap checkpoint, berhenti dan bilang ke Akmal per
 
 - Naskah wajib `"narration_mode": "faktacuil"`. Tanpa itu pipeline nolak.
 - Source video Inggris atau Indonesia. Agent nulis ulang ke bahasa Indonesia santai.
-- Visual: intro + SFX hook di detik 0, 1 panah di shot pertama, SFX transisi, dan blur teks klip. Nggak ada emoji per beat.
+- Visual: intro + SFX hook di detik 0, 1 panah di shot pertama, 1 transisi `@remotion/transitions` di cut habis hook (`blurSlide`, `crossZoom`, atau `pushCut`, diundi per video ID; D-084), SFX transisi cuma habis hook dan pas kelompok shot ganti, dan blur teks klip. Nggak ada emoji per beat.
 - Caption default 1 kata pakai Fredoka Bold (D-072), kata `keyword` kuning (`#FFC53D`). Mode opt-in `"caption_style": "box"` tetap Arimo Bold (D-069), lihat di bawah `cta_quiz`.
 - Watermark bawaan render: logo + nama FaktaCuil di tengah atas, opacity 64%, tanpa pill.
 - CTA opsional (D-061): `lucky`/`subscribe` di tengah, `emoji`/`emoji_question` di akhir, atau kuis hitung kata di akhir. Kuis bisa digabung dengan CTA tengah, bukan CTA emoji.
@@ -175,7 +175,7 @@ Exit 1: baca pesan error-nya, lapor ke Akmal. Jangan retry berkali-kali.
 - VoiceStudio sudah dihapus total (2026-11-25): jangan pasang ulang, jangan jalankan launcher-nya, jangan pakai port 3900. Kalau audio run lama sudah ada, pakai ulang; jangan ganti provider atau buat suara baru tanpa izin.
 - Jangan generate ulang suara, dan jangan hapus `voice.mp3`/`script.json` tanpa izin Akmal.
 - Log `[tts] FaktaCuil estimasi final …` ngasih peringatan kalau estimasi di luar 20–30 detik. Audio tetap disimpan; jangan regenerate atau ubah speed otomatis.
-- Plan nggak bikin segmen hook. Shot maksimal 3 detik (`faktacuil_max_shot_seconds`, D-053), jadi biasanya 1 beat = 1 shot. Kalau beberapa shot pakai link yang sama, isi Mulai beda-beda biar dapet adegan lain dan SFX transisinya bunyi.
+- Plan nggak bikin segmen hook. Shot maksimal 3 detik (`faktacuil_max_shot_seconds`, D-053), jadi biasanya 1 beat = 1 shot. Kalau beberapa shot pakai link yang sama, isi Mulai beda-beda biar dapet adegan lain.
 
 Exit 3 "Nunggu input" = plan udah jadi, lanjut ke brief.
 
@@ -214,9 +214,9 @@ Detail brief/timeline FaktaCuil:
 - Shot di brief urut 1..N dalam satu kartu; badge kelompok cuma info, bukan pemisah kartu.
 - Tiap shot punya pilihan speed 0.5x–2x (default 1x). Foto diabaikan (pilihannya disabled). Fetch ngambil `durasi shot × speed` detik source lalu dipadatkan ke durasi shot, jadi caption/timeline nggak berubah.
 - Tiap shot video punya checkbox Mute (default dicentang). Di-uncheck → input Volume 0–200 % (default 100) + label volume BGM video ini buat perbandingan (D-071). Audio klip dipotong pas fetch (pakai `atempo` kalau speed ≠ 1), jadi ganti mute butuh `--from fetch`. Ganti volume aja cukup `--from timeline`.
-- Radio "SFX transisi" per video: klik + SFX random (default), klik aja, atau tanpa SFX. Ngatur semua bunyi pergantian shot, bukan klik CTA atau SFX kustom per shot. Cukup `--from timeline`.
+- Radio "SFX transisi" per video: klik + SFX random (default), klik aja, atau tanpa SFX. Bunyinya cuma di cut habis hook dan cut yang kelompoknya (`subject`) ganti; cut lain senyap (D-084). Klik CTA dan SFX kustom per shot nggak ikut diatur. Cukup `--from timeline`.
 - Tombol Preview klip aktif sendiri begitu badge unduhan `siap` (nggak perlu refresh). Ganti link nutup preview lama, dan "Dari preview" ngasih detik SFX dalam detik shot (dibagi speed).
-- Frame referensi FaktaCuil ada di kartu "Frame referensi source" (2 frame acak per shot source, maksimal 60 shot yang nyebar sampai shot terakhir), bukan 3 frame per shot. Kartu ketutup default; brief tetap jalan walau kartunya kosong (pesannya nyuruh `--from plan`).
+- Frame referensi FaktaCuil diambil dari shot source (2 frame acak per shot source, maksimal 60 shot yang nyebar sampai shot terakhir) dan ditaruh di kartu shot yang posisi waktunya sebanding (perkiraan, D-083). Brief tetap jalan walau frame-nya kosong (hint-nya nyuruh `--from plan`).
 - `intro` + SFX hook di detik 0, `overlays` cuma 1 panah di shot pertama. `timeline.json` punya `captionStyle: "faktacuil"`; `ctaScene` cuma ada kalau `cta_scene` diisi. `lucky`/`subscribe`: tombol hati bulat ala rail kanan Shorts di HP + label "Suka" → titik sentuh nge-tap → hati mantul jadi merah + ring burst, partikel, hati kecil melayang, "+1" (`FaktaCuilLike.tsx`, D-070; alur dan timing dari FaktaBor `pJe_Qok8qDA`) → stiker flat objek tema; `subscribe` nambah baris ala Shorts HP pas kata "subscribe" diucapin: avatar + @FaktaCuil + pill putih "Subscribe" → tap → pill abu "Disubscribe" + lonceng goyang, ring, confetti (`FaktaCuilSubscribe.tsx`). `emoji`: tombol hati di-tap (posisinya naik ke y 560 biar nggak nutup emoji) → emoji besar yang tahan sampai video selesai; klik dan emoji muncul di kata "emoji". Stiker objek itu **SVG** (`FaktaCuilStickers.tsx`), bukan Lottie. Lottie Noto cuma buat emoji CTA: kalau nggak ada, log `PERINGATAN` dan CTA tetap jalan pakai emoji statis (nggak bikin run gagal). Tombol like/subscribe dan titik sentuh selalu di atas stiker/emoji. Scene CTA tengah berhenti di shot jawaban pertama; scene `emoji` sampai akhir video. Klip CTA tampil normal, nggak di-blur.
 - Tombol hati baru muncul maksimal 12 frame sebelum tap (0,4 detik di timeline 30 fps), untuk semua format CTA FaktaCuil. Cue klik, timing emoji/stiker, dan lama tampil setelah tap tetap sama.
 - Caption: kalimat tanya kebawa "?", caption ngilang pas jeda ≥0,25 detik, lebar maksimal 60% frame.

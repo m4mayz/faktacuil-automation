@@ -6,7 +6,11 @@ from faktacuil.pipeline import run_pipeline
 from faktacuil.steps.timeline import (
     CAPTION_KEYWORD,
     FAKTACUIL_SUBSCRIBE_CLICK,
+    HOOK_TRANSITION_FRAMES,
+    HOOK_TRANSITIONS,
+    SFX_LEAD_FRAMES,
     build_timeline,
+    scale_frames,
     to_frame,
 )
 from faktacuil.store import RunPaths, read_json
@@ -249,3 +253,65 @@ def test_pipeline_reads_transition_sfx_from_links(world):
                          runs_dir=world.runs, no_render=True, **QUIET)
     srcs = [s["src"] for s in read_json(paths.timeline_json)["sfx"]]
     assert "audio/sfx/cut.mp3" not in srcs and "audio/sfx/click.mp3" in srcs
+
+
+GROUPED = ["kucing", "kucing", "kardus", "kardus", "", "", "kucing", "", ""]  # beat 4-5 CTA
+
+
+def grouped(seed="abc", clips_edit=None):
+    script, alignment, clips = faktacuil_timeline_fixture(25, faktacuil_script().model_dump())
+    for beat, subject in zip(script["beats"], GROUPED):
+        beat["subject"] = subject
+    if clips_edit:
+        clips_edit(clips["shots"])
+    return build_timeline(clips, 25, 0.5, script=script, alignment=alignment, audio=AUDIO_ALL_SFX,
+                          log=lambda m: None, seed=seed)
+
+
+def test_transition_sfx_only_after_hook_and_on_group_change():
+    tl = grouped()
+    cuts = {s["from"] for s in tl["sfx"] if s["src"] == "audio/sfx/cut.mp3"}
+    # shot 1 = habis hook (kelompok sama), 2 kucing→kardus, 4 kardus→cta, 6 cta→kucing; 3/5/7/8 senyap
+    assert cuts == {tl["shots"][i]["from"] - SFX_LEAD_FRAMES for i in (1, 2, 4, 6)}
+
+
+def test_hook_transition_is_seeded_and_centered_on_hook_cut():
+    tl = grouped()
+    hook = tl["hookTransition"]
+    assert hook["type"] in HOOK_TRANSITIONS and hook["durationInFrames"] == HOOK_TRANSITION_FRAMES == 12
+    assert hook["from"] == tl["shots"][1]["from"]
+    assert grouped()["hookTransition"] == hook
+    assert len({grouped(seed=s)["hookTransition"]["type"] for s in "abcdefghijklmnop"}) > 1
+
+
+def test_no_hook_transition_when_hook_cut_continues_same_clip():
+    def same_clip(shots):
+        for shot in shots[:2]:
+            shot["page_url"] = "https://www.tiktok.com/@a/video/1"
+        shots[0]["source_s"] = 0.0
+        shots[1]["source_s"] = shots[0]["end_s"] - shots[0]["start_s"]
+
+    tl = grouped(clips_edit=same_clip)
+    assert "hookTransition" not in tl
+    cuts = {s["from"] for s in tl["sfx"] if s["src"] == "audio/sfx/cut.mp3"}
+    assert tl["shots"][1]["from"] - SFX_LEAD_FRAMES not in cuts
+
+
+def test_no_hook_transition_for_short_shots_or_clips_without_beat():
+    def short_hook(shots):
+        shots[1]["start_s"] = 0.3  # shot hook cuma 9 frame
+
+    assert "hookTransition" not in grouped(clips_edit=short_hook)
+
+    def no_beat(shots):
+        for shot in shots:
+            shot.pop("beat")
+
+    tl = grouped(clips_edit=no_beat)
+    assert "hookTransition" not in tl and tl["shots"]
+
+
+def test_hook_transition_scales_to_60fps():
+    tl = grouped()
+    scaled = scale_frames(tl, 60)["hookTransition"]
+    assert scaled == {**tl["hookTransition"], "from": tl["hookTransition"]["from"] * 2, "durationInFrames": 24}

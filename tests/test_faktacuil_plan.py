@@ -85,3 +85,17 @@ def test_faktacuil_plan_drops_queries_zh(tmp_path, cut_video):
     data = run_plan(RunPaths(tmp_path / "run"), script, tts, SOURCE, max_shot_s=2.0, download_source=lambda vid, dest: shutil.copyfile(cut_video, dest), log=lambda m: None)
     assert all(shot["keywords"]["zh"] == [] for shot in data["shots"])
     assert all(group["keywords"]["zh"] == [] for group in data["groups"])
+
+
+def test_beat_groups_match_plan_groups(tmp_path, cut_video):
+    from faktacuil.steps.plan import beat_groups
+
+    script = faktacuil_script().model_dump()
+    for i, subject in enumerate(["kucing", "", "kardus", "kardus", "", "", "kucing"]):
+        script["beats"][i]["subject"] = subject
+    tts = dict(duration_s=25, alignment=fake_alignment(script_text(script["beats"]), 25))
+    data = run_plan(RunPaths(tmp_path / "run"), script, tts, SOURCE, max_shot_s=2.0,
+                    download_source=lambda vid, dest: shutil.copyfile(cut_video, dest), log=lambda m: None)
+    groups = beat_groups(script)
+    assert groups[:7] == ["kucing", "kucing", "kardus", "kardus", "cta", "cta", "kucing"]
+    assert all(groups[s["beat"]] == s["group"] for s in data["shots"])

@@ -10,6 +10,7 @@
     "@remotion/google-fonts": "4.0.538",
     "@remotion/lottie": "4.0.538",
     "@remotion/media": "4.0.538",
+    "@remotion/transitions": "4.0.538",
     "lottie-web": "5.13.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
