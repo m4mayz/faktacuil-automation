@@ -758,3 +758,13 @@
   - Frame per shot dicek pakai salinan run `dUGWsSRQ3SQ` dari winrunner (10 shot, 12 shot source): tiap kartu dapet 2–4 frame urut sesuai detik source, lightbox kebuka dengan frame yang bener, nggak ada overflow di 390 dan 1440.
   - Click-through di browser: 4 filter, chip shot (scroll pas di bawah topbar), putar narasi per beat, Clear lalu isi ulang (alat klip ilang/muncul, hitungan header ikut), mute → baris volume, SFX + detik → ringkasan, transisi → ringkasan panel, lightbox buka/tutup, mode mini/besar/sembunyi/tab, tap mini = play/pause, reload balikin scroll/detik video/filter/panel. POST `/api/links` di-mock pas click-through biar nggak nulis ke run atau download link.
 - **Belum dites:** HP beneran lewat LAN/ngrok (iOS Safari, keyboard on-screen, PiP di HP), upload file dari HP, dan Simpan beneran ke server (jalur API-nya tetap dicover test server).
+
+# Handoff — Transisi habis hook + SFX transisi dikurangin (D-084)
+
+- **Updated:** 2026-12-14.
+- **Branch:** `fase-hook-transition` (dari `fase-brief-redesign`), belum merge/push. Spec `docs/superpowers/specs/2026-12-14-hook-transition-design.md`, plan `docs/superpowers/plans/2026-12-14-hook-transition.md`, keputusan D-084.
+- **Selesai:** `beat_groups` di `steps/plan.py`; `_transition_cuts` + `_hook_transition` di `steps/timeline.py` (seed = nama folder run = video ID); `hookTransition` di `timeline.json`; `remotion/src/HookTransitionShots.tsx` (TransitionSeries lokal) + `hookTransition.ts` (pasangan shot + fallback `pushCut`); `@remotion/transitions@4.0.538` di `remotion/package.json`; teks picker SFX transisi di brief.
+- **Verifikasi:**
+  - Render beneran (`npx remotion render --frames`) timeline sintetis dari 3 klip yang dipotong dari `source.mp4` run `dUGWsSRQ3SQ` (cadangan 0,2 dtk kayak fetch): `pushCut`, `blurSlide`, `crossZoom` di 30fps, plus `crossZoom` di 60fps. Semua jalan, transisi berpusat di cut, nggak ada frame hitam. HTML-in-canvas + WebGL2 jalan di headless render laptop.
+  - Klip shot lama yang cadangannya cuma 0,05 dtk (kasus speed > 1): footage nahan frame terakhir selama transisi, nggak ada frame hitam.
+- **Belum dites:** render di winrunner (tunnel SSH lagi mati pas dicek), dan run beneran end-to-end `--from timeline` + render.

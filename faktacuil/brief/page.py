@@ -1773,7 +1773,7 @@ def _transition_picker(choice: str) -> str:
       <section class="transition-picker" role="radiogroup" aria-labelledby="transition-title">
         <h3 id="transition-title">SFX transisi</h3>
         <div class="options">{radios}</div>
-        <p>Berlaku buat semua pergantian shot di video ini. Klik CTA dan SFX kustom per shot nggak ikut.</p>
+        <p>Bunyi cuma pas habis hook dan pas pindah kelompok shot. Klik CTA dan SFX kustom per shot nggak ikut.</p>
       </section>"""
 
 
