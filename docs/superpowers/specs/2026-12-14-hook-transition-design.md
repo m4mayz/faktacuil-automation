@@ -13,11 +13,11 @@ Akmal ngerasa SFX transisi di tiap ganti klip kebanyakan. Bunyinya cukup di 2 mo
    - cut yang kelompoknya ganti: kelompok shot ini beda dari shot sebelumnya. Kelompok dihitung sama persis kayak plan/brief (`subject` per beat, CTA = 1 kelompok).
 
    Cut lain senyap. Shot lanjutan dari klip yang sama tetap bukan transisi. SFX hook + intro di detik 0, klik CTA, dan SFX kustom per shot nggak berubah.
-2. **Transisi visual habis hook** dari package `@remotion/transitions` (di-install, versi sama kayak Remotion lain: `4.0.538`). Kandidat: `slide` dari kanan, `wipe` dari kanan, `iris`, `flip` dari kanan. Satu dipilih acak per video pakai seed video ID, jadi render ulang hasilnya sama. Kalau cut habis hook itu lanjutan klip yang sama, atau semua shot masih beat 0, nggak ada transisi.
+2. **Transisi visual habis hook** dari package `@remotion/transitions` (di-install, versi sama kayak Remotion lain: `4.0.538`). Kandidat dipilih Akmal: `blurSlide`, `crossZoom`, `pushCut`. Satu diundi per video pakai seed video ID, jadi render ulang hasilnya sama. Kalau cut habis hook itu lanjutan klip yang sama, atau semua shot masih beat 0, nggak ada transisi.
 
 ## Pendekatan
 
-Dipilih **A: presentasi dipasang manual di titik cut.** Python (`build_timeline`) nentuin cut dan jenis transisi, nulis `hookTransition: {type, from, durationInFrames}` ke `timeline.json`. Remotion (`ShortVideo`) bungkus shot yang keluar pakai komponen presentasi arah `exiting`, shot yang masuk arah `entering`. Transisinya 12 frame (0,4 detik) dan berpusat di cut: shot lama diperpanjang 6 frame, shot baru mulai 6 frame lebih awal. Dua-duanya muat di cadangan footage 0,2 detik yang udah dipotong fetch (`TAIL_S`). Timing suara, caption, overlay, dan shot lain nggak berubah. Run lama cukup `--from timeline`.
+Dipilih **A: transisi cuma di titik cut habis hook, berpusat di cut.** Python (`build_timeline`) nentuin cut dan jenis transisi, nulis `hookTransition: {type, from, durationInFrames}` ke `timeline.json`. Remotion (`ShortVideo`) render 2 shot di batas hook di dalam `<TransitionSeries>` lokal (`blurSlide`/`crossZoom` butuh koordinasi gambar keluar-masuk dari `TransitionSeries`, jadi nggak dipasang manual). Shot lama `durasi + 6`, transisi 12 frame (0,4 detik), shot baru `durasi + 6`: total sama kayak tanpa transisi dan shot baru mulai 6 frame sebelum cut. Dua-duanya muat di cadangan footage 0,2 detik yang udah dipotong fetch (`TAIL_S`). Timing suara, caption, overlay, dan shot lain nggak berubah. Run lama cukup `--from timeline`.
 
 Ditolak:
 
@@ -29,6 +29,7 @@ Ditolak:
 - Langkah hiasan nggak boleh bikin run gagal: data kurang (clip tanpa `beat`, naskah nggak ada) = transisi dilewat + log, bukan error.
 - `hookTransition` lewat `scale_frames` buat render 60fps (pakai key `from`/`durationInFrames` yang udah dikenal).
 - SFX dan BGM tetap pilihan Akmal: nggak ada file SFX baru.
+- `blurSlide` dan `crossZoom` pakai HTML-in-canvas (+ WebGL2 buat `crossZoom`). Kalau browser render nggak support, Remotion ngelempar error dan render gagal. Jadi `ShortVideo` ngecek `HtmlInCanvas.isSupported()` dan jatuh ke `pushCut` kalau nggak support.
 
 ## Diserahin ke builder
 
