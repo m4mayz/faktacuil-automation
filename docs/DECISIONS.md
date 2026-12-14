@@ -813,3 +813,15 @@ Keputusan penting project mayzfact-automation. Detail teknis Fase 1 ada di [`doc
 
 - Akmal minta jam tayang FaktaCuil balik ke 08.00 dan 12.00 WIB (2026-12-11), mengganti D-073. `faktacuil_slot_hours = (8, 12)`, tetap maksimal 2 video per hari.
 - Video yang udah terjadwal nggak dipindah otomatis; `next-slot` cuma ngisi slot kosong berikutnya.
+
+## D-083: Brief klip dirombak, video source tetap kelihatan di HP
+
+- Akmal minta (2026-12-14) tampilan brief klip dirombak total dan harus enak di HP maupun desktop. Yang paling bikin lambat: di HP dia harus buka-tutup fullscreen atau scroll ke atas tiap mau lihat video source. Akmal pilih opsi mini player.
+- Video source cuma satu `<video playsinline>`, jadi ganti mode nggak motong pemutaran. Desktop (≥1024px): kolom kiri sticky dengan controls native. Di bawah 1024px ada 3 mode: mini 9:16 di pojok kanan bawah (tap = play/pause), besar (pita 55dvh dengan controls native), dan sembunyi (tinggal tab "Video" di pinggir). Mode terakhir disimpan di `localStorage` `brief-player-mode`. Tombol PiP cuma muncul kalau browser-nya support.
+- Pas kolom teks/angka kefokus (keyboard HP kebuka), player, dock, dan strip shot minggir dulu.
+- Reload habis Simpan, upload, atau pipeline selesai bawa detik video, posisi scroll, filter, dan panel yang kebuka lewat `sessionStorage` `brief-restore`.
+- Tema gelap aja, font sistem (Google Fonts dibuang), aksen biru `#6aa6ff`. Kuning dan merah cuma buat status. Semua pasangan teks dicek kontrasnya minimal 4.5:1.
+- Kartu shot: naskah, frame referensi, dan keyword di kiri; link dan alat klip di kanan (container query ≥720px); satu kolom di HP. Alat klip baru muncul setelah shot punya link. SFX kustom dilipat jadi ringkasan (`SFX: punch gaming · 0.8s`).
+- BGM, SFX transisi, dan frame referensi source digabung jadi panel "Pengaturan video" yang ketutup default, ringkasannya di judul panel.
+- Filter Bermasalah sekarang beneran ngitung (status error, atau OK dengan catatan). Sebelumnya hardcode 0.
+- API server, `links.json`, dan format file lain nggak berubah.
