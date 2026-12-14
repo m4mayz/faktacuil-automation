@@ -7,7 +7,7 @@ import {MobileSubscribe} from './FaktaCuilSubscribe';
 import {Sticker} from './FaktaCuilStickers';
 import {useTimeBase} from './timeBase';
 import type {FaktaCuilSceneData} from './types';
-import {likeStickerFrame} from './ytLike';
+import {likeStickerFrame, stickerShift} from './ytLike';
 
 // Referensi urutan CTA tengah: FaktaBor pJe_Qok8qDA.
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
@@ -94,6 +94,8 @@ export const FaktaCuilCtaVisual: React.FC<{scene: FaktaCuilSceneData; frame: num
             rotate: `${m.rotate}deg`, scale: m.scale, opacity: m.opacity, width: STICKER_SIZE, height: STICKER_SIZE,
           };
           if (like) {
+            const px = (v: number) => Math.round((v * LIKE_STICKER_LOTTIE) / 48 * 100) / 100;
+            const [sx, sy] = stickerShift(scene.likeSrc);
             // Lingkaran gelap kayak tombol like + bayangan: ikon putih YouTube tetap kebaca di footage terang.
             return (
               <div data-cta-emoji="youtube" style={box}>
@@ -102,7 +104,8 @@ export const FaktaCuilCtaVisual: React.FC<{scene: FaktaCuilSceneData; frame: num
                   border: '3px solid rgba(255,255,255,0.22)', boxShadow: '0 14px 40px rgba(0,0,0,.35)',
                 }}/>
                 <div style={{
-                  position: 'absolute', left: '50%', top: '50%', translate: '-50% -50%', width: LIKE_STICKER_LOTTIE,
+                  position: 'absolute', left: '50%', top: '50%', translate: `calc(-50% + ${px(sx)}px) calc(-50% + ${px(sy)}px)`,
+                  width: LIKE_STICKER_LOTTIE,
                   height: LIKE_STICKER_LOTTIE, filter: 'drop-shadow(0 6px 14px rgba(0,0,0,.55))',
                 }}>
                   <Freeze frame={likeStickerFrame(stickerFrame, like.fr)}>

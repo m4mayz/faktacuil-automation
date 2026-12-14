@@ -37,7 +37,7 @@ for (const ext of ['.ts', '.tsx']) {
   };
 }
 const {renderToStaticMarkup} = require('react-dom/server');
-const {likeButtonFrame, likeStickerFrame} = require('../src/ytLike.ts');
+const {likeButtonFrame, likeStickerFrame, stickerShift} = require('../src/ytLike.ts');
 const {FaktaCuilCtaVisual} = require('../src/FaktaCuilCta.tsx');
 
 assert.equal(likeButtonFrame(-3, 60, 120), 0);
@@ -47,6 +47,13 @@ assert.equal(likeButtonFrame(100, 60, 120), 119);
 assert.equal(likeStickerFrame(0, 60), 4);
 assert.equal(likeStickerFrame(5, 60), 14);
 assert.equal(likeStickerFrame(50, 60), 24);
+
+// Bola olahraga di f24 masih di pojok kanan atas kanvas 48: stiker digeser biar ikon di tengah lingkaran.
+const [cx, cy] = stickerShift('emoji/animated_like_cricket_dark_v2.json');
+assert.ok(Math.abs(cx + 8.8) < 0.01 && Math.abs(cy - 9.9) < 0.01, `${cx},${cy}`);
+assert.deepEqual(stickerShift('emoji/animated_like_cat_dark_v2.json'), [0, 0.4]);
+assert.deepEqual(stickerShift('emoji/lain.json'), [0, 0]);
+assert.deepEqual(stickerShift(undefined), [0, 0]);
 
 const base = {
   style: 'faktacuil', format: 'emoji', emoji: '🐱', from: 0, durationInFrames: 150,
@@ -80,6 +87,11 @@ assert.doesNotMatch(after.sticker, /data-cta-emoji="(lottie|static)"/);
 const late = markup(yt, 100);
 assert.match(late, /data-cta-emoji="youtube"[\s\S]*?data-freeze="24"/);
 assert.doesNotMatch(late, /data-cta-like="mobile"/);
+
+// Stiker kriket digeser (24-32.8, 24-14.1) × 600/48 px; tombol like tetap pakai bingkai asli YouTube.
+const cricket = parts(markup({likeSrc: 'emoji/animated_like_cricket_dark_v2.json'}, 15));
+assert.match(cricket.sticker, /translate:calc\(-50% \+ -110px\) calc\(-50% \+ 123\.75px\)/);
+assert.doesNotMatch(cricket.button, /calc\(-50%/);
 
 // Tanpa likeSrc, atau file-nya gagal dimuat: tampilan lama (hati + emoji statis).
 for (const scene of [{}, {likeSrc: 'emoji/rusak.json'}]) {
