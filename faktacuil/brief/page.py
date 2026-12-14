@@ -26,6 +26,14 @@ _CSS = """
   --blue-soft: #27406a;
   --brand: #ffc53d;
   --brand-ink: #2a1a0e;
+  --blue-text: #8cc0ff;
+  --field: #141c2e;
+  --field-edge: #5a8fd8;
+  --teal: #4fd1c5;
+  --teal-soft: #1b3f4a;
+  --green-soft: #1d3f37;
+  --red-soft: #432b3a;
+  --yellow-soft: #3f3a2a;
   --ok: #6cd49a;
   --warn: #ffa14a;
   --err: #ff8077;
@@ -138,12 +146,20 @@ img, video { max-inline-size: 100%; }
 .btn:active:not(:disabled) { transform: scale(0.98); }
 .btn:disabled { color: var(--t3); border-style: dashed; background: transparent; }
 .btn.primary { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); font-weight: 600; }
+.btn-blue { background: var(--accent); border-color: var(--accent); color: var(--ink); font-weight: 600; }
+.btn-green { background: var(--green-soft); border-color: var(--ok); color: var(--ok); }
+.btn-red { background: var(--red-soft); border-color: var(--err); color: var(--err); }
+.btn-teal { background: var(--teal-soft); border-color: var(--teal); color: var(--teal); }
 .btn.upload { position: relative; overflow: hidden; }
 .btn.upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
 .btn.upload:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (hover: hover) {
   .btn:hover:not(:disabled) { background: var(--s3); }
   .btn.primary:hover:not(:disabled) { background: #ffd166; }
+  .btn-blue:hover:not(:disabled) { background: #7db8ff; }
+  .btn-green:hover:not(:disabled) { background: #245043; }
+  .btn-red:hover:not(:disabled) { background: #553444; }
+  .btn-teal:hover:not(:disabled) { background: #214d5a; }
   .shot-chip:hover { background: var(--s2); }
   .shot-chip.is-filled:hover { background: #30507f; }
 }
@@ -298,7 +314,7 @@ details[open] > summary::after { transform: rotate(-135deg); margin-bottom: -3px
 .bgm-controls select { flex: 1 1 220px; }
 select {
   min-block-size: var(--tap); padding: 0 8px;
-  background: var(--s2); border: 1px solid var(--edge); border-radius: var(--r);
+  background: var(--field); border: 1px solid var(--field-edge); border-radius: var(--r);
 }
 .options { display: flex; flex-wrap: wrap; gap: 6px; }
 .pill { position: relative; display: inline-flex; }
@@ -332,6 +348,7 @@ select {
 .filter-btn[aria-pressed="true"] { background: var(--blue-soft); color: var(--t1); box-shadow: inset 0 0 0 1px var(--line-2); }
 .filter-btn[aria-pressed="true"] span { color: var(--t2); }
 .filter-btn.has-issue span { color: var(--err); }
+#count-filled { color: var(--ok); }
 @media (max-width: 559.98px) {
   .filters { inline-size: 100%; overflow-x: auto; }
   .filter-btn { flex: 1 0 auto; padding: 0 10px; }
@@ -361,16 +378,19 @@ select {
 .beat > button {
   display: inline-flex; align-items: center; gap: 6px;
   min-block-size: var(--tap); padding: 0 10px;
-  border: 1px solid var(--edge); border-radius: var(--r);
-  background: transparent; color: var(--t1);
+  border: 1px solid var(--teal); border-radius: var(--r);
+  background: var(--teal-soft); color: var(--teal);
   font: 500 13px var(--mono); font-variant-numeric: tabular-nums;
 }
-.beat > button.is-playing { background: var(--accent); border-color: var(--accent); color: var(--ink); }
-.beat > button:disabled { color: var(--t3); border-style: dashed; }
+.beat > button.is-playing { background: var(--teal); border-color: var(--teal); color: var(--ink); }
+.beat > button:disabled { color: var(--t3); border-color: var(--edge); border-style: dashed; background: transparent; }
 @media (hover: hover) {
-  .beat > button:hover:not(:disabled):not(.is-playing) { background: var(--s3); }
+  .beat > button:hover:not(:disabled):not(.is-playing) { background: #214d5a; }
 }
-.z-badge { padding: 2px 8px; border-radius: var(--r-sm); background: var(--s2); font-size: 12px; color: var(--t2); }
+.z-badge { padding: 2px 8px; border-radius: var(--r-sm); background: var(--s2); font-size: 12px; font-weight: 500; color: var(--t2); }
+.z-badge.video { background: var(--blue-soft); color: var(--blue-text); }
+.z-badge.photo { background: var(--green-soft); color: var(--ok); }
+.z-badge.group { background: var(--yellow-soft); color: var(--brand); }
 .state { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--t3); text-align: right; }
 .state.saved { color: var(--t2); }
 .state.ok { color: var(--ok); }
@@ -393,22 +413,22 @@ select {
 .kw {
   display: inline-flex; align-items: center; gap: 6px;
   min-block-size: var(--tap); max-inline-size: 100%; padding: 0 10px;
-  border: 1px solid var(--line-2); border-radius: var(--r);
-  background: transparent; color: var(--t2); font-size: 13px; text-align: left;
+  border: 1px solid transparent; border-radius: var(--r);
+  background: var(--s2); color: var(--t1); font-size: 13px; text-align: left;
 }
-.kw svg { flex: none; color: var(--t3); }
+.kw svg { flex: none; color: var(--brand); }
 .kw.copied { border-color: var(--accent); color: var(--t1); }
 .kw.copied svg { color: var(--accent); }
 @media (hover: hover) {
-  .kw:hover { background: var(--s2); color: var(--t1); }
+  .kw:hover { background: var(--s3); }
 }
 .kw-empty { font-size: 13px; color: var(--t3); }
 .shot-link { grid-area: link; display: flex; flex-direction: column; gap: 8px; min-inline-size: 0; }
 .link-label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--t2); }
-.source-token { font: 500 12px var(--mono); color: var(--t3); }
+.source-token { font: 500 12px var(--mono); color: var(--blue-text); }
 .link-input, .field input {
-  background: var(--s2); color: var(--t1);
-  border: 1px solid var(--edge); border-radius: var(--r);
+  background: var(--field); color: var(--t1);
+  border: 1px solid var(--field-edge); border-radius: var(--r);
 }
 .link-input { inline-size: 100%; min-block-size: 44px; padding: 8px 12px; font-size: 16px; }
 .link-input::placeholder, .field input::placeholder { color: var(--t3); }
@@ -1149,7 +1169,7 @@ function closePreview(idx) {
 function previewButton(label, onClick) {
   const b = document.createElement('button');
   b.type = 'button';
-  b.className = 'btn';
+  b.className = 'btn btn-teal';
   b.textContent = label;
   b.addEventListener('click', onClick);
   return b;
@@ -1567,7 +1587,7 @@ def _clip_tools(s_idx: int, dur: float, entry: dict | str | None, sfx_names: lis
         </div>
         <div class="tool-row">
           <div class="preview-box" data-preview="{s_idx}">
-            <button type="button" class="btn" data-preview-btn="{s_idx}" aria-expanded="false"{disabled}
+            <button type="button" class="btn btn-teal" data-preview-btn="{s_idx}" aria-expanded="false"{disabled}
                     onclick="togglePreview({s_idx})">Preview klip</button>
           </div>
           <div class="audio-pick" data-audio-pick="{s_idx}">
@@ -1587,7 +1607,7 @@ def _clip_tools(s_idx: int, dur: float, entry: dict | str | None, sfx_names: lis
           </div>
           <div class="sfx-time" data-sfx-time="{s_idx}"{"" if has_sfx else " hidden"}>
             <label class="field">Bunyi di detik <input type="number" step="0.1" min="0" max="{dur:.1f}" inputmode="decimal" data-sfx-at="{s_idx}" value="{escape(at)}" placeholder="0.0"> s</label>
-            <button type="button" class="btn" onclick="sfxFromPreview({s_idx})">Dari preview</button>
+            <button type="button" class="btn btn-teal" onclick="sfxFromPreview({s_idx})">Dari preview</button>
           </div>
         </details>
       </div>"""
@@ -1656,9 +1676,9 @@ def _shot_row(shot: dict, group: dict, entry: dict | str | None, state: dict, vo
         <div class="link-label"><label for="link-{s_idx}">Link klip</label><span class="source-token" data-token-badge="{s_idx}">{_detect_token(url_val)}</span></div>
         <input type="text" data-shot="{s_idx}" value="{escape(url_val)}" id="link-{s_idx}" class="link-input" placeholder="Link Douyin, TikTok, Pinterest, atau upload" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
         <div class="link-actions">
-          <button type="button" class="btn" onclick="pasteToShot({s_idx})" aria-label="Paste link shot {num}">Paste</button>
-          <label class="btn upload">Upload<input type="file" accept="video/*,image/*" onchange="uploadShot({s_idx}, this)" aria-label="Upload file klip shot {num}"></label>
-          <button type="button" class="btn" onclick="clearShot({s_idx})" aria-label="Clear link shot {num}">Clear</button>
+          <button type="button" class="btn btn-blue" onclick="pasteToShot({s_idx})" aria-label="Paste link shot {num}">Paste</button>
+          <label class="btn btn-green upload">Upload<input type="file" accept="video/*,image/*" onchange="uploadShot({s_idx}, this)" aria-label="Upload file klip shot {num}"></label>
+          <button type="button" class="btn btn-red" onclick="clearShot({s_idx})" aria-label="Clear link shot {num}">Clear</button>
         </div>
         {_clip_tools(s_idx, shot["end_s"] - shot["start_s"], entry, sfx_names or [], preview_start, ready,
                      start_val, end_val, has_val)}
@@ -1718,7 +1738,7 @@ def _bgm_picker(names: list[str], choice: str | None) -> str:
           <select id="brief-bgm" data-saved="{saved}" data-default="{default_track}" aria-describedby="bgm-status" onchange="saveBgm(this)"{disabled}>
             {''.join(options)}
           </select>
-          <button id="bgm-preview" type="button" class="btn" onclick="toggleBgmPreview()"{disabled}>Preview BGM</button>
+          <button id="bgm-preview" type="button" class="btn btn-teal" onclick="toggleBgmPreview()"{disabled}>Preview BGM</button>
         </div>
         <audio id="bgm-audio" preload="none" hidden onplaying="bgmPreviewState('playing')" onpause="bgmPreviewState(this.error ? 'error' : 'idle')" onended="bgmPreviewState('idle')" onerror="bgmPreviewState('error')"></audio>
         <p id="bgm-status" role="status">{message}</p>
