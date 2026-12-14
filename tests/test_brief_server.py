@@ -169,6 +169,14 @@ def test_save_links_per_shot(server):
     assert bad.status_code == 400 and "shot 100" in bad.json()["error"]
 
 
+def test_save_links_rejects_raw_entry_outside_manual(server):
+    paths, base = server
+    httpx.post(base + "/api/links", json={"shots": {"0": "https://a.b/c"}})
+    bad = httpx.post(base + "/api/links", json={"shots": {"0": {"file": "voice.wav"}}})
+    assert bad.status_code == 400 and "folder manual/" in bad.json()["error"]
+    assert read_json(paths.links_json) == {"shots": {"0": {"url": "https://a.b/c"}}}
+
+
 def test_upload_file_to_shot(server):
     paths, base = server
     httpx.post(base + "/api/links", json={"shots": {"0": "https://a.b/c"}})

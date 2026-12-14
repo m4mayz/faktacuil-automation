@@ -152,7 +152,10 @@ def normalize_links(raw: dict, group_ids: list[str] | None = None, shot_count: i
                     continue
                 entry = _entry(line, f"shot {idx + 1}")
             elif isinstance(value, dict):
-                entry = {k: v for k, v in value.items() if k not in ("sfx", "speed")}  # SFX/speed cuma lewat attach_*
+                if not isinstance(value.get("file") or value.get("url"), str):
+                    raise ValueError(f"shot {idx + 1}: entry harus punya url atau file")
+                # dict dari client lain dicek sama kayak teks; sfx/speed/volume cuma lewat attach_*
+                entry = _entry(lines_of([value]), f"shot {idx + 1}")
             else:
                 continue
             shots[str(idx)] = entry

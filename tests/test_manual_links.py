@@ -201,6 +201,35 @@ def test_normalize_links_drops_unchecked_speed_from_raw_entries():
     assert res == {"shots": {"0": {"url": "https://a.b/v"}}}
 
 
+def test_normalize_links_drops_unchecked_volume_from_raw_entries():
+    res = normalize_links({"shots": {"0": {"url": "https://a.b/v", "volume": 50}}}, shot_count=5)
+    assert res == {"shots": {"0": {"url": "https://a.b/v"}}}
+
+
+def test_normalize_links_keeps_valid_raw_entries():
+    raw = {"shots": {
+        "0": {"url": "https://a.b/p.jpg", "pick": 2},
+        "1": {"file": "manual/shot_2.mp4", "start_s": 1.5, "end_s": 4.0},
+    }}
+    assert normalize_links(raw, shot_count=5) == raw
+
+
+@pytest.mark.parametrize(("entry", "message"), [
+    ({"file": "../../.env"}, "folder manual/"),
+    ({"file": "manual/../../.env"}, "folder manual/"),
+    ({"file": "C:/Windows/win.ini"}, "folder manual/"),
+    ({"url": "ftp://a.b/c"}, r"http\(s\)://"),
+    ({"url": "file:///etc/passwd"}, "folder manual/"),
+    ({"url": "http://xhslink.com/a/xyz"}, "RedNote"),
+    ({"url": "https://a.b/c", "start_s": 8, "end_s": 3}, "lebih besar"),
+    ({"start_s": 1}, "url atau file"),
+    ({"url": 123}, "url atau file"),
+])
+def test_normalize_links_validates_raw_entries_like_text(entry, message):
+    with pytest.raises(ValueError, match=message):
+        normalize_links({"shots": {"0": entry}}, shot_count=5)
+
+
 def test_same_clip_ignores_speed():
     from faktacuil.manual.links import same_clip
     assert same_clip({"url": "u", "speed": 2.0}, {"url": "u"})
