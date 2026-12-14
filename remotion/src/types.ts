@@ -86,6 +86,7 @@ export type FaktaCuilSceneData = {
   theme?: StickerTheme;
   emoji?: string;
   emojiSrc?: string; // Lottie Noto dari step timeline; tanpa ini CTA pakai emoji statis
+  likeSrc?: string; // Lottie like YouTube (D-085); ada = tombol like + stiker pakai animasi YouTube
   from: number;
   durationInFrames: number;
   stages: CtaStage[];

@@ -1,6 +1,8 @@
 import React from 'react';
-import {Easing, interpolate} from 'remotion';
+import {Easing, Freeze, interpolate} from 'remotion';
+import {Lottie, type LottieAnimationData} from '@remotion/lottie';
 import {ARIMO} from './fonts';
+import {likeButtonFrame} from './ytLike';
 
 // Like ala Shorts di HP (D-070): tombol hati bulat dari rail kanan + titik sentuh jari, bukan pill + kursor mouse.
 // Ikon hati sesuai update Shorts (blog YouTube, 25 Juni 2026). Semua gerak murni dari frame biar bisa dites SSR.
@@ -10,6 +12,8 @@ const HEART = 'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c
 const RED = '#ff2d55';
 const BUTTON = 270;
 const ICON = 156;
+// Jempol Lottie YouTube cuma ±40% kanvas 48px; sisanya ruang buat efek tema yang boleh keluar lingkaran.
+const LIKE_LOTTIE = 330;
 const TAP_LEAD = 12;
 const PARTICLE_COLORS = ['#ff2d55', '#ff8fab', '#ffd166'];
 // Sudut + jarak tetap (bukan random) biar render tiap frame sama persis.
@@ -59,9 +63,9 @@ export const TouchTap: React.FC<{frame: number; clickAt: number; x: number; y: n
   );
 };
 
-export const MobileLike: React.FC<{frame: number; clickAt: number; end: number; x: number; y: number}> = ({
-  frame, clickAt, end, x, y,
-}) => {
+export const MobileLike: React.FC<{
+  frame: number; clickAt: number; end: number; x: number; y: number; lottie?: LottieAnimationData | null;
+}> = ({frame, clickAt, end, x, y, lottie = null}) => {
   const start = Math.max(0, clickAt - TAP_LEAD);
   if (frame < start) return null;
   const t = frame - clickAt;
@@ -73,11 +77,11 @@ export const MobileLike: React.FC<{frame: number; clickAt: number; end: number; 
   const heartScale = liked
     ? interpolate(t, [0, 1, 4, 7, 10], [0.8, 0.8, 1.32, 0.94, 1], clamp)
     : interpolate(t, [-2, 0], [1, 0.86], clamp);
-  const glow = liked ? interpolate(t, [0, 4, 16], [0, 1, 0.45], clamp) : 0;
+  const glow = liked && !lottie ? interpolate(t, [0, 4, 16], [0, 1, 0.45], clamp) : 0;
 
   return (
     <div data-cta-like="mobile" style={{position: 'absolute', inset: 0, opacity: exit}}>
-      {liked ? (
+      {liked && !lottie ? (
         <>
           <div data-cta-burst="true" style={{
             ...at(x, y), width: 2 * interpolate(t, [0, 10], [80, 235], {...clamp, easing: out}),
@@ -121,9 +125,20 @@ export const MobileLike: React.FC<{frame: number; clickAt: number; end: number; 
           background: 'rgba(16,16,18,0.55)', border: '3px solid rgba(255,255,255,0.22)',
           boxShadow: `0 14px 40px rgba(0,0,0,.35), 0 0 ${70 * glow}px rgba(255,45,85,${0.75 * glow})`,
         }}>
-          <div data-cta-heart={liked ? 'filled' : 'outline'} style={{scale: heartScale}}>
-            {liked ? <HeartSvg size={ICON} fill={RED} id="fc-like-red"/> : <HeartSvg size={ICON} fill="none" stroke="white" strokeWidth={2}/>}
-          </div>
+          {lottie ? (
+            // Animasi YouTube udah punya pantulan sendiri; yang dipakai cuma tekanan jari sebelum tap.
+            <div data-cta-like-icon="youtube" style={{
+              width: LIKE_LOTTIE, height: LIKE_LOTTIE, flexShrink: 0, scale: liked ? 1 : heartScale,
+            }}>
+              <Freeze frame={likeButtonFrame(t, lottie.fr, lottie.op)}>
+                <Lottie animationData={lottie} style={{width: LIKE_LOTTIE, height: LIKE_LOTTIE}}/>
+              </Freeze>
+            </div>
+          ) : (
+            <div data-cta-heart={liked ? 'filled' : 'outline'} style={{scale: heartScale}}>
+              {liked ? <HeartSvg size={ICON} fill={RED} id="fc-like-red"/> : <HeartSvg size={ICON} fill="none" stroke="white" strokeWidth={2}/>}
+            </div>
+          )}
         </div>
         <div style={{
           position: 'absolute', left: '50%', top: BUTTON + 18, translate: '-50% 0', fontFamily: ARIMO, fontWeight: 700,
