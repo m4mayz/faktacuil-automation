@@ -813,3 +813,16 @@ Keputusan penting project mayzfact-automation. Detail teknis Fase 1 ada di [`doc
 
 - Akmal minta jam tayang FaktaCuil balik ke 08.00 dan 12.00 WIB (2026-12-11), mengganti D-073. `faktacuil_slot_hours = (8, 12)`, tetap maksimal 2 video per hari.
 - Video yang udah terjadwal nggak dipindah otomatis; `next-slot` cuma ngisi slot kosong berikutnya.
+
+## D-083: Brief klip dirombak, video source tetap kelihatan di HP
+
+- Akmal minta (2026-12-14) tampilan brief klip dirombak total dan harus enak di HP maupun desktop. Yang paling bikin lambat: di HP dia harus buka-tutup fullscreen atau scroll ke atas tiap mau lihat video source. Akmal pilih opsi mini player.
+- Video source cuma satu `<video playsinline>`, jadi ganti mode nggak motong pemutaran. Desktop (≥1024px): kolom kiri sticky dengan controls native. Di bawah 1024px ada 3 mode: mini 9:16 di pojok kanan bawah (tap = play/pause), besar (pita 55dvh dengan controls native), dan sembunyi (tinggal tab "Video" di pinggir). Mode terakhir disimpan di `localStorage` `brief-player-mode`. Tombol PiP cuma muncul kalau browser-nya support.
+- Pas kolom teks/angka kefokus (keyboard HP kebuka), player, dock, dan strip shot minggir dulu.
+- Reload habis Simpan, upload, atau pipeline selesai bawa detik video, posisi scroll, filter, dan panel yang kebuka lewat `sessionStorage` `brief-restore`.
+- Tema terang dengan warna branding FaktaCuil, font sistem (Google Fonts dibuang). Akmal nyoba 2 versi gelap dulu (abu-abu hampir hitam, lalu navy) dan dua-duanya kerasa terlalu gelap, jadi pindah ke terang. Kuning brand `#ffc53d` buat tombol Simpan, ID run, nomor shot, dan pilihan yang kepilih. Komponen dibedain warnanya per fungsi: Paste biru, Upload hijau, Clear merah, preview dan putar narasi toska, kolom isian bergaris biru, badge Video biru, Foto hijau, grup kuning. Status warning oranye biar nggak ketuker sama kuning brand. Semua pasangan teks dicek kontrasnya minimal 4.5:1.
+- Kartu shot: naskah, frame referensi, dan keyword di kiri; link dan alat klip di kanan (container query ≥720px); satu kolom di HP. Alat klip baru muncul setelah shot punya link. SFX kustom dilipat jadi ringkasan (`SFX: punch gaming · 0.8s`).
+- BGM dan SFX transisi digabung jadi panel "Pengaturan video" yang ketutup default, ringkasannya di judul panel.
+- Frame source nggak lagi di panel terpisah (Akmal minta ini setelah lihat versi panel). Tiap kartu shot nampilin 2–4 frame dari bagian source yang posisinya sebanding: shot di 30% durasi narasi dapet frame sekitar 30% durasi source. Shot CTA nggak ikut dihitung dan nggak dapet frame. Detik source ditulis di bawah tiap frame. Ini cuma perkiraan, karena naskah FaktaCuil ngikutin urutan source tapi tempo-nya beda. Kalau `source_shots` kosong, hint `--from plan` muncul sekali di atas daftar shot.
+- Filter Bermasalah sekarang beneran ngitung (status error, atau OK dengan catatan). Sebelumnya hardcode 0.
+- API server, `links.json`, dan format file lain nggak berubah.

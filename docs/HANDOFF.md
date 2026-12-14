@@ -747,3 +747,14 @@
   - ~~`video_speed` 1.1× di render ngebuang 1 dari 11 frame.~~ Beres di D-077: speed sekarang cuma ke suara (step tts), video dirender 1×. Speed di ElevenLabs nggak bisa dipakai (Akmal).
   - Potongan scene di dalam window 1 klip bakal di-blend RIFE (1 frame di speed 1×, beberapa frame di slow-mo).
   - Run lama tanpa `fps` di `clips.json` tetap 30. Setelah run 60, `--from timeline` tetap 60; balik ke preview 30 pakai `--from fetch`.
+
+# Handoff — Redesign brief klip (D-083)
+
+- **Updated:** 2026-12-14.
+- **Branch:** `fase-brief-redesign`, belum merge/push. Spec `docs/superpowers/specs/2026-12-14-brief-redesign-design.md`, plan `docs/superpowers/plans/2026-12-14-brief-redesign.md`, keputusan D-083.
+- **Selesai:** `faktacuil/brief/page.py` ditulis ulang (markup, CSS, JS): player source sticky/mini/besar/sembunyi + PiP, mode ngetik, reload yang nyimpen state, strip shot dengan penanda shot aktif, filter dengan hitungan Bermasalah, panel Pengaturan video, alat klip yang muncul setelah ada link, ringkasan SFX, lightbox `<dialog>`. Frame source dipindah dari panel ke kartu tiap shot (dipasangin lewat posisi waktu relatif, `_source_frames_by_shot`). Test baru di `tests/test_brief_page.py`.
+- **Verifikasi:**
+  - Screenshot 360, 390, 768, dan 1440 dari salinan run `ydA5gOdKvfc` di `127.0.0.1` (tanpa ngrok). Nggak ada overflow horizontal, console bersih.
+  - Frame per shot dicek pakai salinan run `dUGWsSRQ3SQ` dari winrunner (10 shot, 12 shot source): tiap kartu dapet 2–4 frame urut sesuai detik source, lightbox kebuka dengan frame yang bener, nggak ada overflow di 390 dan 1440.
+  - Click-through di browser: 4 filter, chip shot (scroll pas di bawah topbar), putar narasi per beat, Clear lalu isi ulang (alat klip ilang/muncul, hitungan header ikut), mute → baris volume, SFX + detik → ringkasan, transisi → ringkasan panel, lightbox buka/tutup, mode mini/besar/sembunyi/tab, tap mini = play/pause, reload balikin scroll/detik video/filter/panel. POST `/api/links` di-mock pas click-through biar nggak nulis ke run atau download link.
+- **Belum dites:** HP beneran lewat LAN/ngrok (iOS Safari, keyboard on-screen, PiP di HP), upload file dari HP, dan Simpan beneran ke server (jalur API-nya tetap dicover test server).

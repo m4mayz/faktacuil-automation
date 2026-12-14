@@ -310,9 +310,9 @@ def test_faktacuil_brief_shows_source_frame_card():
     shots = [{"index": 0, "start_s": 0.0, "end_s": 1.0, "frames": [{"file": "plan/ref_01_0.jpg", "t": 0.42},
                                                                 {"file": "plan/ref_01_1.jpg", "t": 0.77}]}]
     html = render_page("abc", {**PLAN, "narration_mode": "faktacuil", "source_shots": shots}, {"shots": {}}, {})
-    assert 'id="source-frames"' in html and "Frame referensi source (1 shot)" in html
-    assert '/files/plan/ref_01_0.jpg' in html and "openLightbox(this.src)" in html and ">0.4s<" in html
-    assert "<figure>" in html and ".source-frames figure" in html  # caption detik di bawah gambar, bukan nyamping
+    assert 'id="source-frames"' not in html and "Frame referensi source" not in html  # pindah ke kartu tiap shot
+    assert '/files/plan/ref_01_0.jpg' in html and "openLightbox(this.dataset.src)" in html and ">0.4s<" in html
+    assert "<figure" in html and "<figcaption" in html  # caption detik di bawah gambar, bukan nyamping
     empty = render_page("abc", {**PLAN, "narration_mode": "faktacuil", "source_shots": []}, {"shots": {}}, {})
     assert "--from plan" in empty
     assert 'id="source-frames"' not in render_page("abc", PLAN, {"shots": {}}, {})  # plan lama

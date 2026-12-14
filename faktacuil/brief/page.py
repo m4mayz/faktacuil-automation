@@ -1,4 +1,4 @@
-"""HTML halaman brief: layout rapi, clean container, responsif mobile dan desktop."""
+"""HTML halaman brief: video source tetap kelihatan sambil ngisi link klip per shot, di HP maupun desktop."""
 
 from __future__ import annotations
 
@@ -10,1431 +10,464 @@ from faktacuil.manual.links import IMAGE_EXTS, SPEEDS, TRANSITION_SFX
 
 _CSS = """
 :root {
-  --bg-page: #f4f4f5;
-  --bg-card: #ffffff;
-  --bg-subtle: #f8fafc;
-  --bg-well: #eff6ff;
-  --border-card: #d4d4d8;
-  --border-subtle: #cbd5e1;
-  --border-well: #93c5fd;
-
-  --text-primary: #09090b;
-  --text-secondary: #334155;
-  --text-muted: #52525b;
-
-  --brand-orange: #ff7a00;
-  --brand-orange-soft: #fff0db;
-  --brand-orange-border: #fdba74;
-  --brand-orange-text: #c2410c;
-
-  --blue-main: #2563eb;
-  --blue-hover: #1d4ed8;
-  --blue-soft: #eff6ff;
-
-  --green-main: #16a34a;
-  --green-soft: #dcfce7;
-  --green-border: #bbf7d0;
-
-  --red-main: #dc2626;
-  --red-soft: #fee2e2;
-  --red-border: #fecaca;
-
-  --amber-main: #d97706;
-  --amber-soft: #fef3c7;
-  --amber-border: #fde68a;
-
-  --purple-soft: #f5f3ff;
-  --purple-text: #6d28d9;
-  --purple-border: #ddd6fe;
-
-  --radius-card: 16px;
-  --radius-box: 12px;
-  --radius-pill: 999px;
-
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.05);
-
-  --stripe-blue: repeating-linear-gradient(
-    -45deg,
-    #2563eb 0px,
-    #2563eb 4px,
-    #60a5fa 4px,
-    #60a5fa 8px
-  );
-  --stripe-green: repeating-linear-gradient(
-    -45deg,
-    #16a34a 0px,
-    #16a34a 4px,
-    #4ade80 4px,
-    #4ade80 8px
-  );
-  --stripe-pink: repeating-linear-gradient(
-    -45deg,
-    #db2777 0px,
-    #db2777 4px,
-    #f472b6 4px,
-    #f472b6 8px
-  );
+  color-scheme: light;
+  --bg: #eef3fb;
+  --s1: #ffffff;
+  --s2: #f2f5fa;
+  --s3: #e4eaf4;
+  --line: rgba(30, 60, 110, 0.10);
+  --line-2: rgba(30, 60, 110, 0.18);
+  --edge: #7d8aa1;
+  --t1: #14213a;
+  --t2: #46536b;
+  --t3: #56627a;
+  --ink: #ffffff;
+  --accent: #1f6fd8;
+  --blue-soft: #dbe9ff;
+  --brand: #ffc53d;
+  --brand-ink: #2a1a0e;
+  --brand-text: #8f5c00;
+  --blue-text: #1a5fc0;
+  --field: #f7f9fd;
+  --field-edge: #5b7fc0;
+  --teal: #0a6f68;
+  --teal-soft: #d6f5f2;
+  --green-soft: #dcf5e6;
+  --red-soft: #fde3e0;
+  --yellow-soft: #fff1c7;
+  --ok: #166b3a;
+  --warn: #b45f06;
+  --err: #b8322a;
+  --r-sm: 6px;
+  --r: 8px;
+  --r-lg: 12px;
+  --tap: 36px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Consolas, monospace;
+  --topbar-h: 96px;
+  --dock-h: 0px;
+  accent-color: var(--accent);
+  scrollbar-color: #b7c2d6 var(--bg);
 }
-
-* {
-  box-sizing: border-box;
-  -webkit-tap-highlight-color: transparent;
+@media (pointer: coarse) {
+  :root { --tap: 44px; }
 }
-
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--topbar-h) + 8px);
+  scroll-padding-bottom: calc(var(--dock-h) + 16px);
+}
 body {
   margin: 0;
-  padding: 0 0 60px;
-  background-color: var(--bg-page);
-  color: var(--text-primary);
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  line-height: 1.5;
+  background: var(--bg);
+  color: var(--t1);
+  font: 400 15px/1.5 var(--sans);
+  overflow-wrap: break-word;
 }
-
-/* Fixed Top Nav Bar */
-.top-nav {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--border-card);
-  padding: 10px 20px;
+button, input, select { font: inherit; color: inherit; }
+button, summary, select, label.btn, .pill, .check { cursor: pointer; }
+button:disabled, select:disabled, input:disabled { cursor: not-allowed; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+img, video { max-inline-size: 100%; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.sr-only {
+  position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
 }
-
-.top-nav-inner {
-  max-width: 1360px;
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
+.skip {
+  position: absolute; left: 8px; top: -64px; z-index: 50;
+  padding: 8px 12px; border-radius: var(--r); background: var(--t1); color: var(--ink);
+  font-weight: 500; text-decoration: none;
 }
+.skip:focus { top: 8px; }
 
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  text-decoration: none;
-  color: var(--text-primary);
-  font-weight: 700;
-  font-size: 18px;
-  letter-spacing: -0.02em;
+/* Bar atas: judul, progres, dan strip shot. Satu-satunya bar sticky di atas. */
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  padding-top: env(safe-area-inset-top, 0px);
 }
-
-.brand-mark {
-  width: 26px;
-  height: 26px;
-  border-radius: 7px;
-  background: linear-gradient(135deg, #ff9900 0%, #ff6200 100%);
-  display: grid;
-  place-items: center;
-  color: #fff;
+.topbar-row {
+  display: flex; align-items: center; gap: 12px;
+  max-inline-size: 1440px; margin: 0 auto;
+  min-block-size: 48px; padding: 6px 16px;
 }
-
-.brand-mark svg {
-  width: 14px;
-  height: 14px;
-  stroke: #fff;
-  stroke-width: 2.2;
-  fill: none;
+.title { margin: 0; font-size: 16px; font-weight: 600; white-space: nowrap; }
+.title .mono { padding: 1px 6px; border-radius: 4px; background: var(--brand); color: var(--brand-ink); font-weight: 600; }
+.stats { margin: 0; font-size: 13px; color: var(--t2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stats .dur { color: var(--t3); }
+.sync { margin: 0 0 0 auto; font-size: 13px; color: var(--t2); min-inline-size: 0; text-align: right; }
+.strip {
+  position: relative;
+  display: flex; gap: 4px; overflow-x: auto;
+  max-inline-size: 1440px; margin: 0 auto;
+  padding: 0 16px 8px;
 }
-
-.nav-pills {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  background: #f1f5f9;
-  padding: 4px;
-  border-radius: 12px;
-  overflow-x: auto;
-}
-
-.nav-pill {
-  border: none;
-  background: transparent;
-  color: var(--text-secondary);
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  padding: 6px 14px;
-  border-radius: 8px;
-  cursor: pointer;
-  white-space: nowrap;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  transition: all 0.15s ease;
-}
-
-.nav-pill:hover {
-  color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.6);
-}
-
-.nav-pill.active {
-  background: #09090b;
-  color: #ffffff;
-}
-
-.nav-count {
-  font-size: 11px;
-  font-weight: 600;
-  padding: 1px 6px;
-  border-radius: 99px;
-  background: rgba(0, 0, 0, 0.08);
-}
-
-.nav-pill.active .nav-count {
-  background: rgba(255, 255, 255, 0.2);
-}
-
-.nav-right {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.sync-status {
-  font-size: 12px;
-  color: var(--text-muted);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: #f8fafc;
-  padding: 6px 12px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--border-subtle);
-  max-width: 260px;
-}
-
-.sync-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--green-main);
-  flex-shrink: 0;
-}
-
-#msg {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.btn-primary-dark {
-  background: #09090b;
-  color: #fff;
-  border: none;
-  border-radius: 8px;
-  padding: 8px 18px;
-  font-family: inherit;
-  font-size: 13.5px;
-  font-weight: 600;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  transition: opacity 0.15s, transform 0.05s;
-}
-
-.btn-primary-dark:hover { opacity: 0.9; }
-.btn-primary-dark:active { transform: scale(0.98); }
-
-/* Main App Container */
-.app-container {
-  max-width: 1360px;
-  margin: 16px auto 0;
-  padding: 0 20px;
-}
-
-/* Page Header & Stats */
-.page-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 14px;
-  margin-bottom: 16px;
-}
-
-.page-title {
-  font-size: 26px;
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.header-badges {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.header-badge {
-  background: #fff;
-  border: 1px solid var(--border-card);
-  border-radius: var(--radius-pill);
-  padding: 5px 12px;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--text-secondary);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  box-shadow: var(--shadow-sm);
-}
-
-/* Timeline & Pacing Card */
-.timeline-card {
-  background: #fff;
-  border: 1px solid var(--border-card);
-  border-radius: var(--radius-card);
-  padding: 16px 20px;
-  box-shadow: var(--shadow-sm);
-  margin-bottom: 20px;
-  min-width: 0;
-}
-
-.timeline-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 12px;
-}
-
-.timeline-title {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-primary);
-  margin: 0;
-}
-
-.timeline-summary {
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
-.timeline-track {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding-bottom: 6px;
-  scrollbar-width: thin;
-}
-
-.timeline-shot-chip {
+.shot-chip {
   flex: 0 0 auto;
-  min-width: 76px;
-  padding: 8px 10px;
-  background: #f8fafc;
-  border: 1px solid var(--border-subtle);
-  border-radius: 10px;
-  cursor: pointer;
-  transition: all 0.15s ease;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  text-align: center;
+  inline-size: max(44px, calc(var(--d) * 14px));
+  min-block-size: var(--tap);
+  display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+  padding: 2px 8px;
+  position: relative;
+  border: 1px dashed var(--edge); border-radius: var(--r-sm);
+  background: transparent; color: var(--t3);
+  font: 500 12px/1.15 var(--mono);
+  transition: background-color 0.12s var(--ease), opacity 0.12s var(--ease);
+}
+.shot-chip .chip-dur { font-size: 10px; color: var(--t3); }
+.shot-chip.is-filled { border-style: solid; border-color: transparent; background: var(--blue-soft); color: var(--t1); }
+.shot-chip[data-state="error"]::after, .shot-chip[data-state="warn"]::after {
+  content: ""; position: absolute; left: 6px; right: 6px; bottom: 3px;
+  block-size: 2px; border-radius: 1px; background: var(--err);
+}
+.shot-chip[data-state="warn"]::after { background: var(--warn); }
+.shot-chip[aria-current="true"] { box-shadow: inset 0 0 0 2px var(--accent); color: var(--t1); }
+.shot-chip.is-dim { opacity: 0.35; }
+
+/* Layout: satu kolom di HP/tablet, dua kolom (player sticky kiri) mulai 1024px. */
+.app {
+  max-inline-size: 1440px; margin: 0 auto;
+  padding: 16px 12px calc(var(--dock-h) + 24px);
+}
+.main { display: flex; flex-direction: column; gap: 16px; min-inline-size: 0; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-block-size: var(--tap); padding: 0 14px;
+  border: 1px solid var(--edge); border-radius: var(--r);
+  background: var(--s2); color: var(--t1);
+  font-size: 14px; font-weight: 500; line-height: 1.2; text-align: center;
+  transition: background-color 0.12s var(--ease), border-color 0.12s var(--ease);
+}
+.btn:active:not(:disabled) { transform: scale(0.98); }
+.btn:disabled { color: var(--t3); border-style: dashed; background: transparent; }
+.btn.primary { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); font-weight: 600; }
+.btn-blue { background: var(--accent); border-color: var(--accent); color: var(--ink); font-weight: 600; }
+.btn-green { background: var(--green-soft); border-color: var(--ok); color: var(--ok); }
+.btn-red { background: var(--red-soft); border-color: var(--err); color: var(--err); }
+.btn-teal { background: var(--teal-soft); border-color: var(--teal); color: var(--teal); }
+.btn.upload { position: relative; overflow: hidden; }
+.btn.upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
+.btn.upload:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (hover: hover) {
+  .btn:hover:not(:disabled) { background: var(--s3); }
+  .btn.primary:hover:not(:disabled) { background: #ffd166; }
+  .btn-blue:hover:not(:disabled) { background: #1a60bd; }
+  .btn-green:hover:not(:disabled) { background: #c6eed6; }
+  .btn-red:hover:not(:disabled) { background: #fbd0cb; }
+  .btn-teal:hover:not(:disabled) { background: #bfeee9; }
+  .shot-chip:hover { background: var(--s2); }
+  .shot-chip.is-filled:hover { background: #c8dcfb; }
+}
+.icon-btn {
+  position: relative;
+  display: inline-grid; place-items: center;
+  inline-size: var(--tap); block-size: var(--tap); padding: 0;
+  border: 0; border-radius: var(--r); background: transparent; color: var(--t1);
+}
+.icon-btn svg { position: relative; }
+@media (hover: hover) {
+  .icon-btn:hover { background: var(--s3); }
 }
 
-.timeline-shot-chip:hover {
-  background: #eff6ff;
-  border-color: #93c5fd;
+/* Player source: satu elemen video, posisinya diatur CSS per mode. */
+.player { position: relative; background: #000; }
+.player video {
+  display: block; inline-size: 100%;
+  aspect-ratio: 9 / 16; object-fit: contain; background: #000;
+}
+.player-bar { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 4px 8px; background: var(--s1); }
+.player-btns { display: flex; align-items: center; gap: 2px; }
+.player-time { font: 500 13px/1 var(--mono); font-variant-numeric: tabular-nums; color: var(--t2); }
+.player-hint { display: none; }
+.player-tab { display: none; }
+.i-shrink { display: none; }
+.player[data-mode="big"] .i-expand { display: none; }
+.player[data-mode="big"] .i-shrink { display: block; }
+
+@media (max-width: 1023.98px) {
+  :root { --dock-h: calc(60px + env(safe-area-inset-bottom, 0px)); }
+  .player {
+    position: fixed; z-index: 25;
+    right: 12px; bottom: calc(var(--dock-h) + 12px);
+    border-radius: var(--r-lg); overflow: hidden;
+    box-shadow: 0 8px 24px rgba(20, 33, 58, 0.28);
+    transition: transform 0.18s var(--ease), visibility 0.18s;
+  }
+  .player[data-mode="mini"] { inline-size: clamp(104px, 26vw, 168px); }
+  .player[data-mode="mini"] .player-bar, .player[data-mode="mini"] .player-btns { display: contents; }
+  .player[data-mode="mini"] #player-size { position: absolute; top: 0; left: 0; }
+  .player[data-mode="mini"] #player-hide { position: absolute; top: 0; right: 0; }
+  .player[data-mode="mini"] #player-pip { display: none; }
+  .player[data-mode="mini"] .icon-btn { color: #ffffff; background: transparent; }
+  .player[data-mode="mini"] .icon-btn::before {
+    content: ""; position: absolute; inset: 9px; border-radius: 50%;
+    background: rgba(0, 0, 0, 0.62);
+  }
+  .player[data-mode="mini"] .player-time {
+    position: absolute; left: 6px; bottom: 6px; pointer-events: none;
+    padding: 2px 4px; border-radius: 4px; background: rgba(0, 0, 0, 0.62);
+    font-size: 11px; color: #ffffff;
+  }
+  .player[data-mode="mini"]:not(.is-playing) .player-hint {
+    display: grid; place-items: center;
+    position: absolute; inset: 0; pointer-events: none; color: #ffffff;
+  }
+  .player[data-mode="mini"]:not(.is-playing) .player-hint span {
+    display: grid; place-items: center; inline-size: 36px; block-size: 36px;
+    border-radius: 50%; background: rgba(0, 0, 0, 0.62);
+  }
+  .player[data-mode="big"] {
+    left: 0; right: 0; bottom: var(--dock-h);
+    display: flex; flex-direction: column;
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
+  }
+  .player[data-mode="big"] .player-bar { order: -1; }
+  .player[data-mode="big"] video { block-size: 55dvh; aspect-ratio: auto; }
+  .player[data-mode="hidden"] { transform: translateX(calc(100% + 24px)); visibility: hidden; }
+  body[data-player="hidden"] .player-tab {
+    position: fixed; z-index: 25; right: 0; bottom: calc(var(--dock-h) + 12px);
+    display: inline-flex; align-items: center; gap: 6px;
+    min-block-size: var(--tap); padding: 0 12px 0 10px;
+    border: 1px solid var(--line-2); border-right: 0; border-radius: var(--r) 0 0 var(--r);
+    background: var(--s2); color: var(--t1); font-size: 13px; font-weight: 500;
+  }
+  body[data-player="mini"] .app { padding-bottom: calc(var(--dock-h) + 24px + clamp(104px, 26vw, 168px) * 16 / 9); }
+  body[data-player="big"] .app { padding-bottom: calc(var(--dock-h) + 55dvh + 72px); }
+  body.typing .player { transform: translateX(calc(100% + 24px)); visibility: hidden; }
+  body.typing .player-tab, body.typing .dock { visibility: hidden; }
+  body.typing .strip { display: none; }
+  .desktop-only { display: none !important; }
+}
+@media (max-width: 479.98px) {
+  .stats .grp, .stats .dur { display: none; }
+}
+@media (min-width: 1024px) {
+  .app { padding: 24px 24px 48px; }
+  .app:not(.has-player) { max-inline-size: 1040px; }
+  .app.has-player {
+    display: grid; align-items: start; gap: 24px;
+    grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+  }
+  .player-col { position: sticky; top: calc(var(--topbar-h) + 16px); }
+  .player { border: 1px solid var(--line-2); border-radius: var(--r-lg); overflow: hidden; background-clip: padding-box; }
+  .player video { max-block-size: calc(100dvh - var(--topbar-h) - 96px); }
+  #player-size, #player-hide { display: none; }
+  .dock { display: none !important; }
 }
 
-.timeline-shot-chip.is-active {
-  background: #eff6ff;
-  border-color: var(--blue-main);
-  box-shadow: 0 0 0 1px var(--blue-main);
+/* Dock HP: status simpan + tombol Simpan, nempel di bawah. */
+.dock {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+  display: flex; align-items: center; gap: 12px;
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+  background: var(--s1); border-top: 1px solid var(--line);
+}
+.dock-msg {
+  flex: 1; min-inline-size: 0; margin: 0;
+  font-size: 13px; color: var(--t2);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.dock .btn { min-block-size: 44px; padding: 0 20px; }
+
+/* Panel progres pipeline. */
+.progress {
+  display: grid; gap: 8px; padding: 12px 16px;
+  background: var(--s1); border: 1px solid var(--line); border-radius: var(--r-lg);
+}
+.progress[data-state="failed"] { border-color: rgba(184, 50, 42, 0.45); }
+.progress-head { margin: 0; font-weight: 600; }
+.meter-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 13px; color: var(--t2); }
+.meter-row progress { grid-column: 1 / -1; inline-size: 100%; block-size: 6px; }
+.progress pre {
+  margin: 0; max-block-size: 160px; overflow: auto;
+  padding: 8px; border-radius: var(--r); background: var(--bg);
+  font: 12px/1.5 var(--mono); color: var(--t2); white-space: pre-wrap;
 }
 
-.timeline-shot-num {
-  font-size: 11px;
-  color: var(--text-muted);
-  font-weight: 500;
+/* Pengaturan video (BGM, SFX transisi), ketutup default. */
+details > summary { list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+.settings > summary::after, .sfx > summary::after {
+  content: ""; display: inline-block; flex: none;
+  inline-size: 7px; block-size: 7px; margin: 0 4px 3px auto;
+  border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg); transition: transform 0.16s var(--ease);
 }
-
-.timeline-shot-dur {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-primary);
+details[open] > summary::after { transform: rotate(-135deg); margin-bottom: -3px; }
+.settings { background: var(--s1); border: 1px solid var(--line); border-radius: var(--r-lg); }
+.settings > summary {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 12px;
+  min-block-size: 52px; padding: 10px 16px; font-weight: 600;
 }
-
-.timeline-shot-bar {
-  height: 5px;
-  border-radius: 99px;
-  background: #e2e8f0;
-  width: 100%;
-  overflow: hidden;
+.settings > summary::after { grid-column: 2; grid-row: 1 / span 2; }
+.settings-sum { grid-column: 1; font-weight: 400; font-size: 13px; color: var(--t2); }
+.settings-body { display: grid; gap: 20px; padding: 4px 16px 16px; }
+.settings-body h3, .bgm-picker > label {
+  display: block; margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--t2);
 }
-
-.timeline-shot-chip.is-filled .timeline-shot-bar {
-  background: var(--blue-main);
+.settings-body p { margin: 8px 0 0; font-size: 13px; color: var(--t3); }
+.bgm-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.bgm-controls select { flex: 1 1 220px; }
+select {
+  min-block-size: var(--tap); padding: 0 8px;
+  background: var(--field); border: 1px solid var(--field-edge); border-radius: var(--r);
 }
-
-/* Two-column Workspace Layout */
-.workspace-layout {
-  display: grid;
-  grid-template-columns: 340px minmax(0, 1fr);
-  gap: 20px;
-  align-items: start;
-  min-width: 0;
+.options { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill { position: relative; display: inline-flex; }
+.pill input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.pill span {
+  display: inline-flex; align-items: center;
+  min-block-size: var(--tap); padding: 0 12px;
+  border: 1px solid var(--edge); border-radius: var(--r);
+  font-size: 13px; color: var(--t2);
+  transition: background-color 0.12s var(--ease);
 }
+.pill input:checked + span { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); font-weight: 500; }
+.pill input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ref-time { font: 500 11px var(--mono); color: var(--t3); }
 
-.workspace-layout.nosource {
+/* Daftar shot. */
+.shots-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.shots-head h2 { margin: 0; font-size: 16px; font-weight: 600; }
+.filters { display: flex; gap: 4px; padding: 3px; background: var(--s1); border: 1px solid var(--line); border-radius: var(--r); }
+.filter-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-block-size: var(--tap); padding: 0 12px;
+  border: 0; border-radius: 6px; background: transparent; color: var(--t2);
+  font-size: 13px; font-weight: 500;
+}
+.filter-btn span { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--t3); }
+.filter-btn[aria-pressed="true"] { background: var(--blue-soft); color: var(--t1); box-shadow: inset 0 0 0 1px var(--line-2); }
+.filter-btn[aria-pressed="true"] span { color: var(--t2); }
+.filter-btn.has-issue span { color: var(--err); }
+#count-filled { color: var(--ok); }
+@media (max-width: 559.98px) {
+  .filters { inline-size: 100%; overflow-x: auto; }
+  .filter-btn { flex: 1 0 auto; padding: 0 10px; }
+}
+.filter-empty { margin: 0; padding: 24px 16px; text-align: center; color: var(--t2); background: var(--s1); border: 1px dashed var(--line-2); border-radius: var(--r-lg); }
+.shots { display: flex; flex-direction: column; gap: 12px; container: shots / inline-size; }
+.shot {
+  display: grid; gap: 12px;
   grid-template-columns: minmax(0, 1fr);
-  max-width: 960px;
-  margin: 0 auto;
+  grid-template-areas: "head" "script" "ref" "link";
+  padding: 12px;
+  background: var(--s1); border: 1px solid var(--line); border-radius: var(--r-lg);
 }
-
-/* Sidebar Sticky */
-.sidebar-sticky {
-  position: sticky;
-  top: 76px;
-  display: grid;
-  gap: 16px;
-  min-width: 0;
+.shot[data-status="error"] { border-color: rgba(184, 50, 42, 0.45); }
+.shot[data-status="warn"] { border-color: rgba(180, 95, 6, 0.45); }
+@container shots (min-width: 720px) {
+  .shot {
+    gap: 12px 20px; padding: 16px;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-areas: "head head" "script link" "ref link";
+    grid-template-rows: auto auto 1fr;
+    align-items: start;
+  }
 }
-
-.z-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-card);
-  border-radius: var(--radius-card);
-  padding: 18px 20px;
-  box-shadow: var(--shadow-sm);
-  min-width: 0;
+.shot-head { grid-area: head; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.shot-num { margin: 0 4px 0 0; padding: 5px 7px; border-radius: 6px; background: var(--brand); font: 700 15px/1 var(--mono); font-variant-numeric: tabular-nums; color: var(--brand-ink); }
+.beat > button {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-block-size: var(--tap); padding: 0 10px;
+  border: 1px solid var(--teal); border-radius: var(--r);
+  background: var(--teal-soft); color: var(--teal);
+  font: 500 13px var(--mono); font-variant-numeric: tabular-nums;
 }
-
-.z-card-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 14px;
+.beat > button.is-playing { background: var(--teal); border-color: var(--teal); color: var(--ink); }
+.beat > button:disabled { color: var(--t3); border-color: var(--edge); border-style: dashed; background: transparent; }
+@media (hover: hover) {
+  .beat > button:hover:not(:disabled):not(.is-playing) { background: #bfeee9; }
 }
-
-.z-card-title {
-  font-size: 15px;
-  font-weight: 600;
-  margin: 0;
-  color: var(--text-primary);
-}
-
-.video-frame {
-  border-radius: 12px;
-  overflow: hidden;
-  background: #000;
-  border: 1px solid var(--border-card);
-}
-
-.video-frame video {
-  width: 100%;
-  display: block;
-  max-height: 240px;
-  object-fit: contain;
-  background: #000;
-}
-
-/* Readiness Striped Bars */
-.readiness-pct {
-  font-size: 32px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  color: var(--text-primary);
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin: 2px 0 14px;
-}
-
-.readiness-pct small {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--green-main);
-}
-
-.striped-metric-list {
-  display: grid;
-  gap: 10px;
-}
-
-.striped-metric-item {
-  display: grid;
-  gap: 4px;
-}
-
-.striped-metric-top {
-  display: flex;
-  justify-content: space-between;
-  font-size: 12px;
-  color: var(--text-secondary);
-}
-
-.striped-metric-top b {
-  color: var(--text-primary);
-}
-
-.striped-track {
-  height: 8px;
-  background: #f1f5f9;
-  border-radius: 99px;
-  overflow: hidden;
-}
-
-.striped-fill {
-  height: 100%;
-  border-radius: 99px;
-  transition: width 0.3s ease;
-}
-
-.striped-fill.green { background: var(--stripe-green); }
-.striped-fill.blue { background: var(--stripe-blue); }
-.striped-fill.pink { background: var(--stripe-pink); }
-
-/* Main Cards Stack */
-.cards-stack {
-  display: grid;
-  gap: 20px;
-  min-width: 0;
-}
-
-.card-group {
-  background: #fff;
-  border: 1px solid var(--border-card);
-  border-radius: var(--radius-card);
-  padding: 20px;
-  box-shadow: var(--shadow-sm);
-  min-width: 0;
-}
-
-.group-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 14px;
-  flex-wrap: wrap;
-}
-
-.group-title-wrap {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.group-title {
-  font-size: 17px;
-  font-weight: 600;
-  margin: 0;
-}
-
-.group-tag {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 3px 8px;
-  border-radius: 99px;
-  background: #e2e8f0;
-  color: #334155;
-  text-transform: uppercase;
-}
-
-/* Reference Strip */
-.refs-strip-wrap {
-  background: #f8fafc;
-  border: 1px solid var(--border-subtle);
-  border-radius: 12px;
-  padding: 10px 14px;
-  margin-bottom: 16px;
-}
-
-.refs-strip-header {
-  display: flex;
-  justify-content: space-between;
-  font-size: 11.5px;
-  color: var(--text-muted);
-  margin-bottom: 6px;
-}
-
-.refs {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  scrollbar-width: thin;
-  padding-bottom: 4px;
-}
-
-.refs img {
-  height: 80px;
-  min-width: 110px;
-  object-fit: cover;
-  border-radius: 8px;
-  border: 1px solid rgba(0,0,0,0.08);
-  cursor: zoom-in;
-  background: #000;
-  flex-shrink: 0;
-}
-
-/* Frame referensi source (FaktaCuil): 1 kartu ketutup default biar daftar shot nggak kedorong */
-.source-frames {
-  padding: 10px 14px;
-  margin-bottom: 16px;
-}
-.source-frames summary {
-  cursor: pointer;
-  font-weight: 700;
-  font-size: 13px;
-}
-.source-frames figure {
-  margin: 0;
-  display: grid;
-  gap: 2px;
-}
-.source-shot { margin-top: 10px; }
-.source-shot-label { font-size: 11.5px; color: var(--text-muted); }
-.ref-time { font-size: 10.5px; color: var(--text-muted); }
-
-/* Shots List */
-.shots {
-  display: grid;
-  gap: 14px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.shot-box {
-  background: #fcfcfb;
-  border: 1px solid var(--border-card);
-  border-radius: var(--radius-box);
-  padding: 16px;
-  display: grid;
-  gap: 12px;
-  transition: border-color 0.15s, box-shadow 0.15s;
-}
-
-.shot-box:focus-within {
-  border-color: #93c5fd;
-  box-shadow: 0 0 0 1px #93c5fd;
-  background: #fff;
-}
-
-.shot-top-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.shot-meta-left {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.shot-num {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.time-seek-pill {
-  background: #fff;
-  border: 1px solid var(--border-card);
-  border-radius: var(--radius-pill);
-  padding: 3px 9px;
-  font-size: 11.5px;
-  font-weight: 500;
-  font-family: 'JetBrains Mono', monospace;
-  color: var(--text-secondary);
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.time-seek-pill:hover {
-  background: var(--blue-soft);
-  border-color: #93c5fd;
-  color: var(--blue-main);
-}
-
-.time-seek-pill.is-playing {
-  background: var(--blue-main);
-  border-color: var(--blue-main);
-  color: #fff;
-}
-
-.time-seek-pill:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.prefetch {
-  font-size: 11px;
-  padding: 2px 8px;
-  border-radius: var(--radius-pill);
-  background: var(--border-subtle);
-  color: var(--text-secondary);
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
+.z-badge { padding: 2px 8px; border-radius: var(--r-sm); background: var(--s2); font-size: 12px; font-weight: 500; color: var(--t2); }
+.z-badge.video { background: var(--blue-soft); color: var(--blue-text); }
+.z-badge.photo { background: var(--green-soft); color: var(--ok); }
+.z-badge.group { background: var(--yellow-soft); color: var(--brand-text); }
+.state { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--t3); text-align: right; }
+.state.saved { color: var(--t2); }
+.state.ok { color: var(--ok); }
+.state.warn { color: var(--warn); }
+.state.error { color: var(--err); }
+.prefetch { font: 500 12px var(--mono); color: var(--t3); }
 .prefetch:empty { display: none; }
-.pf-download { background: #dbeafe; color: #1e40af; }
-.pf-siap { background: #dcfce7; color: #166534; }
-.pf-gagal { background: #fee2e2; color: #991b1b; }
+.prefetch.pf-download { color: var(--t2); }
+.prefetch.pf-siap { color: var(--ok); }
+.prefetch.pf-gagal { color: var(--err); }
+.shot-script { grid-area: script; margin: 0; font-size: 15px; line-height: 1.55; text-wrap: pretty; }
+.shot-ref { grid-area: ref; display: flex; flex-direction: column; gap: 8px; min-inline-size: 0; }
+.refs { display: flex; flex-wrap: wrap; gap: 6px; }
+.refs figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.refs-label { margin: 0 0 6px; font-size: 12px; color: var(--t3); }
+.refs-hint { margin: 0; padding: 12px 16px; font-size: 13px; color: var(--t2); background: var(--yellow-soft); border-radius: var(--r-lg); }
+.refs-hint code { font: 12px var(--mono); overflow-wrap: anywhere; }
+.ref {
+  display: block; padding: 0; border: 0; border-radius: var(--r-sm); overflow: hidden;
+  background: var(--s2);
+}
+.ref img { display: block; inline-size: 54px; block-size: 96px; object-fit: cover; }
+.kw-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.kw {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-block-size: var(--tap); max-inline-size: 100%; padding: 0 10px;
+  border: 1px solid transparent; border-radius: var(--r);
+  background: var(--s2); color: var(--t1); font-size: 13px; text-align: left;
+}
+.kw svg { flex: none; color: var(--brand-text); }
+.kw.copied { border-color: var(--accent); color: var(--t1); }
+.kw.copied svg { color: var(--accent); }
+@media (hover: hover) {
+  .kw:hover { background: var(--s3); }
+}
+.kw-empty { font-size: 13px; color: var(--t3); }
+.shot-link { grid-area: link; display: flex; flex-direction: column; gap: 8px; min-inline-size: 0; }
+.link-label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--t2); }
+.source-token { font: 500 12px var(--mono); color: var(--blue-text); }
+.link-input, .field input {
+  background: var(--field); color: var(--t1);
+  border: 1px solid var(--field-edge); border-radius: var(--r);
+}
+.link-input { inline-size: 100%; min-block-size: 44px; padding: 8px 12px; font-size: 16px; }
+.link-input::placeholder, .field input::placeholder { color: var(--t3); }
+.link-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.tools { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+.tool-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.field { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--t2); }
+.field input { inline-size: 72px; min-block-size: var(--tap); padding: 0 8px; font: 500 16px var(--mono); font-variant-numeric: tabular-nums; }
+.check { display: inline-flex; align-items: center; gap: 8px; min-block-size: var(--tap); font-size: 14px; color: var(--t2); }
+.check input { inline-size: 18px; block-size: 18px; margin: 0; }
+.vol-pick { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.bgm-ref { font: 500 12px var(--mono); color: var(--t3); }
+.preview-stage { border-radius: var(--r); overflow: hidden; background: #000; }
+.preview-stage:not(:has(video, img)) { padding: 12px; background: var(--s2); color: var(--t2); font-size: 13px; }
+.preview-media { display: block; inline-size: 100%; max-block-size: 60dvh; object-fit: contain; background: #000; }
+.preview-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px; background: var(--s2); }
+.preview-pos { font: 500 12px var(--mono); font-variant-numeric: tabular-nums; color: var(--t2); }
+.sfx > summary { display: flex; align-items: center; gap: 6px; min-block-size: var(--tap); font-size: 14px; color: var(--t2); }
+.sfx > summary [data-sfx-summary] { color: var(--t1); }
+.sfx-row { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 0 8px; }
+.sfx-time { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 
-.z-badge {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  padding: 2.5px 7px;
-  border-radius: 5px;
+.toast {
+  position: fixed; z-index: 40; left: 50%; top: calc(var(--topbar-h) + 8px);
+  max-inline-size: calc(100vw - 32px);
+  padding: 8px 14px; border-radius: var(--r);
+  background: var(--t1); color: var(--ink); font-size: 14px; font-weight: 500;
+  opacity: 0; pointer-events: none; transform: translate(-50%, -6px);
+  transition: opacity 0.16s var(--ease), transform 0.16s var(--ease);
 }
-
-.z-badge.video { background: #dbeafe; color: #1e40af; }
-.z-badge.photo { background: #fef3c7; color: #92400e; }
-.z-badge.card { background: var(--purple-soft); color: var(--purple-text); border: 1px solid var(--purple-border); }
-
-.state {
-  font-size: 11.5px;
-  font-weight: 600;
-  padding: 3px 9px;
-  border-radius: var(--radius-pill);
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  width: fit-content;
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.lightbox { padding: 0; border: 0; background: transparent; max-inline-size: 100vw; max-block-size: 100dvh; }
+.lightbox::backdrop { background: rgba(0, 0, 0, 0.85); }
+.lightbox img { display: block; max-inline-size: 92vw; max-block-size: 88dvh; border-radius: var(--r); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0s !important; scroll-behavior: auto !important; }
 }
-
-.state::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #9ca3af;
-}
-
-.state.ok { background: var(--green-soft); color: var(--green-main); border: 1px solid var(--green-border); }
-.state.ok::before { background: var(--green-main); }
-
-.state.warn { background: var(--amber-soft); color: var(--amber-main); border: 1px solid var(--amber-border); }
-.state.warn::before { background: var(--amber-main); }
-
-.state.error { background: var(--red-soft); color: var(--red-main); border: 1px solid var(--red-border); }
-.state.error::before { background: var(--red-main); }
-
-.state.saved { background: var(--blue-soft); color: var(--blue-main); border: 1px solid #bfdbfe; }
-.state.saved::before { background: var(--blue-main); }
-
-.state.missing { background: #f4f4f5; color: #71717a; border: 1px solid #e4e4e7; }
-.state.missing::before { background: #a1a1aa; }
-
-.shot-script {
-  font-size: 13.5px;
-  line-height: 1.5;
-  color: #334155;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  padding: 10px 12px;
-}
-
-.kw-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.kw-row-label {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--text-muted);
-}
-
-.kw-chip {
-  border: 1px solid var(--border-card);
-  background: #fff;
-  color: var(--text-secondary);
-  border-radius: 6px;
-  padding: 4px 9px;
-  font-size: 12px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-family: inherit;
-  transition: all 0.15s;
-}
-
-.kw-chip:hover {
-  background: #f1f5f9;
-  border-color: #cbd5e1;
-}
-
-.kw-chip.copied {
-  background: var(--green-soft);
-  border-color: var(--green-border);
-  color: var(--green-main);
-}
-
-/* Zentra Prompt Well */
-.zentra-prompt-well {
-  background: var(--bg-well);
-  border: 1px solid var(--border-well);
-  border-radius: 12px;
-  padding: 10px 12px;
-  display: grid;
-  gap: 8px;
-}
-
-.well-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.well-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #334155;
-}
-
-.well-trim-group {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.trim-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  background: rgba(255, 255, 255, 0.85);
-  border: 1px solid rgba(148, 163, 184, 0.4);
-  border-radius: 6px;
-  padding: 2px 7px;
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--text-secondary);
-}
-
-.trim-pill input[type="number"] {
-  width: 50px;
-  border: none;
-  background: transparent;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-primary);
-  text-align: right;
-  padding: 1px 0;
-}
-
-.trim-pill input[type="number"]:focus { outline: none; }
-
-.well-input-bar {
-  background: #ffffff;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  padding: 4px 6px 4px 10px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.03);
-}
-
-.well-input-bar:focus-within {
-  border-color: var(--blue-main);
-}
-
-.source-token {
-  display: inline-flex;
-  align-items: center;
-  background: var(--brand-orange-soft);
-  border: 1px solid var(--brand-orange-border);
-  color: var(--brand-orange-text);
-  font-size: 11px;
-  font-weight: 600;
-  padding: 2px 6px;
-  border-radius: 4px;
-  white-space: nowrap;
-  flex-shrink: 0;
-  user-select: none;
-}
-
-.source-token.empty {
-  background: #f1f5f9;
-  border-color: #cbd5e1;
-  color: #94a3b8;
-}
-
-.well-input-bar input[type="text"] {
-  flex: 1;
-  min-width: 0;
-  border: none;
-  background: transparent;
-  font-family: inherit;
-  font-size: 13.5px;
-  color: var(--text-primary);
-  height: 32px;
-}
-
-.well-input-bar input[type="text"]:focus { outline: none; }
-
-.well-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
-}
-
-.btn-well-ghost {
-  border: 1px solid #cbd5e1;
-  background: #f8fafc;
-  color: var(--text-secondary);
-  border-radius: 6px;
-  height: 30px;
-  padding: 0 8px;
-  font-size: 11.5px;
-  font-weight: 500;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  font-family: inherit;
-}
-
-.btn-well-ghost:hover {
-  background: #e2e8f0;
-}
-
-.btn-well-upload {
-  position: relative;
-  overflow: hidden;
-  background: #09090b;
-  color: #fff;
-  border-radius: 6px;
-  height: 30px;
-  padding: 0 10px;
-  font-size: 11.5px;
-  font-weight: 600;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  white-space: nowrap;
-}
-
-.btn-well-upload input[type="file"] {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
-/* Progress Panel */
-#progress {
-  display: none;
-  background: linear-gradient(135deg, #fff5eb 0%, #eff6ff 100%);
-  border: 1px solid #bfdbfe;
-  border-radius: var(--radius-card);
-  padding: 18px 20px;
-  gap: 10px;
-  margin-bottom: 16px;
-}
-
-#progress pre {
-  margin: 4px 0 0;
-  padding: 10px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid #bfdbfe;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11.5px;
-  max-height: 120px;
-  overflow: auto;
-  white-space: pre-wrap;
-}
-
-/* Lightbox & Toast */
-.lightbox {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.85);
-  backdrop-filter: blur(6px);
-  z-index: 100;
-  display: none;
-  place-items: center;
-  padding: 20px;
-  cursor: zoom-out;
-}
-.lightbox.open { display: grid; }
-.lightbox img {
-  max-width: 90%;
-  max-height: 85vh;
-  border-radius: 12px;
-}
-
-.toast-pill {
-  position: fixed;
-  bottom: 80px;
-  left: 50%;
-  transform: translateX(-50%) translateY(16px);
-  background: #09090b;
-  color: #fff;
-  padding: 9px 18px;
-  border-radius: var(--radius-pill);
-  font-size: 13px;
-  font-weight: 500;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.2);
-  z-index: 95;
-  opacity: 0;
-  pointer-events: none;
-  transition: all 0.2s ease;
-  white-space: nowrap;
-}
-.toast-pill.show {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
-}
-
-.mobile-dock { display: none; }
-
-/* Preview klip + SFX kustom per shot */
-.clip-tools {
-  display: grid;
-  gap: 8px;
-}
-.preview-box {
-  display: grid;
-  gap: 8px;
-  justify-items: start;
-}
-.speed-pick {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  color: var(--text-secondary);
-}
-.speed-pick select {
-  padding: 4px 8px;
-  border: 1px solid var(--border-subtle);
-  border-radius: 6px;
-  background: #fff;
-  font-size: 12px;
-}
-.speed-pick select:disabled {
-  opacity: 0.5;
-}
-.audio-pick {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  font-size: 12px;
-  color: var(--text-secondary);
-}
-.mute-pick, .vol-pick, .vol-pick label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.mute-pick { min-height: 32px; }
-.mute-pick:has(input:disabled) { opacity: 0.5; }
-.vol-pick[hidden] { display: none; }
-.vol-pick input {
-  width: 64px;
-  padding: 4px 6px;
-  border: 1px solid var(--border-subtle);
-  border-radius: 6px;
-  font-size: 12px;
-}
-.bgm-ref {
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: #f4f4f5;
-  color: #52525b;
-}
-.transition-picker { display: grid; gap: 8px; }
-.transition-title { margin: 0; font-size: 1rem; }
-.transition-options { display: flex; flex-wrap: wrap; gap: 8px; }
-.transition-opt {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 12px;
-  border: 1px solid var(--border-subtle);
-  border-radius: 8px;
-  cursor: pointer;
-}
-.transition-opt:has(input:checked) { border-color: #18181b; background: #f4f4f5; font-weight: 600; }
-.transition-opt:has(input:focus-visible) { outline: 2px solid #18181b; outline-offset: 2px; }
-.transition-picker p { margin: 0; color: #52525b; font-size: .875rem; }
-.preview-stage {
-  display: grid;
-  gap: 6px;
-  width: 100%;
-  font-size: 12px;
-  color: var(--text-secondary);
-}
-.preview-stage[hidden] { display: none; }
-.preview-media {
-  max-width: 100%;
-  max-height: 60vh;
-  border-radius: 8px;
-  background: #000;
-  justify-self: start;
-}
-.preview-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 10px;
-}
-.preview-pos {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11.5px;
-}
-.preview-bar .btn-well-ghost, .sfx-time .btn-well-ghost { white-space: nowrap; }
-.sfx-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-.sfx-pill {
-  position: relative;
-  display: inline-flex;
-}
-.sfx-pill input {
-  position: absolute;
-  opacity: 0;
-  width: 1px;
-  height: 1px;
-}
-.sfx-pill span {
-  border: 1px solid var(--border-card);
-  background: #fff;
-  color: var(--text-secondary);
-  border-radius: var(--radius-pill);
-  padding: 4px 10px;
-  font-size: 12px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-}
-.sfx-pill:hover span { border-color: #93c5fd; color: var(--blue-main); }
-.sfx-pill input:checked + span {
-  background: var(--blue-main);
-  border-color: var(--blue-main);
-  color: #fff;
-}
-.sfx-pill input:focus-visible + span {
-  outline: 2px solid var(--blue-main);
-  outline-offset: 2px;
-}
-.sfx-time {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-.sfx-time[hidden] { display: none; }
-
-@media (max-width: 960px) {
-  .workspace-layout {
-    grid-template-columns: 1fr;
-  }
-  .sidebar-sticky {
-    position: static;
-  }
-  .app-container {
-    padding: 0 12px;
-  }
-}
-
-@media (max-width: 640px) {
-  body {
-    padding-bottom: calc(80px + env(safe-area-inset-bottom));
-  }
-  html {
-    scroll-padding-top: 112px;
-    scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom));
-  }
-  .top-nav {
-    padding: 6px 10px;
-  }
-  .top-nav-inner {
-    gap: 4px;
-  }
-  .nav-pills {
-    order: 3;
-    width: 100%;
-    min-width: 0;
-    gap: 2px;
-    padding: 2px;
-  }
-  .nav-pill {
-    flex: 1 0 auto;
-    justify-content: center;
-    min-height: 44px;
-    padding: 4px 6px;
-    gap: 4px;
-    font-size: 12px;
-  }
-  .sync-status {
-    max-width: 170px;
-    padding: 4px 8px;
-  }
-  .nav-right .btn-primary-dark {
-    display: none;
-  }
-  .app-container {
-    margin-top: 10px;
-    padding: 0 10px;
-  }
-  .page-header {
-    gap: 6px;
-    margin-bottom: 10px;
-  }
-  .page-title {
-    font-size: 20px;
-    overflow-wrap: anywhere;
-  }
-  .header-badges {
-    gap: 4px;
-  }
-  .header-badge {
-    padding: 3px 8px;
-    font-size: 11px;
-  }
-  .timeline-card, .z-card, .card-group, #progress {
-    padding: 10px;
-    border-radius: 12px;
-  }
-  .timeline-card {
-    margin-bottom: 10px;
-  }
-  .timeline-header {
-    flex-wrap: wrap;
-    gap: 2px 8px;
-    margin-bottom: 6px;
-  }
-  .timeline-track {
-    gap: 6px;
-    padding-bottom: 2px;
-  }
-  .timeline-shot-chip {
-    min-width: 64px;
-    padding: 5px 8px;
-    gap: 2px;
-  }
-  .workspace-layout, .sidebar-sticky, .cards-stack {
-    gap: 10px;
-  }
-  .z-card-header, .group-header {
-    margin-bottom: 8px;
-  }
-  .video-frame video {
-    max-height: 140px;
-  }
-  .readiness-pct {
-    font-size: 24px;
-    margin: 0 0 6px;
-    flex-wrap: wrap;
-  }
-  .striped-metric-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px 10px;
-  }
-  .striped-metric-top {
-    gap: 4px;
-  }
-  .striped-metric-top span {
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-  .group-title-wrap {
-    flex-wrap: wrap;
-    gap: 4px 8px;
-    min-width: 0;
-  }
-  .group-title, .state, .shot-script, .kw-chip {
-    overflow-wrap: anywhere;
-    max-width: 100%;
-  }
-  .group-title {
-    font-size: 15px;
-  }
-  .refs-strip-wrap {
-    padding: 8px;
-    margin-bottom: 8px;
-  }
-  .refs-strip-header {
-    flex-wrap: wrap;
-    gap: 2px 8px;
-  }
-  .refs img {
-    height: 56px;
-    min-width: 78px;
-  }
-  .shots {
-    gap: 8px;
-  }
-  .shot-box {
-    min-width: 0;
-    padding: 10px;
-    gap: 8px;
-  }
-  .shot-top-bar, .shot-meta-left {
-    gap: 4px 6px;
-  }
-  .shot-script {
-    padding: 6px 8px;
-  }
-  .kw-chip, .time-seek-pill, .sfx-pill span, .clip-tools .btn-well-ghost {
-    min-height: 44px;
-  }
-  .kw-row {
-    min-width: 0;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding: 2px 0;
-  }
-  .kw-row-label, .kw-chip {
-    flex-shrink: 0;
-  }
-  .sfx-row {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding: 2px;
-  }
-  .sfx-row > * {
-    flex-shrink: 0;
-  }
-  .zentra-prompt-well {
-    min-width: 0;
-    padding: 8px;
-    gap: 6px;
-  }
-  .well-header {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-  .well-trim-group {
-    width: 100%;
-  }
-  .trim-pill {
-    flex: 1;
-    min-width: 0;
-    min-height: 44px;
-  }
-  .trim-pill input[type="number"] {
-    width: 100%;
-    min-width: 0;
-    min-height: 40px;
-    font-size: 16px;
-  }
-  .trim-pill:focus-within {
-    outline: 2px solid var(--blue-main);
-    outline-offset: 2px;
-  }
-  .well-input-bar {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 4px 6px;
-    padding: 4px 6px;
-  }
-  .well-input-bar input[type="text"] {
-    width: 100%;
-    height: 44px;
-    font-size: 16px;
-  }
-  .well-actions {
-    grid-column: 1 / -1;
-    width: 100%;
-    gap: 6px;
-    border-top: 1px solid #f1f5f9;
-    padding-top: 4px;
-  }
-  .btn-well-ghost, .btn-well-upload {
-    flex: 1;
-    height: 44px;
-    justify-content: center;
-  }
-  .btn-well-upload:focus-within {
-    outline: 2px solid var(--blue-main);
-    outline-offset: 2px;
-  }
-  .toast-pill {
-    max-width: calc(100% - 20px);
-    white-space: normal;
-    overflow-wrap: anywhere;
-    bottom: calc(80px + env(safe-area-inset-bottom));
-  }
-  .mobile-dock {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: rgba(9, 9, 11, 0.95);
-    backdrop-filter: blur(10px);
-    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    z-index: 90;
-    border-top: 1px solid rgba(255,255,255,0.1);
-  }
-  .mobile-dock-btn {
-    flex: 0 0 auto;
-    min-height: 44px;
-    background: #fff;
-    color: #09090b;
-    border: none;
-    border-radius: var(--radius-pill);
-    padding: 11px;
-    font-size: 14px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-}
-.bgm-picker { display: grid; gap: 8px; }
-.bgm-picker label { font-weight: 700; }
-.bgm-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.bgm-picker select {
-  flex: 1 1 12rem;
-  width: 100%;
-  min-width: 0;
-  min-height: 44px;
-  padding: 8px 12px;
-  border: 1px solid #71717a;
-  border-radius: 8px;
-  background: #fff;
-  color: #18181b;
-  font: inherit;
-}
-.bgm-controls button { min-height: 44px; white-space: nowrap; }
-.bgm-controls button:disabled { opacity: .6; cursor: not-allowed; }
-.bgm-controls :focus-visible { outline: 2px solid #18181b; outline-offset: 2px; }
-.bgm-picker p { margin: 0; color: #52525b; font-size: .875rem; }
 """
 
 _JS = r"""
@@ -1454,6 +487,14 @@ function setMsg(text, withToast = false) {
   const m2 = document.getElementById('mobile-msg');
   if (m2) m2.textContent = text || 'Tersimpan otomatis';
   if (withToast && text) showToast(text);
+}
+
+function clockNow() {
+  return new Date().toLocaleTimeString('id-ID', {hour: '2-digit', minute: '2-digit'});
+}
+
+function reduceMotion() {
+  return matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
 async function saveBgm(select) {
@@ -1485,6 +526,7 @@ async function saveBgm(select) {
     select.disabled = false;
     previewButton.disabled = false;
     if (restoreFocus && document.activeElement === document.body) select.focus({preventScroll: true});
+    updateSettingsSummary();
   }
 }
 
@@ -1514,114 +556,156 @@ async function toggleBgmPreview() {
   }
 }
 
+function updateSettingsSummary() {
+  const el = document.getElementById('settings-sum');
+  if (!el) return;
+  const parts = [];
+  const bgm = document.getElementById('brief-bgm');
+  if (bgm) parts.push('BGM: ' + (bgm.value ? bgm.options[bgm.selectedIndex].text : 'Default'));
+  const tr = document.querySelector('input[name="transition-sfx"]:checked');
+  if (tr && tr.nextElementSibling) parts.push('Transisi: ' + tr.nextElementSibling.textContent);
+  el.textContent = parts.join(' · ');
+}
+
 function detectSourceToken(rawUrl) {
   const v = (rawUrl || '').trim().toLowerCase();
-  if (!v) return { label: '/empty', empty: true };
-  if (v.startsWith('file:')) return { label: '/local-file', empty: false };
-  if (v.includes('douyin.com')) return { label: '/douyin', empty: false };
-  if (v.includes('tiktok.com')) return { label: '/tiktok', empty: false };
-  if (v.includes('pinterest.com') || v.includes('pin.it')) return { label: '/pinterest', empty: false };
-  if (v.includes('youtube.com') || v.includes('youtu.be')) return { label: '/youtube', empty: false };
-  if (v.includes('instagram.com')) return { label: '/instagram', empty: false };
-  return { label: '/web-url', empty: false };
+  if (!v) return '';
+  if (v.startsWith('file:')) return 'File upload';
+  if (v.includes('douyin.com')) return 'Douyin';
+  if (v.includes('tiktok.com')) return 'TikTok';
+  if (v.includes('pinterest.com') || v.includes('pin.it')) return 'Pinterest';
+  if (v.includes('youtube.com') || v.includes('youtu.be')) return 'YouTube';
+  if (v.includes('instagram.com')) return 'Instagram';
+  return 'Link web';
+}
+
+function shotValue(idx) {
+  const inp = document.querySelector(`input[data-shot="${idx}"]`);
+  return inp ? inp.value.trim() : '';
+}
+
+function isIssue(box) {
+  const st = box.dataset.status || '';
+  return !!shotValue(box.dataset.shotBox) && (st === 'error' || st === 'warn');
 }
 
 function updateLiveCounts() {
-  const boxes = document.querySelectorAll('.shot-box[data-shot-box]');
+  const boxes = document.querySelectorAll('[data-shot-box]');
   const total = boxes.length;
   let filled = 0;
-  let missing = 0;
   let issue = 0;
+  const groups = {};
 
   boxes.forEach(box => {
     const idx = box.dataset.shotBox;
-    const inp = box.querySelector(`input[data-shot="${idx}"]`);
-    const badge = box.querySelector(`[data-state-badge="${idx}"]`);
-    const tokenEl = box.querySelector(`[data-token-badge="${idx}"]`);
-    const chip = document.getElementById(`timeline-chip-${idx}`);
-    const val = inp ? inp.value.trim() : '';
+    const val = shotValue(idx);
     const hasVal = val.length > 0;
     const rawStatus = box.dataset.status || '';
+    const badge = box.querySelector(`[data-state-badge="${idx}"]`);
+    const tokenEl = box.querySelector(`[data-token-badge="${idx}"]`);
+    const tools = document.querySelector(`[data-clip-tools="${idx}"]`);
+    const chip = document.getElementById(`timeline-chip-${idx}`);
 
-    if (tokenEl) {
-      const tk = detectSourceToken(val);
-      tokenEl.textContent = tk.label;
-      tokenEl.classList.toggle('empty', tk.empty);
-    }
+    if (tokenEl) tokenEl.textContent = detectSourceToken(val);
+    if (tools) tools.hidden = !hasVal;
+    box.classList.toggle('is-filled', hasVal);
 
     if (hasVal) {
       filled++;
-      box.classList.add('is-filled');
-      if (chip) chip.classList.add('is-filled');
       if ((rawStatus === 'missing' || !rawStatus) && badge) {
         badge.className = 'state saved';
-        badge.textContent = 'TERSIMPAN';
+        badge.textContent = 'Tersimpan';
       }
-    } else {
-      missing++;
-      box.classList.remove('is-filled');
-      if (chip) chip.classList.remove('is-filled');
-      if (badge) {
-        badge.className = 'state missing';
-        badge.textContent = 'KOSONG';
-      }
+    } else if (badge) {
+      badge.className = 'state missing';
+      badge.textContent = 'Kosong';
     }
+    if (isIssue(box)) issue++;
 
-    if (rawStatus === 'error' || rawStatus === 'warn') {
-      issue++;
+    if (chip) {
+      chip.classList.toggle('is-filled', hasVal);
+      chip.setAttribute('aria-label', `Shot ${+idx + 1} · ${badge ? badge.textContent : ''}`);
+    }
+    const g = box.dataset.groupId;
+    if (g) {
+      groups[g] = groups[g] || {n: 0, f: 0};
+      groups[g].n++;
+      if (hasVal) groups[g].f++;
     }
   });
 
-  const pct = total ? Math.round((filled / total) * 100) : 0;
   const setTxt = (id, v) => {
     const el = document.getElementById(id);
     if (el) el.textContent = v;
   };
-
+  const groupList = Object.values(groups);
   setTxt('count-all', total);
-  setTxt('count-missing', missing);
+  setTxt('count-missing', total - filled);
   setTxt('count-filled', filled);
   setTxt('count-issue', issue);
-  setTxt('big-pct-text', `${pct}.0%`);
-  setTxt('big-delta-text', `+${filled} klip terisi`);
-  setTxt('timeline-summary-text', `${filled}/${total} shot terhubung (${pct}%)`);
+  setTxt('stats-shots', `${filled}/${total} shot`);
+  if (groupList.length) setTxt('stats-groups', `${groupList.filter(g => g.f === g.n).length}/${groupList.length} kelompok`);
+  const issueBtn = document.querySelector('.filter-btn[data-filter="issue"]');
+  if (issueBtn) issueBtn.classList.toggle('has-issue', issue > 0);
 }
 
-function scrollToShot(idx) {
-  document.querySelectorAll('.timeline-shot-chip').forEach(c => c.classList.remove('is-active'));
-  const chip = document.getElementById(`timeline-chip-${idx}`);
-  if (chip) chip.classList.add('is-active');
-
-  const box = document.querySelector(`.shot-box[data-shot-box="${idx}"]`);
-  if (box) {
-    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    const inp = box.querySelector(`input[data-shot="${idx}"]`);
-    if (inp) setTimeout(() => inp.focus(), 300);
+let currentFilter = 'all';
+const FILTER_EMPTY = {
+  missing: 'Semua shot udah ada link-nya.',
+  filled: 'Belum ada shot yang diisi.',
+  issue: 'Nggak ada shot yang bermasalah.',
+};
+function filterShots(mode, btn) {
+  currentFilter = mode;
+  document.querySelectorAll('.filter-btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === mode)));
+  let visible = 0;
+  document.querySelectorAll('[data-shot-box]').forEach(box => {
+    const idx = box.dataset.shotBox;
+    const hasVal = shotValue(idx).length > 0;
+    let show = true;
+    if (mode === 'missing') show = !hasVal;
+    else if (mode === 'filled') show = hasVal;
+    else if (mode === 'issue') show = isIssue(box);
+    box.hidden = !show;
+    const chip = document.getElementById(`timeline-chip-${idx}`);
+    if (chip) chip.classList.toggle('is-dim', !show);
+    if (show) visible++;
+  });
+  const empty = document.getElementById('filter-empty');
+  if (empty) {
+    empty.hidden = visible > 0;
+    empty.textContent = FILTER_EMPTY[mode] || '';
   }
 }
 
-function filterShots(mode, btn) {
-  document.querySelectorAll('.nav-pill').forEach(b => b.classList.remove('active'));
-  if (btn) btn.classList.add('active');
+function setActiveChip(idx) {
+  const chip = document.getElementById(`timeline-chip-${idx}`);
+  if (!chip || chip.getAttribute('aria-current') === 'true') return;
+  document.querySelectorAll('.shot-chip[aria-current]').forEach(c => c.removeAttribute('aria-current'));
+  chip.setAttribute('aria-current', 'true');
+  const strip = chip.parentElement;
+  const left = chip.offsetLeft - strip.clientWidth / 2 + chip.offsetWidth / 2;
+  strip.scrollTo({left, behavior: reduceMotion() ? 'auto' : 'smooth'});
+}
 
-  document.querySelectorAll('.card-group[data-group]').forEach(card => {
-    let visibleInCard = 0;
-    card.querySelectorAll('.shot-box[data-shot-box]').forEach(box => {
-      const idx = box.dataset.shotBox;
-      const inp = box.querySelector(`input[data-shot="${idx}"]`);
-      const hasVal = inp && inp.value.trim().length > 0;
-      const st = box.dataset.status || '';
+function scrollToShot(idx) {
+  const box = document.querySelector(`[data-shot-box="${idx}"]`);
+  if (!box) return;
+  if (box.hidden) filterShots('all');
+  box.scrollIntoView({behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start'});
+  setActiveChip(idx);
+  // di HP fokus input bikin keyboard nongol tiap lompat shot, jadi cuma di desktop
+  if (matchMedia('(pointer: fine)').matches) {
+    const inp = box.querySelector(`input[data-shot="${idx}"]`);
+    if (inp) setTimeout(() => inp.focus({preventScroll: true}), 300);
+  }
+}
 
-      let show = true;
-      if (mode === 'missing') show = !hasVal;
-      else if (mode === 'filled') show = hasVal;
-      else if (mode === 'issue') show = (st === 'error' || st === 'warn');
-
-      box.style.display = show ? 'grid' : 'none';
-      if (show) visibleInCard++;
-    });
-    card.style.display = visibleInCard > 0 ? 'block' : 'none';
-  });
+if ('IntersectionObserver' in window) {
+  const chipObserver = new IntersectionObserver(entries => {
+    entries.forEach(en => { if (en.isIntersecting) setActiveChip(en.target.dataset.shotBox); });
+  }, {rootMargin: '-40% 0px -55% 0px'});
+  document.querySelectorAll('[data-shot-box]').forEach(box => chipObserver.observe(box));
 }
 
 // Tombol waktu di tiap shot muter suara naskah beat itu (start_s/end_s itu waktu di voice.mp3, bukan di source).
@@ -1648,26 +732,130 @@ if (voiceEl) {
   voiceEl.addEventListener('ended', clearPlaying);
 }
 
+// Player source: mini/besar/sembunyi di HP; satu elemen video, jadi ganti mode nggak motong pemutaran.
+const player = document.getElementById('player');
 const sourceVideoEl = document.getElementById('source-video');
-if (sourceVideoEl) {
+const desktopMq = matchMedia('(min-width: 1024px)');
+const PLAYER_MODES = ['mini', 'big', 'hidden'];
+function syncPlayerControls() {
+  if (!player || !sourceVideoEl) return;
+  sourceVideoEl.controls = desktopMq.matches || player.dataset.mode === 'big';
+  const size = document.getElementById('player-size');
+  if (size) size.setAttribute('aria-label', player.dataset.mode === 'big' ? 'Kecilkan video' : 'Besarkan video');
+}
+function setPlayerMode(mode) {
+  if (!player) return;
+  if (!PLAYER_MODES.includes(mode)) mode = 'mini';
+  player.dataset.mode = mode;
+  document.body.dataset.player = mode;
+  try { localStorage.setItem('brief-player-mode', mode); } catch (e) {}
+  syncPlayerControls();
+}
+function togglePlayerSize() {
+  setPlayerMode(player && player.dataset.mode === 'big' ? 'mini' : 'big');
+}
+function toggleSourcePlay() {
+  if (sourceVideoEl.paused) sourceVideoEl.play().catch(() => {});
+  else sourceVideoEl.pause();
+}
+async function togglePip() {
+  try {
+    if (document.pictureInPictureElement) await document.exitPictureInPicture();
+    else await sourceVideoEl.requestPictureInPicture();
+  } catch (e) {
+    showToast('Picture-in-picture nggak bisa dibuka di browser ini');
+  }
+}
+if (player && sourceVideoEl) {
+  let saved = null;
+  try { saved = localStorage.getItem('brief-player-mode'); } catch (e) {}
+  setPlayerMode(saved || player.dataset.mode);
+  if (desktopMq.addEventListener) desktopMq.addEventListener('change', syncPlayerControls);
+  sourceVideoEl.addEventListener('click', () => { if (!sourceVideoEl.controls) toggleSourcePlay(); });
+  sourceVideoEl.addEventListener('keydown', (e) => {
+    if (sourceVideoEl.controls || (e.key !== ' ' && e.key !== 'Enter')) return;
+    e.preventDefault();
+    toggleSourcePlay();
+  });
+  const syncPlaying = () => player.classList.toggle('is-playing', !sourceVideoEl.paused);
+  sourceVideoEl.addEventListener('play', syncPlaying);
+  sourceVideoEl.addEventListener('pause', syncPlaying);
   sourceVideoEl.addEventListener('timeupdate', () => {
     const ind = document.getElementById('video-time-indicator');
-    if (ind) {
-      const t = sourceVideoEl.currentTime;
-      const m = String(Math.floor(t / 60)).padStart(2, '0');
-      const s = (t % 60).toFixed(1).padStart(4, '0');
-      ind.textContent = `${m}:${s}`;
-    }
+    if (!ind) return;
+    const t = sourceVideoEl.currentTime;
+    const m = String(Math.floor(t / 60)).padStart(2, '0');
+    const s = (t % 60).toFixed(1).padStart(4, '0');
+    ind.textContent = `${m}:${s}`;
   });
+  const pipBtn = document.getElementById('player-pip');
+  if (pipBtn && document.pictureInPictureEnabled && !sourceVideoEl.disablePictureInPicture) pipBtn.hidden = false;
+}
+
+// Lagi ngetik (keyboard HP kebuka): player, dock, dan strip shot minggir biar inputnya kelihatan.
+const TYPING_SEL = 'input[type="text"], input[type="number"], textarea';
+let typingTimer = null;
+document.addEventListener('focusin', (e) => {
+  if (!e.target.matches(TYPING_SEL)) return;
+  clearTimeout(typingTimer);
+  document.body.classList.add('typing');
+});
+document.addEventListener('focusout', (e) => {
+  if (!e.target.matches(TYPING_SEL)) return;
+  clearTimeout(typingTimer);
+  typingTimer = setTimeout(() => {
+    const el = document.activeElement;
+    if (!el || !el.matches(TYPING_SEL)) document.body.classList.remove('typing');
+  }, 150);
+});
+
+const topbar = document.querySelector('.topbar');
+function syncTopbarHeight() {
+  if (topbar) document.documentElement.style.setProperty('--topbar-h', topbar.offsetHeight + 'px');
+}
+if (topbar && 'ResizeObserver' in window) new ResizeObserver(syncTopbarHeight).observe(topbar);
+syncTopbarHeight();
+
+// Reload habis simpan/upload/pipeline: posisi scroll, detik video, filter, dan panel yang kebuka dibawa lewat sessionStorage.
+const RESTORE_KEY = 'brief-restore';
+function reloadKeepingState() {
+  try {
+    sessionStorage.setItem(RESTORE_KEY, JSON.stringify({
+      t: sourceVideoEl ? sourceVideoEl.currentTime : null,
+      y: window.scrollY,
+      filter: currentFilter,
+      open: [...document.querySelectorAll('details[open][id]')].map(d => d.id),
+    }));
+  } catch (e) {}
+  location.reload();
+}
+function restoreState() {
+  let st = null;
+  try {
+    st = JSON.parse(sessionStorage.getItem(RESTORE_KEY) || 'null');
+    sessionStorage.removeItem(RESTORE_KEY);
+  } catch (e) {}
+  if (!st) return;
+  (st.open || []).forEach(id => {
+    const d = document.getElementById(id);
+    if (d && d.tagName === 'DETAILS') d.open = true;
+  });
+  if (st.filter && st.filter !== 'all') filterShots(st.filter);
+  if (typeof st.y === 'number') requestAnimationFrame(() => window.scrollTo(0, st.y));
+  if (sourceVideoEl && typeof st.t === 'number' && st.t > 0) {
+    const seek = () => { sourceVideoEl.currentTime = Math.min(st.t, sourceVideoEl.duration || st.t); };
+    if (sourceVideoEl.readyState >= 1) seek();
+    else sourceVideoEl.addEventListener('loadedmetadata', seek, {once: true});
+  }
 }
 
 function openLightbox(src) {
   const lb = document.getElementById('lightbox');
   const img = document.getElementById('lightbox-img');
-  if (lb && img) {
-    img.src = src;
-    lb.classList.add('open');
-  }
+  if (!lb || !img) return;
+  img.src = src;
+  if (typeof lb.showModal === 'function') lb.showModal();
+  else lb.setAttribute('open', '');
 }
 
 async function pasteToShot(idx) {
@@ -1678,14 +866,14 @@ async function pasteToShot(idx) {
     if (text) {
       inp.value = text.trim();
       inp.dispatchEvent(new Event('input', { bubbles: true }));
-      showToast(`Link ter-paste di Shot ${idx + 1}`);
+      showToast(`Link ter-paste di shot ${idx + 1}`);
     } else {
       inp.focus();
       showToast('Clipboard kosong');
     }
   } catch (e) {
     inp.focus();
-    showToast('Tekan & tahan untuk paste');
+    showToast('Tekan dan tahan kolom link buat paste');
   }
 }
 
@@ -1694,7 +882,7 @@ function clearShot(idx) {
   if (!inp) return;
   inp.value = '';
   inp.dispatchEvent(new Event('input', { bubbles: true }));
-  showToast(`Shot ${idx + 1} dibersihkan`);
+  showToast(`Link shot ${idx + 1} dihapus`);
 }
 
 function collectShots() {
@@ -1723,7 +911,7 @@ function collectShots() {
 let autoSaveTimer = null;
 function scheduleAutoSave() {
   updateLiveCounts();
-  setMsg('Menyimpan otomatis...');
+  setMsg('Menyimpan…');
   clearTimeout(autoSaveTimer);
   autoSaveTimer = setTimeout(async () => {
     const shots = collectShots();
@@ -1734,7 +922,7 @@ function scheduleAutoSave() {
         body: JSON.stringify({shots, sfx: collectSfx(), speed: collectSpeed(), audio: collectAudio(), transition_sfx: collectTransition()})
       });
       if (res.ok) {
-        setMsg('Tersimpan otomatis ✓');
+        setMsg(`Tersimpan ${clockNow()}`);
         const data = await res.json();
         document.querySelectorAll('input[data-shot]').forEach(inp => delete inp.dataset.dirty);
         if (data.urls) setPrefetchUrls(data.urls);
@@ -1746,7 +934,7 @@ function scheduleAutoSave() {
         setMsg('Gagal simpan' + (err.error ? ': ' + err.error : ''), true);
       }
     } catch (e) {
-      setMsg('Gagal simpan');
+      setMsg('Gagal simpan. Cek koneksi, terus ketik lagi atau klik Simpan.');
     }
   }, 750);
 }
@@ -1772,7 +960,12 @@ document.addEventListener('input', (e) => {
     syncSpeedSelect(idx, e.target.value);
     syncPreviewButtons();
   }
+  if (e.target.matches('input[data-sfx-at]')) syncSfxSummary(e.target.dataset.sfxAt);
   if (e.target.matches('input[data-shot], input[data-time-start], input[data-time-end], input[data-sfx-at]')) {
+    scheduleAutoSave();
+  }
+  if (e.target.matches('input[data-volume]')) {
+    applyPreviewAudio(e.target.dataset.volume);
     scheduleAutoSave();
   }
 });
@@ -1783,11 +976,8 @@ document.addEventListener('change', (e) => {
     syncAudioRow(e.target.dataset.mute);
     scheduleAutoSave();
   }
-  if (e.target.matches('input[name="transition-sfx"]')) scheduleAutoSave();
-});
-document.addEventListener('input', (e) => {
-  if (e.target.matches('input[data-volume]')) {
-    applyPreviewAudio(e.target.dataset.volume);
+  if (e.target.matches('input[name="transition-sfx"]')) {
+    updateSettingsSummary();
     scheduleAutoSave();
   }
 });
@@ -1911,6 +1101,15 @@ function selectedSfx(idx) {
 function sfxAt(idx) {
   return parseFloat(document.querySelector(`input[data-sfx-at="${idx}"]`).value) || 0;
 }
+function syncSfxSummary(idx) {
+  const out = document.querySelector(`[data-sfx-summary="${idx}"]`);
+  if (!out) return;
+  const picked = document.querySelector(`input[name="sfx-${idx}"]:checked`);
+  if (!picked || !picked.value) { out.textContent = 'Tanpa'; return; }
+  const label = picked.nextElementSibling ? picked.nextElementSibling.textContent : picked.value;
+  const at = parseFloat(document.querySelector(`input[data-sfx-at="${idx}"]`).value);
+  out.textContent = Number.isNaN(at) ? label : `${label} · ${at}s`;
+}
 function collectSfx() {
   const out = {};
   document.querySelectorAll('[data-clip-tools]').forEach(el => {
@@ -1932,6 +1131,7 @@ document.addEventListener('click', (e) => {
   const idx = radio.name.slice(4);
   document.querySelector(`[data-sfx-time="${idx}"]`).hidden = !radio.value;
   if (radio.value) playSfx(radio.value);
+  syncSfxSummary(idx);
   scheduleAutoSave();
 });
 function setInput(inp, value) {
@@ -1970,7 +1170,7 @@ function closePreview(idx) {
 function previewButton(label, onClick) {
   const b = document.createElement('button');
   b.type = 'button';
-  b.className = 'btn-well-ghost';
+  b.className = 'btn btn-teal';
   b.textContent = label;
   b.addEventListener('click', onClick);
   return b;
@@ -1985,7 +1185,7 @@ async function togglePreview(idx) {
   btn.setAttribute('aria-expanded', 'true');
   btn.textContent = 'Tutup preview';
   stage.hidden = false;
-  stage.textContent = 'Memuat klip...';
+  stage.textContent = 'Memuat klip…';
   const src = `/media/${idx}?v=${Date.now()}`;
   let type = '';
   try {
@@ -1993,7 +1193,7 @@ async function togglePreview(idx) {
     if (!res.ok) throw new Error(String(res.status));
     type = res.headers.get('Content-Type') || '';
   } catch (e) {
-    stage.textContent = 'Klipnya belum ke-download. Tunggu badge "siap", terus buka lagi.';
+    stage.textContent = 'Klipnya belum ke-download. Tunggu tulisan "siap" di kartu shot, terus buka lagi.';
     return;
   }
   if (btn.getAttribute('aria-expanded') !== 'true') return;  // preview ditutup pas nunggu (link diganti): jangan bikin media
@@ -2074,7 +1274,7 @@ async function togglePreview(idx) {
 
 async function save() {
   clearTimeout(autoSaveTimer);
-  setMsg('Menyimpan...');
+  setMsg('Menyimpan…');
   const shots = collectShots();
   try {
     const res = await fetch('/api/links', {
@@ -2086,18 +1286,21 @@ async function save() {
       const data = await res.json();
       const missingText = (data.missing || []).map(m => typeof m === 'number' ? `shot ${m + 1}` : m).join(', ') || '-';
       setMsg(`Tersimpan · Kosong: ${missingText}`, true);
-      setTimeout(() => location.reload(), 600);
+      setTimeout(reloadKeepingState, 600);
       return;
     }
+    const err = await res.json().catch(() => ({}));
+    setMsg('Gagal simpan' + (err.error ? ': ' + err.error : ''), true);
+    return;
   } catch (e) {}
   updateLiveCounts();
-  setMsg('Tersimpan', true);
+  setMsg('Gagal simpan. Cek koneksi ke brief, terus klik Simpan lagi.', true);
 }
 
 async function uploadShot(shotIndex, input) {
   const file = input.files[0];
   if (!file) return;
-  setMsg(`Upload shot ${shotIndex + 1} (${file.name})...`, true);
+  setMsg(`Upload shot ${shotIndex + 1} (${file.name})…`, true);
   if (previews[shotIndex]) closePreview(shotIndex);  // Windows: file yang lagi di-stream nggak bisa ditimpa
   const shots = collectShots();
   try {
@@ -2113,7 +1316,7 @@ async function uploadShot(shotIndex, input) {
         body: file
       });
       if (res.ok) {
-        location.reload();
+        reloadKeepingState();
         return;
       }
     }
@@ -2123,44 +1326,47 @@ async function uploadShot(shotIndex, input) {
   if (inp) {
     inp.value = `file:${file.name}`;
     updateLiveCounts();
-    setMsg(`File: ${file.name}`, true);
+    setMsg(`Upload ${file.name} gagal. Coba upload lagi.`, true);
   }
 }
 
 const STATE_LABEL = {
-  running: 'Lagi download & potong klip...',
-  done: 'Selesai · Siap review di Remotion Studio',
-  awaiting: 'Menunggu input link klip',
-  failed: 'Berhenti karena error'
+  running: 'Lagi download dan potong klip…',
+  done: 'Selesai, klip udah siap',
+  awaiting: 'Nunggu link klip',
+  failed: 'Berhenti karena error, cek log di bawah'
 };
+
+function addMeter(box, label, done, total) {
+  if (!total) return;
+  const d = Number(done) || 0;
+  const row = document.createElement('div');
+  row.className = 'meter-row';
+  const name = document.createElement('span');
+  name.textContent = label;
+  const val = document.createElement('span');
+  val.className = 'mono';
+  val.textContent = `${d}/${total}`;
+  const meter = document.createElement('progress');
+  meter.max = total;
+  meter.value = d;
+  meter.setAttribute('aria-label', label);
+  row.append(name, val, meter);
+  box.appendChild(row);
+}
 
 function renderProgressUI(p) {
   const box = document.getElementById('progress');
   if (!box || !p.state) return;
-  box.style.display = 'grid';
+  box.hidden = false;
+  box.dataset.state = p.state;
   box.replaceChildren();
-
-  const header = document.createElement('div');
-  header.style.display = 'flex';
-  header.style.justifyContent = 'space-between';
-  header.style.alignItems = 'center';
-  header.innerHTML = `<b style="font-size:14px;letter-spacing:-0.02em;">Pipeline: ${STATE_LABEL[p.state] || p.state}</b><span class="source-token">/fetch-worker</span>`;
-  box.appendChild(header);
-
-  function addStripedBar(label, done, total, colorClass) {
-    const pct = total ? Math.round(100 * (Number(done) || 0) / total) : 0;
-    const item = document.createElement('div');
-    item.className = 'striped-metric-item';
-    item.innerHTML = `
-      <div class="striped-metric-top"><span>${label}</span><b>${done}/${total} (${pct}%)</b></div>
-      <div class="striped-track"><div class="striped-fill ${colorClass}" style="width:${pct}%"></div></div>
-    `;
-    box.appendChild(item);
-  }
-
-  addStripedBar('Links Downloaded', p.links_done, p.links_total, 'blue');
-  addStripedBar('Shots Processed', p.shots_done, p.shots_total, 'green');
-
+  const head = document.createElement('p');
+  head.className = 'progress-head';
+  head.textContent = STATE_LABEL[p.state] || p.state;
+  box.appendChild(head);
+  addMeter(box, 'Link ke-download', p.links_done, p.links_total);
+  addMeter(box, 'Shot diproses', p.shots_done, p.shots_total);
   if (p.log && p.log.length) {
     const pre = document.createElement('pre');
     pre.textContent = p.log.slice(-8).join('\n');
@@ -2188,7 +1394,7 @@ async function pollProgress() {
     if (p.prefetch) renderPrefetch(p.prefetch);
     if (p.state) {
       renderProgressUI(p);
-      if (lastState === 'running' && p.state !== 'running') location.reload();
+      if (lastState === 'running' && p.state !== 'running') reloadKeepingState();
       lastState = p.state;
     }
   } catch (e) {}
@@ -2222,32 +1428,49 @@ function fallbackCopy(t, cb) {
     document.execCommand('copy');
     if (cb) cb();
   } catch (e) {
-    setMsg(`Gagal copy`, true);
+    setMsg('Gagal copy', true);
   }
   document.body.removeChild(ta);
 }
 
 updateLiveCounts();
+restoreState();
 """
 
+_ICONS = {
+    "play": '<path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/>',
+    "copy": '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>',
+    "expand": '<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>',
+    "shrink": '<path d="M4 14h6v6M20 10h-6V4M10 14l-6 6M14 10l6-6"/>',
+    "close": '<path d="M6 6l12 12M18 6L6 18"/>',
+    "pip": '<rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="12" width="6" height="4" rx="1" fill="currentColor" stroke="none"/>',
+    "video": '<rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 10.5l6-3.5v10l-6-3.5z"/>',
+}
 
-def _detect_token(url: str) -> tuple[str, str]:
+
+def _icon(name: str, size: int = 16, cls: str = "") -> str:
+    klass = f' class="{cls}"' if cls else ""
+    return (f'<svg{klass} width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+            f'stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{_ICONS[name]}</svg>')
+
+
+def _detect_token(url: str) -> str:
     v = url.strip().lower()
     if not v:
-        return "/empty", "empty"
+        return ""
     if v.startswith("file:"):
-        return "/local-file", ""
+        return "File upload"
     if "douyin.com" in v:
-        return "/douyin", ""
+        return "Douyin"
     if "tiktok.com" in v:
-        return "/tiktok", ""
+        return "TikTok"
     if "pinterest.com" in v or "pin.it" in v:
-        return "/pinterest", ""
+        return "Pinterest"
     if "youtube.com" in v or "youtu.be" in v:
-        return "/youtube", ""
+        return "YouTube"
     if "instagram.com" in v:
-        return "/instagram", ""
-    return "/web-url", ""
+        return "Instagram"
+    return "Link web"
 
 
 PREFETCH_LABEL = {"antre": "antre", "download": "download…", "siap": "siap", "gagal": "gagal"}
@@ -2273,83 +1496,13 @@ def sfx_label(name: str) -> str:
     return " ".join(kept or words)
 
 
-def _clip_tools(s_idx: int, dur: float, entry: dict | str | None, sfx_names: list[str], start: float | None,
-                ready: bool = False) -> str:
-    """Preview bagian klip yang dipakai (aktif kalau file/unduhan siap), pilihan speed, + pill SFX kustom per shot."""
-    current = entry.get("sfx") if isinstance(entry, dict) else None
-    picked = current.get("file", "") if isinstance(current, dict) else ""
-    at = f"{current['at_s']:g}" if picked else ""
-    disabled = "" if ready else " disabled"
-    speed = float(entry.get("speed") or 1) if isinstance(entry, dict) else 1.0
-    is_photo = isinstance(entry, dict) and Path(entry.get("file") or "").suffix.lower() in IMAGE_EXTS
-    options = "".join(f'<option value="{s:g}"{" selected" if s == speed else ""}>{s:g}x</option>' for s in SPEEDS)
-    preview = f"""
-        <div class="preview-box" data-preview="{s_idx}">
-          <button type="button" class="btn-well-ghost" data-preview-btn="{s_idx}" aria-expanded="false"{disabled}
-                  onclick="togglePreview({s_idx})">Preview klip</button>
-          <div class="preview-stage" data-preview-stage="{s_idx}" hidden></div>
-        </div>"""
-    speed_pick = f"""
-        <label class="speed-pick">Speed
-          <select data-speed="{s_idx}"{" disabled" if is_photo else ""}>{options}</select>
-        </label>"""
-    volume = entry.get("volume") if isinstance(entry, dict) else None
-    muted = volume is None or is_photo
-    audio_pick = f"""
-        <div class="audio-pick" data-audio-pick="{s_idx}">
-          <label class="mute-pick"><input type="checkbox" data-mute="{s_idx}"{" checked" if muted else ""}{" disabled" if is_photo else ""}> Mute</label>
-          <span class="vol-pick" data-vol-row="{s_idx}"{" hidden" if muted else ""}>
-            <label>Volume <input type="number" min="0" max="200" step="5" data-volume="{s_idx}" value="{round((volume if volume is not None else 1.0) * 100)}">%</label>
-            <span class="bgm-ref" data-bgm-ref>BGM: …</span>
-          </span>
-        </div>"""
-    pills = "".join(
-        f'<label class="sfx-pill" title="{escape(name, quote=True)}"><input type="radio" name="sfx-{s_idx}" '
-        f'value="{escape(name, quote=True)}"{" checked" if name == picked else ""}><span>{escape(sfx_label(name))}</span></label>'
-        for name in sfx_names
-    )
-    none_checked = "" if picked in sfx_names else " checked"
-    auto = "" if start is None else f"{start:g}"
-    return f"""
-      <div class="clip-tools" data-clip-tools="{s_idx}" data-shot-dur="{dur:.2f}" data-auto-start="{auto}">{preview}{speed_pick}{audio_pick}
-        <div class="sfx-row" role="radiogroup" aria-label="SFX kustom shot {s_idx + 1}">
-          <span class="kw-row-label">SFX:</span>
-          <label class="sfx-pill"><input type="radio" name="sfx-{s_idx}" value=""{none_checked}><span>Tanpa</span></label>
-          {pills}
-        </div>
-        <div class="sfx-time" data-sfx-time="{s_idx}"{"" if picked in sfx_names and picked else " hidden"}>
-          <label class="trim-pill">Bunyi di detik <input type="number" step="0.1" min="0" max="{dur:.1f}" data-sfx-at="{s_idx}" value="{escape(at)}" placeholder="0.0">s</label>
-          <button type="button" class="btn-well-ghost" onclick="sfxFromPreview({s_idx})">Dari preview</button>
-        </div>
-      </div>"""
+def _track_label(name: str) -> str:
+    return escape(name.rsplit(".", 1)[0].replace("-", " ").replace("_", " ").title())
 
 
-def _shot_row(shot: dict, group: dict, entry: dict | str | None, state: dict, voice_ok: bool = False,
-              prefetch: dict | None = None, sfx_names: list[str] | None = None, preview_start: float | None = None) -> str:
-    s_idx = shot["index"]
-    pill_attr = (f'onclick="playBeat(this, {shot["start_s"]:.1f}, {shot["end_s"]:.1f})"' if voice_ok
-                 else 'disabled title="suara belum ada"')
-    refs = "".join(f'<img src="/files/{escape(f)}" onclick="openLightbox(this.src)" loading="lazy">' for f in shot.get("ref_frames", []))
-
-    kw_list = []
-    for lang in ("en", "zh"):
-        kw_list.extend(shot.get("keywords", {}).get(lang, []))
-    if not kw_list:
-        for lang in ("en", "zh"):
-            kw_list.extend(group.get("keywords", {}).get(lang, []))
-
-    keywords = "".join(
-        f'<button type="button" class="kw-chip" onclick=\'copyText({escape(json.dumps(k), quote=True)}, this)\'>'
-        f'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>'
-        f'{escape(k)}</button>'
-        for k in kw_list
-    )
-
-    media_badge = f'<span class="z-badge {escape(shot.get("media", "video"))}">{escape(shot.get("media", "video"))}</span>'
-
-    url_val = ""
-    start_val = ""
-    end_val = ""
+def _entry_values(entry: dict | str | None) -> tuple[str, str, str]:
+    """Isi kolom link + Mulai/Selesai dari entry links.json (dict baru atau teks lama)."""
+    url_val = start_val = end_val = ""
     if isinstance(entry, dict):
         if entry.get("file"):
             url_val = f"file:{entry['file']}"
@@ -2367,7 +1520,173 @@ def _shot_row(shot: dict, group: dict, entry: dict | str | None, state: dict, vo
             start_val = f"{s_s:g}"
         if e_s is not None:
             end_val = f"{e_s:g}"
+    return url_val, start_val, end_val
 
+
+def _shot_state(has_val: bool, state: dict) -> tuple[str, str, str]:
+    """(css, label, pesan) status shot; 'warn' = fetch OK tapi ada catatan."""
+    css = state.get("state", "") if has_val else "missing"
+    if css == "missing" and has_val:
+        css = ""
+    if css == "ok" and state.get("message"):
+        css = "warn"
+    label = {"ok": "OK", "warn": "OK", "error": "Gagal", "missing": "Kosong"}.get(css, "Tersimpan" if has_val else "Kosong")
+    message = state.get("message", "") if css else ""
+    return css, label, message
+
+
+def _shot_entries(plan: dict, links: dict, status: dict) -> list[tuple[dict, dict, dict | str | None, dict]]:
+    """(shot, kelompok, entry links, status) urut index; ngerti format links per shot dan format lama per kelompok."""
+    rows = []
+    for shot in sorted(plan["shots"], key=lambda s: s["index"]):
+        s_idx = shot["index"]
+        group = next((g for g in plan["groups"] if s_idx in g["shots"]), {"id": "", "label": "", "shots": []})
+        entry = None
+        if "shots" in links:
+            entry = links["shots"].get(str(s_idx))
+        elif "groups" in links:
+            pos = group["shots"].index(s_idx) if s_idx in group["shots"] else -1
+            group_entries = links["groups"].get(group["id"], [])
+            if 0 <= pos < len(group_entries):
+                entry = group_entries[pos]
+        st = {}
+        if "shots" in status and str(s_idx) in status["shots"]:
+            st = status["shots"][str(s_idx)]
+        elif "groups" in status and group["id"] in status["groups"]:
+            st = status["groups"][group["id"]]
+        rows.append((shot, group, entry, st))
+    return rows
+
+
+def _clip_tools(s_idx: int, dur: float, entry: dict | str | None, sfx_names: list[str], start: float | None,
+                ready: bool = False, start_val: str = "", end_val: str = "", has_link: bool = False) -> str:
+    """Trim, preview, speed, audio, dan SFX kustom; disembunyiin sampai shot punya link atau file."""
+    current = entry.get("sfx") if isinstance(entry, dict) else None
+    picked = current.get("file", "") if isinstance(current, dict) else ""
+    at = f"{current['at_s']:g}" if picked else ""
+    has_sfx = bool(picked) and picked in sfx_names
+    disabled = "" if ready else " disabled"
+    speed = float(entry.get("speed") or 1) if isinstance(entry, dict) else 1.0
+    is_photo = isinstance(entry, dict) and Path(entry.get("file") or "").suffix.lower() in IMAGE_EXTS
+    options = "".join(f'<option value="{s:g}"{" selected" if s == speed else ""}>{s:g}x</option>' for s in SPEEDS)
+    volume = entry.get("volume") if isinstance(entry, dict) else None
+    muted = volume is None or is_photo
+    pills = "".join(
+        f'<label class="pill" title="{escape(name, quote=True)}"><input type="radio" name="sfx-{s_idx}" '
+        f'value="{escape(name, quote=True)}"{" checked" if name == picked else ""}><span>{escape(sfx_label(name))}</span></label>'
+        for name in sfx_names
+    )
+    none_checked = "" if has_sfx else " checked"
+    summary = f"{escape(sfx_label(picked))} · {escape(at)}s" if has_sfx else "Tanpa"
+    auto = "" if start is None else f"{start:g}"
+    return f"""
+      <div class="tools" data-clip-tools="{s_idx}" data-shot-dur="{dur:.2f}" data-auto-start="{auto}"{"" if has_link else " hidden"}>
+        <div class="tool-row">
+          <label class="field">Mulai <input type="number" step="0.1" min="0" inputmode="decimal" data-time-start="{s_idx}" value="{escape(start_val)}" placeholder="auto"> s</label>
+          <label class="field">Selesai <input type="number" step="0.1" min="0" inputmode="decimal" data-time-end="{s_idx}" value="{escape(end_val)}" placeholder="auto"> s</label>
+          <label class="field">Speed <select data-speed="{s_idx}"{" disabled" if is_photo else ""}>{options}</select></label>
+        </div>
+        <div class="tool-row">
+          <div class="preview-box" data-preview="{s_idx}">
+            <button type="button" class="btn btn-teal" data-preview-btn="{s_idx}" aria-expanded="false"{disabled}
+                    onclick="togglePreview({s_idx})">Preview klip</button>
+          </div>
+          <div class="audio-pick" data-audio-pick="{s_idx}">
+            <label class="check"><input type="checkbox" data-mute="{s_idx}"{" checked" if muted else ""}{" disabled" if is_photo else ""}> Mute</label>
+            <span class="vol-pick" data-vol-row="{s_idx}"{" hidden" if muted else ""}>
+              <label class="field">Volume <input type="number" min="0" max="200" step="5" inputmode="numeric" data-volume="{s_idx}" value="{round((volume if volume is not None else 1.0) * 100)}"> %</label>
+              <span class="bgm-ref" data-bgm-ref>BGM: …</span>
+            </span>
+          </div>
+        </div>
+        <div class="preview-stage" data-preview-stage="{s_idx}" hidden></div>
+        <details class="sfx" id="sfx-box-{s_idx}">
+          <summary>SFX: <span data-sfx-summary="{s_idx}">{summary}</span></summary>
+          <div class="sfx-row" role="radiogroup" aria-label="SFX kustom shot {s_idx + 1}">
+            <label class="pill"><input type="radio" name="sfx-{s_idx}" value=""{none_checked}><span>Tanpa</span></label>
+            {pills}
+          </div>
+          <div class="sfx-time" data-sfx-time="{s_idx}"{"" if has_sfx else " hidden"}>
+            <label class="field">Bunyi di detik <input type="number" step="0.1" min="0" max="{dur:.1f}" inputmode="decimal" data-sfx-at="{s_idx}" value="{escape(at)}" placeholder="0.0"> s</label>
+            <button type="button" class="btn btn-teal" onclick="sfxFromPreview({s_idx})">Dari preview</button>
+          </div>
+        </details>
+      </div>"""
+
+
+def _ref_button(path: str, alt: str) -> str:
+    src = f"/files/{escape(path, quote=True)}"
+    return (f'<button type="button" class="ref" data-src="{src}" onclick="openLightbox(this.dataset.src)" '
+            f'aria-label="Perbesar {escape(alt, quote=True)}"><img src="{src}" alt="{escape(alt, quote=True)}" '
+            f'width="54" height="96" loading="lazy"></button>')
+
+
+MAX_SOURCE_FRAMES = 4
+
+
+def _source_frames_by_shot(plan: dict) -> dict[int, list[dict]]:
+    """Frame shot source per shot narasi (FaktaCuil), dipasangin lewat posisi waktu relatif."""
+    src = plan.get("source_shots") or []
+    if plan.get("narration_mode") != "faktacuil" or not src:
+        return {}
+    # Naskah FaktaCuil ngikutin urutan source; CTA nggak ada di source jadi nggak ikut dihitung.
+    shots = [s for s in plan["shots"] if not s.get("cta")]
+    total = sum(max(0.0, s["end_s"] - s["start_s"]) for s in shots)
+    src_end = max(s["end_s"] for s in src)
+    if total <= 0 or src_end <= 0:
+        return {}
+    out, pos = {}, 0.0
+    for shot in shots:
+        dur = max(0.0, shot["end_s"] - shot["start_s"])
+        a, b = pos / total * src_end, (pos + dur) / total * src_end
+        pos += dur
+        hits = [s for s in src if s["start_s"] < b and s["end_s"] > a]
+        if not hits:  # shot source di atas 60 di-skip waktu plan, jadi bisa bolong
+            hits = [min(src, key=lambda s: abs((s["start_s"] + s["end_s"]) / 2 - (a + b) / 2))]
+        frames = [f for s in hits for f in s.get("frames", [])]
+        if len(frames) > MAX_SOURCE_FRAMES:
+            frames = [frames[round(i * (len(frames) - 1) / (MAX_SOURCE_FRAMES - 1))] for i in range(MAX_SOURCE_FRAMES)]
+        out[shot["index"]] = frames
+    return out
+
+
+def _source_frames_hint(run_id: str, plan: dict) -> str:
+    if plan.get("narration_mode") != "faktacuil" or plan.get("source_shots"):
+        return ""
+    return (f'<p class="refs-hint">Frame source belum ada (source.mp4 nggak ada atau cut detection gagal). '
+            f'Jalanin: <code>faktacuil run {escape(run_id)} --from plan --no-render</code></p>')
+
+
+def _source_figure(frame: dict, num: int) -> str:
+    return (f'<figure>{_ref_button(frame["file"], f"frame source shot {num} detik {frame["t"]:.1f}")}'
+            f'<figcaption class="ref-time">{frame["t"]:.1f}s</figcaption></figure>')
+
+
+def _shot_row(shot: dict, group: dict, entry: dict | str | None, state: dict, voice_ok: bool = False,
+              prefetch: dict | None = None, sfx_names: list[str] | None = None, preview_start: float | None = None,
+              source_frames: list[dict] | None = None) -> str:
+    s_idx = shot["index"]
+    num = s_idx + 1
+    pill_attr = (f'onclick="playBeat(this, {shot["start_s"]:.1f}, {shot["end_s"]:.1f})"' if voice_ok
+                 else 'disabled title="Suara narasi belum ada"')
+    refs = "".join(_ref_button(f, f"frame referensi shot {num}") for f in shot.get("ref_frames", []))
+    refs += "".join(_source_figure(f, num) for f in source_frames or [])
+
+    kw_list = []
+    for lang in ("en", "zh"):
+        kw_list.extend(shot.get("keywords", {}).get(lang, []))
+    if not kw_list:
+        for lang in ("en", "zh"):
+            kw_list.extend(group.get("keywords", {}).get(lang, []))
+    keywords = "".join(
+        f'<button type="button" class="kw" onclick=\'copyText({escape(json.dumps(k), quote=True)}, this)\' '
+        f'aria-label="Copy keyword {escape(k, quote=True)}">{_icon("copy", 14)}{escape(k)}</button>'
+        for k in kw_list
+    )
+    media = shot.get("media", "video")
+    media_label = {"video": "Video", "photo": "Foto"}.get(media, media)
+
+    url_val, start_val, end_val = _entry_values(entry)
     has_val = bool(url_val)
     ready = False
     if isinstance(entry, dict):
@@ -2377,170 +1696,68 @@ def _shot_row(shot: dict, group: dict, entry: dict | str | None, state: dict, vo
         media_url = url_val
     if not ready and media_url:
         ready = ((prefetch or {}).get(media_url) or {}).get("state") == "siap"
-    css = state.get("state", "") if has_val else "missing"
-    if css == "missing" and has_val:
-        css = ""
-    if css == "ok" and state.get("message"):
-        css = "warn"
-    label = {"ok": "OK", "warn": "OK", "error": "GAGAL", "missing": "KOSONG"}.get(css, "TERSIMPAN" if has_val else "KOSONG")
-    message = escape(state.get("message", "") if css else "")
-
-    token_label, token_empty = _detect_token(url_val)
-    token_empty_cls = "empty" if token_empty else ""
+    css, label, message = _shot_state(has_val, state)
+    badge_text = escape(f"{label} · {message}" if message else label)
+    badge_url = entry.get("url", "") if isinstance(entry, dict) else ""
+    badge_state = (prefetch or {}).get(badge_url) if isinstance(entry, dict) else None
 
     return f"""
-    <div class="shot-box {'is-filled' if has_val else ''}" data-shot-box="{s_idx}" data-status="{css}">
-      <div class="shot-top-bar">
-        <div class="shot-meta-left">
-          <span class="shot-num">Shot {s_idx + 1:02d}</span>
-          <span class="z-badge group">{escape(group.get("label") or group["id"])}</span>
-          <button type="button" class="time-seek-pill" {pill_attr}>
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-            {shot['start_s']:.1f}s – {shot['end_s']:.1f}s
-          </button>
-          {media_badge}
+    <article class="shot{' is-filled' if has_val else ''}" id="shot-{s_idx}" data-shot-box="{s_idx}" data-status="{css}" data-group-id="{escape(group.get("id") or "", quote=True)}" aria-labelledby="shot-{s_idx}-title">
+      <header class="shot-head">
+        <h3 class="shot-num" id="shot-{s_idx}-title"><span class="sr-only">Shot </span>{num:02d}</h3>
+        <span class="beat"><button type="button" class="time-seek-pill" {pill_attr} aria-label="Putar narasi shot {num}">{_icon("play", 12)}{shot['start_s']:.1f}–{shot['end_s']:.1f}s</button></span>
+        <span class="z-badge {escape(media)}">{escape(media_label)}</span>
+        <span class="z-badge group">{escape(group.get("label") or group["id"])}</span>
+        <span class="state {css}" data-state-badge="{s_idx}">{badge_text}</span>
+        {_prefetch_badge(s_idx, badge_url, badge_state)}
+      </header>
+      <p class="shot-script">{escape(shot.get('text', ''))}</p>
+      <div class="shot-ref">
+        {'<p class="refs-label">Frame source (perkiraan)</p>' if source_frames else ''}
+        {f'<div class="refs">{refs}</div>' if refs else ''}
+        <div class="kw-row">{keywords or '<span class="kw-empty">Tanpa keyword</span>'}</div>
+      </div>
+      <div class="shot-link">
+        <div class="link-label"><label for="link-{s_idx}">Link klip</label><span class="source-token" data-token-badge="{s_idx}">{_detect_token(url_val)}</span></div>
+        <input type="text" data-shot="{s_idx}" value="{escape(url_val)}" id="link-{s_idx}" class="link-input" placeholder="Link Douyin, TikTok, Pinterest, atau upload" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+        <div class="link-actions">
+          <button type="button" class="btn btn-blue" onclick="pasteToShot({s_idx})" aria-label="Paste link shot {num}">Paste</button>
+          <label class="btn btn-green upload">Upload<input type="file" accept="video/*,image/*" onchange="uploadShot({s_idx}, this)" aria-label="Upload file klip shot {num}"></label>
+          <button type="button" class="btn btn-red" onclick="clearShot({s_idx})" aria-label="Clear link shot {num}">Clear</button>
         </div>
-        <div class="state {css}" data-state-badge="{s_idx}">{label} {message}</div>
-        {_prefetch_badge(s_idx, entry.get("url", "") if isinstance(entry, dict) else "", (prefetch or {}).get(entry.get("url", "")) if isinstance(entry, dict) else None)}
+        {_clip_tools(s_idx, shot["end_s"] - shot["start_s"], entry, sfx_names or [], preview_start, ready,
+                     start_val, end_val, has_val)}
       </div>
-
-      <div class="shot-script">
-        {escape(shot.get('text', ''))}
-      </div>
-
-      {f'<div class="refs">{refs}</div>' if refs else ''}
-
-      <div class="kw-row">
-        <span class="kw-row-label">Keywords:</span>
-        {keywords or '<i style="color:var(--text-muted);font-size:12px;">tanpa keyword</i>'}
-      </div>
-
-      <div class="zentra-prompt-well">
-        <div class="well-header">
-          <span class="well-title">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="#64748b"><path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"/></svg>
-            Klip video / gambar
-          </span>
-          <div class="well-trim-group">
-            <label class="trim-pill">Mulai <input type="number" step="0.1" min="0" data-time-start="{s_idx}" value="{escape(start_val)}" placeholder="0.0">s</label>
-            <label class="trim-pill">Selesai <input type="number" step="0.1" min="0" data-time-end="{s_idx}" value="{escape(end_val)}" placeholder="auto">s</label>
-          </div>
-        </div>
-        <div class="well-input-bar">
-          <span class="source-token {token_empty_cls}" data-token-badge="{s_idx}">{token_label}</span>
-          <input type="text" data-shot="{s_idx}" value="{escape(url_val)}" placeholder="Paste link Douyin/TikTok/Pinterest atau upload file...">
-          <div class="well-actions">
-            <button type="button" class="btn-well-ghost" onclick="pasteToShot({s_idx})">Paste</button>
-            <button type="button" class="btn-well-ghost" onclick="clearShot({s_idx})">Clear</button>
-            <label class="btn-well-upload">
-              <span>Upload</span>
-              <input type="file" accept="video/*,image/*" onchange="uploadShot({s_idx}, this)">
-            </label>
-          </div>
-        </div>
-      </div>
-      {_clip_tools(s_idx, shot["end_s"] - shot["start_s"], entry, sfx_names or [], preview_start, ready)}
-    </div>"""
-
-
-def _shots_card(plan: dict, links: dict, status: dict, voice_ok: bool = False,
-                prefetch: dict | None = None, sfx_names: list[str] | None = None,
-                previews: dict | None = None) -> str:
-    """Semua shot dalam 1 kartu urut index; kelompok tiap shot cuma label info, bukan pemisah kartu."""
-    shot_rows = []
-    for shot in sorted(plan["shots"], key=lambda s: s["index"]):
-        s_idx = shot["index"]
-        group = next((g for g in plan["groups"] if s_idx in g["shots"]), {"id": "", "label": "", "shots": []})
-
-        entry = None
-        if "shots" in links:
-            entry = links["shots"].get(str(s_idx))
-        elif "groups" in links:
-            pos = group["shots"].index(s_idx) if s_idx in group["shots"] else -1
-            group_entries = links["groups"].get(group["id"], [])
-            if 0 <= pos < len(group_entries):
-                entry = group_entries[pos]
-
-        st = {}
-        if "shots" in status and str(s_idx) in status["shots"]:
-            st = status["shots"][str(s_idx)]
-        elif "groups" in status and group["id"] in status["groups"]:
-            st = status["groups"][group["id"]]
-
-        shot_rows.append(_shot_row(shot, group, entry, st, voice_ok, prefetch, sfx_names, (previews or {}).get(s_idx)))
-
-    return f"""
-<section class="card-group card" data-group="all">
-  <div class="group-header">
-    <div class="group-title-wrap">
-      <h2 class="group-title">Shot</h2>
-      <span class="group-tag">Semua · {len(plan["shots"])} Shot</span>
-    </div>
-  </div>
-  <div class="shots">{''.join(shot_rows)}</div>
-</section>"""
-
-
-def _source_frames_card(run_id: str, plan: dict) -> str:
-    """Kartu frame referensi dari shot source (FaktaCuil): 2 frame acak per shot, ketutup default di HP."""
-    if plan.get("narration_mode") != "faktacuil":
-        return ""
-    shots = plan.get("source_shots") or []
-    if not shots:
-        return f"""
-    <details class="z-card source-frames" id="source-frames">
-      <summary>Frame referensi source (0 shot)</summary>
-      <p>Frame referensi belum ada (source.mp4 nggak ada atau cut detection gagal).
-      Jalanin: faktacuil run {escape(run_id)} --from plan --no-render</p>
-    </details>"""
-    blocks = []
-    for shot in shots:
-        refs = "".join(
-            f'<figure><img src="/files/{escape(f["file"])}" onclick="openLightbox(this.src)" loading="lazy">'
-            f'<span class="ref-time">{f["t"]:.1f}s</span></figure>'
-            for f in shot.get("frames", [])
-        )
-        blocks.append(f"""
-      <div class="source-shot">
-        <div class="source-shot-label">Shot source {shot["index"] + 1} · {shot["start_s"]:.1f}–{shot["end_s"]:.1f}s</div>
-        <div class="refs">{refs}</div>
-      </div>""")
-    return f"""
-    <details class="z-card source-frames" id="source-frames">
-      <summary>Frame referensi source ({len(shots)} shot)</summary>{''.join(blocks)}
-    </details>"""
+    </article>"""
 
 
 def _bgm_picker(names: list[str], choice: str | None) -> str:
-    def label(name: str) -> str:
-        return escape(name.rsplit(".", 1)[0].replace("-", " ").replace("_", " ").title())
-
     available = choice in names
     saved = escape(choice, quote=True) if choice and available else ""
-    default = f"Default ({label(names[0])})" if names else "Default"
+    default = f"Default ({_track_label(names[0])})" if names else "Default"
     default_track = escape(names[0], quote=True) if names else ""
     disabled = " disabled" if not names else ""
     options = [f'<option value=""{" selected" if not available else ""}>{default}</option>']
-    options.extend(f'<option value="{escape(name, quote=True)}"{" selected" if name == choice else ""}>{label(name)}</option>'
+    options.extend(f'<option value="{escape(name, quote=True)}"{" selected" if name == choice else ""}>{_track_label(name)}</option>'
                    for name in names)
     message = "Pilihan tersimpan otomatis untuk Short ini."
     if choice and not available:
-        message = f"BGM {label(choice)} nggak ada di koleksi. Short ini pakai default sampai lu pilih lagi."
+        message = f"BGM {_track_label(choice)} nggak ada di koleksi. Short ini pakai default sampai lu pilih lagi."
     elif not names:
         message = "Belum ada lagu di koleksi. Short ini pakai BGM bawaan kalau tersedia."
     return f"""
-    <section class="z-card bgm-picker">
-      <label for="brief-bgm">Musik latar (BGM)</label>
-      <div class="bgm-controls">
-        <select id="brief-bgm" data-saved="{saved}" data-default="{default_track}" aria-describedby="bgm-status" onchange="saveBgm(this)"{disabled}>
-          {''.join(options)}
-        </select>
-        <button id="bgm-preview" type="button" class="btn-well-ghost" onclick="toggleBgmPreview()"{disabled}>Preview BGM</button>
-      </div>
-      <audio id="bgm-audio" preload="none" hidden onplaying="bgmPreviewState('playing')" onpause="bgmPreviewState(this.error ? 'error' : 'idle')" onended="bgmPreviewState('idle')" onerror="bgmPreviewState('error')"></audio>
-      <p id="bgm-status" role="status">{message}</p>
-      <p id="bgm-preview-status" role="status"></p>
-    </section>"""
+      <section class="bgm-picker">
+        <label for="brief-bgm">Musik latar (BGM)</label>
+        <div class="bgm-controls">
+          <select id="brief-bgm" data-saved="{saved}" data-default="{default_track}" aria-describedby="bgm-status" onchange="saveBgm(this)"{disabled}>
+            {''.join(options)}
+          </select>
+          <button id="bgm-preview" type="button" class="btn btn-teal" onclick="toggleBgmPreview()"{disabled}>Preview BGM</button>
+        </div>
+        <audio id="bgm-audio" preload="none" hidden onplaying="bgmPreviewState('playing')" onpause="bgmPreviewState(this.error ? 'error' : 'idle')" onended="bgmPreviewState('idle')" onerror="bgmPreviewState('error')"></audio>
+        <p id="bgm-status" role="status">{message}</p>
+        <p id="bgm-preview-status" role="status"></p>
+      </section>"""
 
 
 TRANSITION_LABELS = {"click_random": "Klik + SFX random", "click": "Klik aja", "none": "Tanpa SFX"}
@@ -2548,205 +1765,145 @@ TRANSITION_LABELS = {"click_random": "Klik + SFX random", "click": "Klik aja", "
 
 def _transition_picker(choice: str) -> str:
     radios = "".join(
-        f'<label class="transition-opt"><input type="radio" name="transition-sfx" value="{value}"'
+        f'<label class="pill"><input type="radio" name="transition-sfx" value="{value}"'
         f'{" checked" if value == choice else ""}><span>{TRANSITION_LABELS[value]}</span></label>'
         for value in TRANSITION_SFX
     )
     return f"""
-    <section class="z-card transition-picker" role="radiogroup" aria-labelledby="transition-title">
-      <h2 id="transition-title" class="transition-title">SFX transisi</h2>
-      <div class="transition-options">{radios}</div>
-      <p>Berlaku buat semua pergantian shot di video ini. Klik CTA dan SFX kustom per shot nggak ikut.</p>
-    </section>"""
+      <section class="transition-picker" role="radiogroup" aria-labelledby="transition-title">
+        <h3 id="transition-title">SFX transisi</h3>
+        <div class="options">{radios}</div>
+        <p>Berlaku buat semua pergantian shot di video ini. Klik CTA dan SFX kustom per shot nggak ikut.</p>
+      </section>"""
+
+
+def _settings_summary(transition: str, plan: dict, bgm_names: list[str] | None, bgm_choice: str | None) -> str:
+    parts = []
+    if bgm_names is not None:
+        parts.append(f"BGM: {_track_label(bgm_choice) if bgm_choice in bgm_names else 'Default'}")
+    parts.append(f"Transisi: {TRANSITION_LABELS[transition]}")
+    return " · ".join(parts)
+
+
+def _settings_card(run_id: str, plan: dict, links: dict, bgm_names: list[str] | None, bgm_choice: str | None) -> str:
+    transition = links.get("transition_sfx") if links.get("transition_sfx") in TRANSITION_SFX else "click_random"
+    return f"""
+    <details class="settings" id="settings">
+      <summary>Pengaturan video <span class="settings-sum" id="settings-sum">{_settings_summary(transition, plan, bgm_names, bgm_choice)}</span></summary>
+      <div class="settings-body">
+        {_bgm_picker(bgm_names, bgm_choice) if bgm_names is not None else ''}
+        {_transition_picker(transition)}
+      </div>
+    </details>"""
+
+
+def _player(source: str) -> str:
+    return f"""
+  <aside class="player-col" aria-label="Video source">
+    <div class="player" id="player" data-mode="mini">
+      <video src="/files/{escape(source, quote=True)}" id="source-video" playsinline preload="metadata" controls tabindex="0" aria-label="Video source"></video>
+      <span class="player-hint" aria-hidden="true"><span>{_icon("play", 18)}</span></span>
+      <div class="player-bar">
+        <span class="player-time" id="video-time-indicator">00:00.0</span>
+        <span class="player-btns">
+          <button type="button" class="icon-btn" id="player-size" onclick="togglePlayerSize()" aria-label="Besarkan video">{_icon("expand", 16, "i-expand")}{_icon("shrink", 16, "i-shrink")}</button>
+          <button type="button" class="icon-btn" id="player-pip" onclick="togglePip()" aria-label="Picture-in-picture" hidden>{_icon("pip")}</button>
+          <button type="button" class="icon-btn" id="player-hide" onclick="setPlayerMode('hidden')" aria-label="Sembunyikan video">{_icon("close")}</button>
+        </span>
+      </div>
+    </div>
+    <button type="button" class="player-tab" id="player-tab" onclick="setPlayerMode('mini')" aria-label="Tampilkan video source">{_icon("video")}Video</button>
+  </aside>"""
 
 
 def render_page(run_id: str, plan: dict, links: dict, status: dict, source: str | None = None,
                 voice: str | None = None, prefetch: dict | None = None, sfx_names: list[str] | None = None,
                 previews: dict | None = None, *, bgm_names: list[str] | None = None, bgm_choice: str | None = None) -> str:
     groups = plan["groups"]
+    entries = _shot_entries(plan, links, status)
 
-    if "shots" in links:
-        filled_shots = sum(1 for shot in plan["shots"]
-                           if str(shot["index"]) in links["shots"] and links["shots"][str(shot["index"])])
-        filled_groups = sum(1 for g in groups if all(str(i) in links["shots"] and links["shots"][str(i)] for i in g["shots"]))
-    else:
-        entries = links.get("groups", {})
-        filled_groups = sum(1 for group in groups if entries.get(group["id"]))
-        filled_shots = sum(min(len(g["shots"]), len(entries.get(g["id"], []))) for g in groups)
+    rows, chips = [], []
+    source_frames = _source_frames_by_shot(plan)
+    filled_ids: set[int] = set()
+    issues = 0
+    for shot, group, entry, st in entries:
+        s_idx = shot["index"]
+        has_val = bool(_entry_values(entry)[0])
+        css, label, _ = _shot_state(has_val, st)
+        if has_val:
+            filled_ids.add(s_idx)
+        if has_val and css in ("error", "warn"):
+            issues += 1
+        rows.append(_shot_row(shot, group, entry, st, voice is not None, prefetch, sfx_names, (previews or {}).get(s_idx),
+                              source_frames.get(s_idx)))
+        dur = max(0.5, shot["end_s"] - shot["start_s"])
+        chips.append(f'<button type="button" class="shot-chip{" is-filled" if has_val else ""}" id="timeline-chip-{s_idx}" '
+                     f'data-state="{css}" style="--d:{dur:.1f}" onclick="scrollToShot({s_idx})" '
+                     f'aria-label="Shot {s_idx + 1} · {label}"><span>{s_idx + 1:02d}</span><span class="chip-dur">{dur:.1f}s</span></button>')
 
     total_shots = len(plan["shots"])
+    filled_shots = len(filled_ids)
+    filled_groups = sum(1 for g in groups if g["shots"] and all(i in filled_ids for i in g["shots"]))
     total_duration = plan["shots"][-1]["end_s"] if plan["shots"] else 0.0
-    pct = round(100 * filled_shots / total_shots) if total_shots else 0
 
-    # Compact timeline chips
-    timeline_chips = []
-    for shot in plan["shots"]:
-        s_idx = shot["index"]
-        dur = max(0.5, shot["end_s"] - shot["start_s"])
-
-        has_val = False
-        if "shots" in links:
-            has_val = bool(links["shots"].get(str(s_idx)))
-        elif "groups" in links:
-            g_id = shot.get("group")
-            if g_id and g_id in links["groups"]:
-                g_shots = next((g["shots"] for g in groups if g["id"] == g_id), [])
-                if s_idx in g_shots and len(links["groups"][g_id]) > g_shots.index(s_idx):
-                    has_val = bool(links["groups"][g_id][g_shots.index(s_idx)])
-
-        filled_cls = "is-filled" if has_val else ""
-        timeline_chips.append(f"""
-        <div class="timeline-shot-chip {filled_cls}" id="timeline-chip-{s_idx}" onclick="scrollToShot({s_idx})">
-          <span class="timeline-shot-num">Shot {s_idx + 1:02d}</span>
-          <span class="timeline-shot-dur">{dur:.1f}s</span>
-          <div class="timeline-shot-bar"></div>
-        </div>""")
-
-    # Group striped metric bars
-    colors = ["green", "blue", "pink"]
-    group_metrics_html = []
-    for idx, g in enumerate(groups):
-        g_shots = g["shots"]
-        g_filled = sum(1 for i in g_shots if str(i) in links.get("shots", {}) and links["shots"][str(i)])
-        g_pct = round(100 * g_filled / len(g_shots)) if g_shots else 0
-        color = colors[idx % len(colors)]
-        group_metrics_html.append(f"""
-        <div class="striped-metric-item">
-          <div class="striped-metric-top">
-            <span>{escape(g['label'])} ({len(g_shots)} shots)</span>
-            <b id="bar-group-{idx}-label">{g_pct}%</b>
-          </div>
-          <div class="striped-track">
-            <div class="striped-fill {color}" id="bar-group-{idx}-fill" style="width: {g_pct}%"></div>
-          </div>
-        </div>""")
-
-    cards = _shots_card(plan, links, status, voice is not None, prefetch, sfx_names, previews)
-
-    if source:
-        aside = f"""
-        <aside class="sidebar-sticky">
-          <div class="z-card">
-            <div class="z-card-header">
-              <h2 class="z-card-title">Video Source</h2>
-              <span class="z-badge video" id="video-time-indicator">00:00.0</span>
-            </div>
-            <div class="video-frame">
-              <video src="/files/{escape(source, quote=True)}" id="source-video" controls preload="metadata"></video>
-            </div>
-          </div>
-
-          <div class="z-card">
-            <div class="z-card-header">
-              <h2 class="z-card-title">Kesiapan Klip</h2>
-              <span class="state ok">{filled_shots}/{total_shots} Terisi</span>
-            </div>
-            <div class="readiness-pct">
-              <span id="big-pct-text">{pct}.0%</span>
-              <small id="big-delta-text">+{filled_shots} klip terisi</small>
-            </div>
-            <div class="striped-metric-list">
-              {''.join(group_metrics_html)}
-            </div>
-          </div>
-        </aside>"""
-    else:
-        aside = ""
+    filters = "".join(
+        f'<button type="button" class="filter-btn{" has-issue" if key == "issue" and issues else ""}" data-filter="{key}" '
+        f'aria-pressed="{"true" if key == "all" else "false"}" onclick="filterShots(\'{key}\', this)">'
+        f'{label} <span id="count-{key}">{count}</span></button>'
+        for key, label, count in (("all", "Semua", total_shots), ("missing", "Kosong", total_shots - filled_shots),
+                                  ("filled", "Terisi", filled_shots), ("issue", "Bermasalah", issues))
+    )
 
     return f"""<!doctype html>
 <html lang="id">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
-  <title>Brief #{escape(run_id)} — Zentra Studio</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#eef3fb">
+  <link rel="icon" href="data:,">
+  <title>Brief #{escape(run_id)} · FaktaCuil</title>
   <style>{_CSS}</style>
 </head>
-<body>
+<body{' data-player="mini"' if source else ''}>
+<a class="skip" href="#shots-title">Lompat ke daftar shot</a>
 {f'<audio id="voice" src="/files/{escape(voice, quote=True)}" preload="metadata"></audio>' if voice else ''}
-<header class="top-nav">
-  <div class="top-nav-inner">
-    <a href="#" class="brand" onclick="return false;">
-      <span class="brand-mark">
-        <svg viewBox="0 0 24 24"><path d="M7 17L17 7M7 7h10v10"/></svg>
-      </span>
-      <span>zentra</span>
-    </a>
-
-    <nav class="nav-pills" role="tablist">
-      <button type="button" class="nav-pill active" onclick="filterShots('all', this)">
-        Semua <span class="nav-count" id="count-all">{total_shots}</span>
-      </button>
-      <button type="button" class="nav-pill" onclick="filterShots('missing', this)">
-        Kosong <span class="nav-count" id="count-missing">{total_shots - filled_shots}</span>
-      </button>
-      <button type="button" class="nav-pill" onclick="filterShots('filled', this)">
-        Terisi <span class="nav-count" id="count-filled">{filled_shots}</span>
-      </button>
-      <button type="button" class="nav-pill" onclick="filterShots('issue', this)">
-        Flagged <span class="nav-count" id="count-issue">0</span>
-      </button>
-    </nav>
-
-    <div class="nav-right">
-      <div class="sync-status">
-        <span class="sync-dot"></span>
-        <span id="msg">Tersimpan otomatis</span>
-      </div>
-      <button type="button" class="btn-primary-dark" onclick="save()">Simpan Brief</button>
-    </div>
+<header class="topbar">
+  <div class="topbar-row">
+    <h1 class="title">Brief <span class="mono">#{escape(run_id)}</span></h1>
+    <p class="stats"><span id="stats-shots">{filled_shots}/{total_shots} shot</span><span class="grp"> · <span id="stats-groups">{filled_groups}/{len(groups)} kelompok</span></span><span class="dur"> · {total_duration:.1f}s</span></p>
+    <p class="sync desktop-only"><span id="msg" role="status">Tersimpan otomatis</span></p>
+    <button type="button" class="btn primary desktop-only" onclick="save()">Simpan</button>
   </div>
+  <nav class="strip" aria-label="Lompat ke shot">{''.join(chips)}</nav>
 </header>
 
-<div class="app-container">
-  <div class="page-header">
-    <h1 class="page-title">Brief #{escape(run_id)}</h1>
-    <div class="header-badges">
-      <div class="header-badge">
-        <span>⏱ 0.0s – {total_duration:.1f}s Source</span>
+<div class="app{' has-player' if source else ''}">
+  {_player(source) if source else ''}
+  <main class="main" id="main">
+    <section id="progress" class="progress" aria-live="polite" hidden></section>
+    {_settings_card(run_id, plan, links, bgm_names, bgm_choice)}
+    <section class="shots-section" aria-labelledby="shots-title">
+      <div class="shots-head">
+        <h2 id="shots-title">Shot</h2>
+        <div class="filters" role="group" aria-label="Saring shot">{filters}</div>
       </div>
-      <div class="header-badge" id="stats-capsule">
-        <span id="stats-text">{filled_shots}/{total_shots} shot ({filled_groups}/{len(groups)} kelompok)</span>
-      </div>
-    </div>
-  </div>
-
-  <div class="timeline-card">
-    <div class="timeline-header">
-      <h2 class="timeline-title">Pacing & Timeline Shot</h2>
-      <span class="timeline-summary" id="timeline-summary-text">{filled_shots}/{total_shots} shot terhubung ({pct}%)</span>
-    </div>
-    <div class="timeline-track">
-      {''.join(timeline_chips)}
-    </div>
-  </div>
-
-  <div class="workspace-layout{'' if source else ' nosource'}">
-    {aside}
-    <main class="cards-stack">
-      <section id="progress"></section>
-      {_source_frames_card(run_id, plan)}
-      {_bgm_picker(bgm_names, bgm_choice) if bgm_names is not None else ''}
-      {_transition_picker(links.get("transition_sfx") if links.get("transition_sfx") in TRANSITION_SFX else "click_random")}
-      {cards}
-    </main>
-  </div>
+      {_source_frames_hint(run_id, plan)}
+      <p class="filter-empty" id="filter-empty" hidden></p>
+      <div class="shots">{''.join(rows)}</div>
+    </section>
+  </main>
 </div>
 
-<div class="mobile-dock">
-  <div style="display:flex;flex-direction:column;min-width:0;">
-    <small style="font-size:10px;text-transform:uppercase;color:#a1a1aa;">Brief Sync</small>
-    <span id="mobile-msg" style="font-size:12px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Tersimpan otomatis</span>
-  </div>
-  <button type="button" class="mobile-dock-btn" onclick="save()">Simpan Brief</button>
+<div class="dock">
+  <p class="dock-msg" id="mobile-msg" role="status">Tersimpan otomatis</p>
+  <button type="button" class="btn primary" onclick="save()">Simpan</button>
 </div>
 
-<div id="toast" class="toast-pill"></div>
-<div id="lightbox" class="lightbox" onclick="this.classList.remove('open')">
-  <img id="lightbox-img" src="" alt="Preview Frame">
-</div>
+<div id="toast" class="toast" role="status"></div>
+<dialog id="lightbox" class="lightbox" aria-label="Frame referensi" onclick="this.close()">
+  <img id="lightbox-img" alt="Frame referensi diperbesar">
+</dialog>
 
 <script>{_JS}</script>
 </body>
