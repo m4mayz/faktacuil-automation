@@ -33,7 +33,7 @@ Codex, OpenCode, dan Antigravity nemu skill-skill ini otomatis. Agent lain baca 
 | `assets/bgm/` | `main.mp3`: BGM cadangan kalau koleksi lagu FaktaCuil lokal kosong |
 | `assets/channels/faktacuil/` | branding FaktaCuil (avatar, banner, watermark, deskripsi) ikut di-commit. `bgm/` isinya lagu FaktaCuil dari Akmal, lokal dan di-gitignore (berhak cipta, D-051) |
 | `assets/sfx/sfx.json` | momen → nama file SFX myinstants. File mp3-nya ke-download otomatis |
-| `assets/emoji/`, `models/` | cache yang ke-download otomatis: Lottie Noto, model SigLIP + OWLv2 (±1,4 GB) |
+| `assets/emoji/`, `models/` | cache yang ke-download otomatis: Lottie Noto, model SigLIP + OWLv2 (±1,4 GB). Lottie like YouTube ke `cache/yt-like/` (aset Google, nggak di-commit, D-085) |
 | `docs/DECISIONS.md` | keputusan project (D-001, D-002, …) |
 | `docs/HANDOFF.md` | status tiap fase + masalah terbuka |
 | `docs/superpowers/specs/`, `plans/` | spec + plan per fase |
