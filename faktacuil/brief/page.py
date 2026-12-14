@@ -290,10 +290,10 @@ img, video { max-inline-size: 100%; }
   font: 12px/1.5 var(--mono); color: var(--t2); white-space: pre-wrap;
 }
 
-/* Pengaturan video (BGM, SFX transisi, frame source), ketutup default. */
+/* Pengaturan video (BGM, SFX transisi), ketutup default. */
 details > summary { list-style: none; }
 details > summary::-webkit-details-marker { display: none; }
-.settings > summary::after, .sfx > summary::after, .source-frames > summary::after {
+.settings > summary::after, .sfx > summary::after {
   content: ""; display: inline-block; flex: none;
   inline-size: 7px; block-size: 7px; margin: 0 4px 3px auto;
   border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
@@ -330,10 +330,6 @@ select {
 }
 .pill input:checked + span { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); font-weight: 500; }
 .pill input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
-.source-frames > summary { display: flex; align-items: center; gap: 8px; min-block-size: var(--tap); font-size: 13px; font-weight: 600; color: var(--t2); }
-.source-shot { margin-top: 12px; }
-.source-shot-label { font: 500 12px var(--mono); color: var(--t3); margin-bottom: 6px; }
-.source-frames figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .ref-time { font: 500 11px var(--mono); color: var(--t3); }
 
 /* Daftar shot. */
@@ -406,6 +402,10 @@ select {
 .shot-script { grid-area: script; margin: 0; font-size: 15px; line-height: 1.55; text-wrap: pretty; }
 .shot-ref { grid-area: ref; display: flex; flex-direction: column; gap: 8px; min-inline-size: 0; }
 .refs { display: flex; flex-wrap: wrap; gap: 6px; }
+.refs figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.refs-label { margin: 0 0 6px; font-size: 12px; color: var(--t3); }
+.refs-hint { margin: 0; padding: 12px 16px; font-size: 13px; color: var(--t2); background: var(--yellow-soft); border-radius: var(--r-lg); }
+.refs-hint code { font: 12px var(--mono); overflow-wrap: anywhere; }
 .ref {
   display: block; padding: 0; border: 0; border-radius: var(--r-sm); overflow: hidden;
   background: var(--s2);
@@ -564,7 +564,6 @@ function updateSettingsSummary() {
   if (bgm) parts.push('BGM: ' + (bgm.value ? bgm.options[bgm.selectedIndex].text : 'Default'));
   const tr = document.querySelector('input[name="transition-sfx"]:checked');
   if (tr && tr.nextElementSibling) parts.push('Transisi: ' + tr.nextElementSibling.textContent);
-  if (el.dataset.sourceShots) parts.push(el.dataset.sourceShots);
   el.textContent = parts.join(' · ');
 }
 
@@ -1622,13 +1621,56 @@ def _ref_button(path: str, alt: str) -> str:
             f'width="54" height="96" loading="lazy"></button>')
 
 
+MAX_SOURCE_FRAMES = 4
+
+
+def _source_frames_by_shot(plan: dict) -> dict[int, list[dict]]:
+    """Frame shot source per shot narasi (FaktaCuil), dipasangin lewat posisi waktu relatif."""
+    src = plan.get("source_shots") or []
+    if plan.get("narration_mode") != "faktacuil" or not src:
+        return {}
+    # Naskah FaktaCuil ngikutin urutan source; CTA nggak ada di source jadi nggak ikut dihitung.
+    shots = [s for s in plan["shots"] if not s.get("cta")]
+    total = sum(max(0.0, s["end_s"] - s["start_s"]) for s in shots)
+    src_end = max(s["end_s"] for s in src)
+    if total <= 0 or src_end <= 0:
+        return {}
+    out, pos = {}, 0.0
+    for shot in shots:
+        dur = max(0.0, shot["end_s"] - shot["start_s"])
+        a, b = pos / total * src_end, (pos + dur) / total * src_end
+        pos += dur
+        hits = [s for s in src if s["start_s"] < b and s["end_s"] > a]
+        if not hits:  # shot source di atas 60 di-skip waktu plan, jadi bisa bolong
+            hits = [min(src, key=lambda s: abs((s["start_s"] + s["end_s"]) / 2 - (a + b) / 2))]
+        frames = [f for s in hits for f in s.get("frames", [])]
+        if len(frames) > MAX_SOURCE_FRAMES:
+            frames = [frames[round(i * (len(frames) - 1) / (MAX_SOURCE_FRAMES - 1))] for i in range(MAX_SOURCE_FRAMES)]
+        out[shot["index"]] = frames
+    return out
+
+
+def _source_frames_hint(run_id: str, plan: dict) -> str:
+    if plan.get("narration_mode") != "faktacuil" or plan.get("source_shots"):
+        return ""
+    return (f'<p class="refs-hint">Frame source belum ada (source.mp4 nggak ada atau cut detection gagal). '
+            f'Jalanin: <code>faktacuil run {escape(run_id)} --from plan --no-render</code></p>')
+
+
+def _source_figure(frame: dict, num: int) -> str:
+    return (f'<figure>{_ref_button(frame["file"], f"frame source shot {num} detik {frame["t"]:.1f}")}'
+            f'<figcaption class="ref-time">{frame["t"]:.1f}s</figcaption></figure>')
+
+
 def _shot_row(shot: dict, group: dict, entry: dict | str | None, state: dict, voice_ok: bool = False,
-              prefetch: dict | None = None, sfx_names: list[str] | None = None, preview_start: float | None = None) -> str:
+              prefetch: dict | None = None, sfx_names: list[str] | None = None, preview_start: float | None = None,
+              source_frames: list[dict] | None = None) -> str:
     s_idx = shot["index"]
     num = s_idx + 1
     pill_attr = (f'onclick="playBeat(this, {shot["start_s"]:.1f}, {shot["end_s"]:.1f})"' if voice_ok
                  else 'disabled title="Suara narasi belum ada"')
     refs = "".join(_ref_button(f, f"frame referensi shot {num}") for f in shot.get("ref_frames", []))
+    refs += "".join(_source_figure(f, num) for f in source_frames or [])
 
     kw_list = []
     for lang in ("en", "zh"):
@@ -1671,6 +1713,7 @@ def _shot_row(shot: dict, group: dict, entry: dict | str | None, state: dict, vo
       </header>
       <p class="shot-script">{escape(shot.get('text', ''))}</p>
       <div class="shot-ref">
+        {'<p class="refs-label">Frame source (perkiraan)</p>' if source_frames else ''}
         {f'<div class="refs">{refs}</div>' if refs else ''}
         <div class="kw-row">{keywords or '<span class="kw-empty">Tanpa keyword</span>'}</div>
       </div>
@@ -1686,37 +1729,6 @@ def _shot_row(shot: dict, group: dict, entry: dict | str | None, state: dict, vo
                      start_val, end_val, has_val)}
       </div>
     </article>"""
-
-
-def _source_frames_card(run_id: str, plan: dict) -> str:
-    """Frame referensi dari shot source (FaktaCuil): 2 frame acak per shot, ketutup default."""
-    if plan.get("narration_mode") != "faktacuil":
-        return ""
-    shots = plan.get("source_shots") or []
-    if not shots:
-        return f"""
-      <details class="source-frames" id="source-frames">
-        <summary>Frame referensi source (0 shot)</summary>
-        <p>Frame referensi belum ada (source.mp4 nggak ada atau cut detection gagal).
-        Jalanin: faktacuil run {escape(run_id)} --from plan --no-render</p>
-      </details>"""
-    blocks = []
-    for shot in shots:
-        n = shot["index"] + 1
-        refs = "".join(
-            f'<figure>{_ref_button(f["file"], f"frame source shot {n} detik {f["t"]:.1f}")}'
-            f'<figcaption class="ref-time">{f["t"]:.1f}s</figcaption></figure>'
-            for f in shot.get("frames", [])
-        )
-        blocks.append(f"""
-        <div class="source-shot">
-          <div class="source-shot-label">Shot source {n} · {shot["start_s"]:.1f}–{shot["end_s"]:.1f}s</div>
-          <div class="refs">{refs}</div>
-        </div>""")
-    return f"""
-      <details class="source-frames" id="source-frames">
-        <summary>Frame referensi source ({len(shots)} shot)</summary>{''.join(blocks)}
-      </details>"""
 
 
 def _bgm_picker(names: list[str], choice: str | None) -> str:
@@ -1765,20 +1777,11 @@ def _transition_picker(choice: str) -> str:
       </section>"""
 
 
-def _source_shots_note(plan: dict) -> str:
-    if plan.get("narration_mode") != "faktacuil":
-        return ""
-    return f"{len(plan.get('source_shots') or [])} shot source"
-
-
 def _settings_summary(transition: str, plan: dict, bgm_names: list[str] | None, bgm_choice: str | None) -> str:
     parts = []
     if bgm_names is not None:
         parts.append(f"BGM: {_track_label(bgm_choice) if bgm_choice in bgm_names else 'Default'}")
     parts.append(f"Transisi: {TRANSITION_LABELS[transition]}")
-    note = _source_shots_note(plan)
-    if note:
-        parts.append(note)
     return " · ".join(parts)
 
 
@@ -1786,11 +1789,10 @@ def _settings_card(run_id: str, plan: dict, links: dict, bgm_names: list[str] | 
     transition = links.get("transition_sfx") if links.get("transition_sfx") in TRANSITION_SFX else "click_random"
     return f"""
     <details class="settings" id="settings">
-      <summary>Pengaturan video <span class="settings-sum" id="settings-sum" data-source-shots="{escape(_source_shots_note(plan), quote=True)}">{_settings_summary(transition, plan, bgm_names, bgm_choice)}</span></summary>
+      <summary>Pengaturan video <span class="settings-sum" id="settings-sum">{_settings_summary(transition, plan, bgm_names, bgm_choice)}</span></summary>
       <div class="settings-body">
         {_bgm_picker(bgm_names, bgm_choice) if bgm_names is not None else ''}
         {_transition_picker(transition)}
-        {_source_frames_card(run_id, plan)}
       </div>
     </details>"""
 
@@ -1821,6 +1823,7 @@ def render_page(run_id: str, plan: dict, links: dict, status: dict, source: str 
     entries = _shot_entries(plan, links, status)
 
     rows, chips = [], []
+    source_frames = _source_frames_by_shot(plan)
     filled_ids: set[int] = set()
     issues = 0
     for shot, group, entry, st in entries:
@@ -1831,7 +1834,8 @@ def render_page(run_id: str, plan: dict, links: dict, status: dict, source: str 
             filled_ids.add(s_idx)
         if has_val and css in ("error", "warn"):
             issues += 1
-        rows.append(_shot_row(shot, group, entry, st, voice is not None, prefetch, sfx_names, (previews or {}).get(s_idx)))
+        rows.append(_shot_row(shot, group, entry, st, voice is not None, prefetch, sfx_names, (previews or {}).get(s_idx),
+                              source_frames.get(s_idx)))
         dur = max(0.5, shot["end_s"] - shot["start_s"])
         chips.append(f'<button type="button" class="shot-chip{" is-filled" if has_val else ""}" id="timeline-chip-{s_idx}" '
                      f'data-state="{css}" style="--d:{dur:.1f}" onclick="scrollToShot({s_idx})" '
@@ -1884,6 +1888,7 @@ def render_page(run_id: str, plan: dict, links: dict, status: dict, source: str 
         <h2 id="shots-title">Shot</h2>
         <div class="filters" role="group" aria-label="Saring shot">{filters}</div>
       </div>
+      {_source_frames_hint(run_id, plan)}
       <p class="filter-empty" id="filter-empty" hidden></p>
       <div class="shots">{''.join(rows)}</div>
     </section>
