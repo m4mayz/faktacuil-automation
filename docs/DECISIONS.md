@@ -752,8 +752,13 @@ Keputusan penting project mayzfact-automation. Detail teknis Fase 1 ada di [`doc
 ## D-074: Keyword tren pencarian masuk metadata FaktaCuil
 
 - "Penelusuran teratas" cuma ada di app YouTube Studio HP (tab Tren lama); di Studio desktop tab-nya udah jadi Riset tanpa daftar keyword, dan API juga nggak nyediain. Akmal nyalin keyword yang dia simpan ke `assets/channels/faktacuil/search-trends.txt` secara manual.
-- Agent baca file itu pas nulis `upload.json`: keyword yang nyambung sama topik masuk tags, boleh juga ke judul/deskripsi kalau natural (Akmal 2026-12-03). Kata umum tanpa topik (kerjanya, beberapa, alasanmu) di-skip.
+- Agent baca file itu pas nulis `upload.json`: keyword yang nyambung sama topik masuk tags, boleh juga ke judul/deskripsi kalau natural (Akmal 2026-12-03). Prioritasnya diganti D-075. Kata umum tanpa topik (kerjanya, beberapa, alasanmu) di-skip.
 - Nggak ada perubahan code; validasi `upload.json` tetap.
+
+## D-075: Keyword tren diutamain di judul, bukan tags
+
+- Perbandingan data publik 3 Des 2026: FaktaBor nggak pakai tags sama sekali, tapi tetap punya video 9,4 jt views; ShortTime pakai tags generik. Tags kecil pengaruhnya ke distribusi Shorts.
+- Keyword tren dari `search-trends.txt` yang nyambung sama topik sekarang diutamain masuk judul (maksimal 1, tetap natural), terus ikut di tags (Akmal 2026-12-03).
 
 ## D-076: Versi final FaktaCuil 60fps, klip diinterpolasi RIFE
 
