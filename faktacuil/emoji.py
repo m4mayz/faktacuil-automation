@@ -18,6 +18,22 @@ from faktacuil.net import download
 
 EMOJI_DIR = PROJECT_ROOT / "assets" / "emoji"
 NOTO_LOTTIE = "https://fonts.gstatic.com/s/e/notoemoji/latest/{cp}/lottie.json"
+# Aset Google: cuma di cache/ yang di-gitignore, jangan di-commit ke repo public (D-085).
+YT_LIKE_DIR = PROJECT_ROOT / "cache" / "yt-like"
+YT_LIKE_URL = "https://www.gstatic.com/youtube/img/lottie/custom_animated_like_icon/{name}"
+
+# Animasi like bertema YouTube per emoji CTA (varian dark = ikon putih), versi tertinggi per 2026-12-14.
+YT_LIKE_LOTTIE = {
+    "💡": "animated_like_learning_dark_v2.json", "🎵": "animated_like_music_dark_v5.json",
+    "✈": "animated_like_travel_dark_v2.json", "🛞": "animated_like_motorvehicle_dark_v3.json",
+    "🍴": "animated_like_cooking_dark_v2.json", "🐱": "animated_like_cat_dark_v2.json",
+    "🐾": "animated_like_dog_dark_v2.json", "😂": "animated_like_comedy_dark_v3.json",
+    "😱": "animated_like_horror_dark_v2.json", "📺": "animated_like_tv_dark_v4.json",
+    "🏀": "animated_like_basketball_dark_v2.json", "🏈": "animated_like_americanfootball_dark_v2.json",
+    "⚽": "animated_like_soccer_dark_v2.json", "🏏": "animated_like_cricket_dark_v2.json",
+    "⚾": "animated_like_baseball_dark_v2.json", "🎾": "animated_like_tennis_dark_v2.json",
+    "⛳": "animated_like_golf_dark_v2.json",
+}
 
 # Emoji yang boleh dipakai agent di naskah. Semua udah dicek ada versi animasinya di Noto (2026-10-14).
 EMOJI = {
@@ -37,29 +53,35 @@ def _valid_lottie(path: Path) -> bool:
     return isinstance(data, dict) and isinstance(data.get("layers"), list)
 
 
-def _fetch_lottie(emoji_dir: Path, client: httpx.Client, cp: str, log: Callable[[str], None],
-                  sleep: Callable[[float], None]) -> Path | None:
+def _fetch_valid_lottie(url: str, dest: Path, client: httpx.Client,
+                        sleep: Callable[[float], None]) -> Path | None:
     """Download + validasi; None = isinya bukan Lottie (file kotor nggak disimpan)."""
-    dest = emoji_dir / f"{cp}.json"
     if dest.exists():
         if _valid_lottie(dest):
             return dest
         dest.unlink(missing_ok=True)  # cache lama HTML/rusak: buang, coba download lagi
-    emoji_dir.mkdir(parents=True, exist_ok=True)
+    dest.parent.mkdir(parents=True, exist_ok=True)
     raw = dest.with_name(dest.name + ".raw")
     raw.unlink(missing_ok=True)  # sisa run yang mati di tengah jangan dianggap cache
     try:
-        download(client, NOTO_LOTTIE.format(cp=cp), raw, step="timeline", sleep=sleep)
+        download(client, url, raw, step="timeline", sleep=sleep)
     except PipelineError:
         raw.unlink(missing_ok=True)
         raw.with_name(raw.name + ".part").unlink(missing_ok=True)
         raise
     if not _valid_lottie(raw):
-        log(f"[timeline] emoji {cp} bukan Lottie valid, dilewat")
         raw.unlink(missing_ok=True)
         return None
     os.replace(raw, dest)
     return dest
+
+
+def _fetch_lottie(emoji_dir: Path, client: httpx.Client, cp: str, log: Callable[[str], None],
+                  sleep: Callable[[float], None]) -> Path | None:
+    path = _fetch_valid_lottie(NOTO_LOTTIE.format(cp=cp), emoji_dir / f"{cp}.json", client, sleep)
+    if path is None:
+        log(f"[timeline] emoji {cp} bukan Lottie valid, dilewat")
+    return path
 
 
 def ensure_emoji(emoji_dir: Path, client: httpx.Client, codepoints: list[str], log: Callable[[str], None],
@@ -115,3 +137,25 @@ def prepare_cta_emoji(run_root: Path, cta_scene: dict | None, *, client: httpx.C
     log(f"[timeline] PERINGATAN: Lottie Noto buat emoji {'+'.join(f'U+{ord(c):04X}' for c in emoji)} "
         f"({codepoints[0]}) nggak ada, CTA pakai emoji statis.")
     return None
+
+
+def prepare_cta_like(run_root: Path, cta_scene: dict | None, *, client: httpx.Client, like_dir: Path,
+                     log: Callable[[str], None], sleep: Callable[[float], None] = time.sleep) -> str | None:
+    """Siapin Lottie like YouTube buat tombol like + stiker CTA emoji. None = CTA pakai tampilan lama (D-085)."""
+    if not cta_scene or cta_scene.get("format") not in FAKTACUIL_EMOJI_FORMATS:
+        return None
+    name = YT_LIKE_LOTTIE.get((cta_scene.get("emoji") or "").replace("\ufe0f", ""))
+    if not name:
+        return None
+    try:
+        src = _fetch_valid_lottie(YT_LIKE_URL.format(name=name), like_dir / name, client, sleep)
+    except PipelineError as exc:
+        log(f"[timeline] animasi like YouTube {name} gagal di-download, CTA pakai tampilan lama: {exc.message[:120]}")
+        return None
+    if src is None:
+        log(f"[timeline] animasi like YouTube {name} bukan Lottie valid, CTA pakai tampilan lama")
+        return None
+    target = run_root / "emoji" / name
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(src, target)
+    return f"emoji/{name}"

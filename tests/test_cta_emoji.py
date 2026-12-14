@@ -1,7 +1,14 @@
 import httpx
 import pytest
 
-from faktacuil.emoji import emoji_codepoint, ensure_emoji, prepare_cta_emoji
+from faktacuil.emoji import (
+    YT_LIKE_LOTTIE,
+    emoji_codepoint,
+    ensure_emoji,
+    prepare_cta_emoji,
+    prepare_cta_like,
+)
+from faktacuil.faktacuil import YT_LIKE_EMOJI
 
 LOTTIE = {"v": "5.7.4", "fr": 30, "ip": 0, "op": 30, "w": 512, "h": 512, "layers": []}
 
@@ -95,3 +102,63 @@ def test_invalid_cached_lottie_is_replaced(tmp_path):
                             emoji_dir=tmp_path, log=lambda m: None, sleep=lambda s: None)
     assert src == "emoji/1f4e6.json"
     assert (tmp_path / "1f4e6.json").read_text(encoding="utf-8").startswith("{")
+
+
+YT_PATH = "/youtube/img/lottie/custom_animated_like_icon/"
+
+
+def yt_client(*available, error=None):
+    hits = []
+
+    def handler(request):
+        hits.append(request.url.path)
+        if error:
+            raise error
+        if any(request.url.path == YT_PATH + name for name in available):
+            return httpx.Response(200, json=LOTTIE)
+        return httpx.Response(404)
+
+    return httpx.Client(transport=httpx.MockTransport(handler)), hits
+
+
+def prepare_like(tmp_path, scene, client, logs=None):
+    return prepare_cta_like(tmp_path / "run", scene, client=client, like_dir=tmp_path / "cache",
+                            log=(logs.append if logs is not None else lambda m: None), sleep=lambda s: None)
+
+
+def test_yt_like_table_matches_like_emoji_allowlist():
+    assert set(YT_LIKE_LOTTIE) == set(YT_LIKE_EMOJI)
+    assert all(name.startswith("animated_like_") and "_dark_v" in name for name in YT_LIKE_LOTTIE.values())
+
+
+@pytest.mark.parametrize("fmt", ["emoji", "emoji_question"])
+def test_prepare_cta_like_copies_youtube_lottie(tmp_path, fmt):
+    name = "animated_like_basketball_dark_v2.json"
+    client, hits = yt_client(name)
+    logs = []
+    assert prepare_like(tmp_path, {"format": fmt, "emoji": "🏀"}, client, logs) == f"emoji/{name}"
+    assert hits == [YT_PATH + name] and logs == []
+    assert (tmp_path / "run" / "emoji" / name).is_file()
+    assert (tmp_path / "cache" / name).is_file()
+
+
+def test_prepare_cta_like_handles_variation_selector(tmp_path):
+    client, hits = yt_client("animated_like_travel_dark_v2.json")
+    assert prepare_like(tmp_path, {"format": "emoji", "emoji": "✈️"}, client) == "emoji/animated_like_travel_dark_v2.json"
+
+
+def test_prepare_cta_like_skips_without_request(tmp_path):
+    client, hits = yt_client()
+    for scene in ({"format": "emoji", "emoji": "🏒"}, {"format": "lucky", "theme": "honey"}, None):
+        assert prepare_like(tmp_path, scene, client) is None
+    assert hits == []
+
+
+def test_prepare_cta_like_rejects_html_and_survives_offline(tmp_path):
+    logs = []
+    assert prepare_like(tmp_path, {"format": "emoji", "emoji": "🐱"}, html_client(), logs) is None
+    assert not (tmp_path / "cache" / "animated_like_cat_dark_v2.json").exists()
+    assert not (tmp_path / "run" / "emoji").exists()
+    offline, _ = yt_client(error=httpx.ConnectError("down"))
+    assert prepare_like(tmp_path, {"format": "emoji", "emoji": "🐱"}, offline, logs) is None
+    assert len(logs) == 2 and all("like YouTube" in line for line in logs)
