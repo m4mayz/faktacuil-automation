@@ -24,6 +24,16 @@ def group_of(shot: dict) -> tuple[str, str]:
     return f"beat-{shot['beat'] + 1}", f"beat {shot['beat'] + 1}"
 
 
+def beat_groups(script: dict) -> list[str]:
+    """Id kelompok tiap beat, sama kayak `shot["group"]` hasil run_plan (dipakai timeline buat SFX transisi)."""
+    from faktacuil.narration import cta_indices
+
+    subjects = beat_subjects(script["beats"])
+    ctas = set(cta_indices(script))
+    return [group_of({"cta": i in ctas, "subject": "" if i in ctas else subjects[i], "beat": i})[0]
+            for i in range(len(subjects))]
+
+
 def _groups(shots: list[dict]) -> list[dict]:
     groups: dict[str, dict] = {}
     for shot in shots:

@@ -22,6 +22,7 @@ from faktacuil.media import (
     screen_box,
 )
 from faktacuil.models import FAKTACUIL_EMOJI_FORMATS
+from faktacuil.steps.plan import beat_groups
 from faktacuil.store import RunPaths, write_json_atomic
 from faktacuil.text import beat_texts
 from faktacuil.timing import beat_offsets, beat_timings, word_timings
@@ -60,6 +61,9 @@ CTA_FRAMES = {"like": 16, "subscribe": 27}
 CTA_CLICK = {"like": 4, "subscribe": 14}
 FAKTACUIL_SUBSCRIBE_CLICK = 12  # harus sama kayak SUB_CLICK di FaktaCuilCta.tsx: kursor klik setelah pill SUBSCRIBE muncul
 CLICK_LEAD_FRAMES = 3  # puncak bunyi mouse-click di ±0.1 detik
+HOOK_TRANSITIONS = ("blurSlide", "crossZoom", "pushCut")  # dipilih Akmal dari @remotion/transitions
+# Berpusat di cut: shot lama +6 frame, shot baru mulai 6 frame lebih awal, muat di cadangan 0,2 dtk klip (TAIL_S).
+HOOK_TRANSITION_FRAMES = 12
 BGM_FADE_FRAMES = 30
 
 
@@ -138,7 +142,7 @@ def _captions(words: list[dict], audio_duration_s: float, total: int, keywords: 
 
 
 def _sound(audio: dict | None, entries: list[dict], overlays: list[dict], cta: list[dict], total: int,
-           same_clip: set[int] = frozenset(), bgm_volume: float = FAKTACUIL_BGM_VOLUME
+           cuts: set[int] | None = None, bgm_volume: float = FAKTACUIL_BGM_VOLUME
            ) -> tuple[list[dict], list[dict]]:
     """BGM dan SFX."""
     if not audio:
@@ -164,14 +168,14 @@ def _sound(audio: dict | None, entries: list[dict], overlays: list[dict], cta: l
 
     add("hook", 0)
 
-    # Pergantian klip (D-038): klik + 1 SFX tambahan acak (atau nggak ada). Seed tetap biar render ulang sama.
-    # Mode SFX transisi dari brief: klik + random (default), klik aja, atau tanpa bunyi sama sekali.
+    # Cut yang bunyi (D-084: habis hook + ganti kelompok): klik + 1 SFX tambahan acak (atau nggak ada).
+    # Seed tetap biar render ulang sama. Mode dari brief: klik + random (default), klik aja, atau tanpa bunyi.
     mode = audio.get("transition_sfx", "click_random")
     extras = sorted(event for event in files if event.startswith(EXTRA_PREFIX))
     rng = random.Random(len(entries))
     last = None  # SFX tambahan yang sama nggak boleh 2 transisi berturut-turut (Akmal)
     for entry in entries[1:]:
-        if entry["from"] in same_clip:  # klip yang sama lanjut: bukan transisi
+        if cuts is not None and entry["from"] not in cuts:
             continue
         frame = entry["from"] - SFX_LEAD_FRAMES
         if mode != "none":
@@ -232,6 +236,35 @@ def _faktacuil_arrow(detections: dict | None, entries: list[dict], shots: list[d
              "keyframes": keyframes}]
 
 
+def _transition_cuts(shots: list[dict], script: dict | None, same_clip: set[int],
+                     log: Callable[[str], None]) -> tuple[set[int], int | None]:
+    """(index shot yang dapet SFX transisi, index shot pertama habis hook). Data kurang: semua cut bunyi, tanpa hook."""
+    real = {i for i in range(1, len(shots)) if i not in same_clip}
+    beats = [shot.get("beat") for shot in shots]
+    if not script or any(b is None for b in beats):
+        return real, None
+    try:
+        groups = beat_groups(script)
+    except Exception as exc:  # hiasan: naskah aneh nggak boleh bikin timeline gagal
+        log(f"[timeline] kelompok shot nggak kebaca, SFX transisi di semua cut: {exc!r}")
+        return real, None
+    group = [groups[b] if b < len(groups) else None for b in beats]
+    hook = next((i for i, b in enumerate(beats) if b != 0), None)
+    sounded = {i for i in real if i == hook or group[i] != group[i - 1]}
+    return sounded, hook if hook in real else None
+
+
+def _hook_transition(entries: list[dict], hook: int | None, seed: str,
+                     log: Callable[[str], None]) -> dict | None:
+    if hook is None:
+        return None
+    if min(entries[hook - 1]["durationInFrames"], entries[hook]["durationInFrames"]) < HOOK_TRANSITION_FRAMES:
+        log("[timeline] transisi habis hook dilewat: shot di sekitar cut kependekan")
+        return None
+    return {"type": random.Random(seed).choice(HOOK_TRANSITIONS), "from": entries[hook]["from"],
+            "durationInFrames": HOOK_TRANSITION_FRAMES}
+
+
 def _continues(prev: dict, shot: dict) -> bool:
     """Link sama dan detik source-nya lanjut dari shot sebelumnya. Mulai yang lompat = potongan beneran."""
     if not shot.get("page_url") or shot.get("page_url") != prev.get("page_url"):
@@ -288,6 +321,7 @@ def build_timeline(
     blurs: dict | None = None,
     audio_file: str = "voice.mp3",
     cta_emoji_src: str | None = None,
+    seed: str = "",
     log: Callable[[str], None] = print,
 ) -> dict:
     shots = clips["shots"]
@@ -328,9 +362,11 @@ def build_timeline(
     if scene:
         shown = [e for e in shown if e['from'] + e['durationInFrames'] <= begin or e['from'] >= end]
     # shot yang ngelanjutin link/klip yang sama kayak shot sebelumnya nggak dapat bunyi/efek transisi
-    same_clip = {e["from"] for i, (e, s) in enumerate(zip(entries, shots)) if i and _continues(shots[i - 1], s)}
+    same_clip = {i for i in range(1, len(shots)) if _continues(shots[i - 1], shots[i])}
+    sounded, hook = _transition_cuts(shots, script, same_clip, log)
     bgm_volume = (audio or {}).get("bgm_volume", FAKTACUIL_BGM_VOLUME)
-    bgm, sfx = _sound(audio, entries, shown, cta, total, same_clip, bgm_volume=bgm_volume)
+    bgm, sfx = _sound(audio, entries, shown, cta, total, {entries[i]["from"] for i in sounded}, bgm_volume=bgm_volume)
+    hook_transition = _hook_transition(entries, hook, seed, log)
     data = {
         "fps": FPS,
         "width": FRAME_W,
@@ -347,6 +383,8 @@ def build_timeline(
     }
     if scene:
         data['ctaScene'] = scene
+    if hook_transition:
+        data["hookTransition"] = hook_transition
     data["captionStyle"] = "faktacuil-box" if box_captions else "faktacuil"
     return data
 
@@ -398,7 +436,7 @@ def run_timeline(paths: RunPaths, clips: dict, tts: dict, *, fg_min_ratio: float
             log(f"[timeline] energi suara gagal dibaca, timing pakai alignment: {exc}")
     data = build_timeline(clips, tts["duration_s"], fg_min_ratio, script=script, alignment=tts.get("alignment"),
                           audio=audio, overlays=overlays, voice_envelope=envelope, blurs=blurs,
-                          audio_file=audio_file, cta_emoji_src=cta_emoji_src, log=log)
+                          audio_file=audio_file, cta_emoji_src=cta_emoji_src, seed=paths.root.name, log=log)
     try:
         data = scale_frames(data, clips.get("fps", FPS))
     except ValueError as exc:
