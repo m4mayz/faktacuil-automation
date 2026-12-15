@@ -6,8 +6,8 @@ from faktacuil.pipeline import run_pipeline
 from faktacuil.steps.timeline import (
     CAPTION_KEYWORD,
     FAKTACUIL_SUBSCRIBE_CLICK,
-    HOOK_TRANSITION_FRAMES,
-    HOOK_TRANSITIONS,
+    CUT_TRANSITION_FRAMES,
+    CUT_TRANSITIONS,
     SFX_LEAD_FRAMES,
     build_timeline,
     scale_frames,
@@ -284,63 +284,77 @@ def test_pipeline_reads_transition_sfx_from_links(world):
     assert "audio/sfx/cut.mp3" not in srcs and "audio/sfx/click.mp3" in srcs
 
 
-GROUPED = ["kucing", "kucing", "kardus", "kardus", "", "", "kucing", "", ""]  # beat 4-5 CTA
-
-
-def grouped(seed="abc", clips_edit=None):
-    script, alignment, clips = faktacuil_timeline_fixture(25, faktacuil_script().model_dump())
-    for beat, subject in zip(script["beats"], GROUPED):
-        beat["subject"] = subject
+def cut_timeline(seed="abc", clips_edit=None, script=None):
+    script, alignment, clips = faktacuil_timeline_fixture(25, script or faktacuil_script().model_dump())
     if clips_edit:
         clips_edit(clips["shots"])
     return build_timeline(clips, 25, 0.5, script=script, alignment=alignment, audio=AUDIO_ALL_SFX,
                           log=lambda m: None, seed=seed)
 
 
-def test_transition_sfx_only_after_hook_and_on_group_change():
-    tl = grouped()
-    cuts = {s["from"] for s in tl["sfx"] if s["src"] == "audio/sfx/cut.mp3"}
-    # shot 1 = habis hook (kelompok sama), 2 kucing→kardus, 4 kardus→cta, 6 cta→kucing; 3/5/7/8 senyap
-    assert cuts == {tl["shots"][i]["from"] - SFX_LEAD_FRAMES for i in (1, 2, 4, 6)}
+def _cut_sfx(tl):
+    return {s["from"] for s in tl["sfx"] if s["src"] == "audio/sfx/cut.mp3"}
 
 
-def test_hook_transition_is_seeded_and_centered_on_hook_cut():
-    tl = grouped()
-    hook = tl["hookTransition"]
-    assert hook["type"] in HOOK_TRANSITIONS and hook["durationInFrames"] == HOOK_TRANSITION_FRAMES == 12
-    assert hook["from"] == tl["shots"][1]["from"]
-    assert grouped()["hookTransition"] == hook
-    assert len({grouped(seed=s)["hookTransition"]["type"] for s in "abcdefghijklmnop"}) > 1
+def test_transition_after_intro_sentence_only_for_mid_cta():
+    # beat 0-1 = kalimat pengantar (ditutup "?"), CTA lucky di tengah nggak dapet transisi
+    tl = cut_timeline()
+    assert [t["from"] for t in tl["cutTransitions"]] == [tl["shots"][2]["from"]]
+    assert _cut_sfx(tl) == {tl["shots"][2]["from"] - SFX_LEAD_FRAMES}
 
 
-def test_no_hook_transition_when_hook_cut_continues_same_clip():
-    def same_clip(shots):
-        for shot in shots[:2]:
-            shot["page_url"] = "https://www.tiktok.com/@a/video/1"
-        shots[0]["source_s"] = 0.0
-        shots[1]["source_s"] = shots[0]["end_s"] - shots[0]["start_s"]
+def test_end_cta_gets_second_transition_and_sfx():
+    tl = cut_timeline(script=emoji_question_script())
+    cuts = [tl["shots"][i]["from"] for i in (2, 7)]  # habis pengantar + masuk CTA akhir (beat 7-8)
+    assert [t["from"] for t in tl["cutTransitions"]] == cuts
+    assert _cut_sfx(tl) == {c - SFX_LEAD_FRAMES for c in cuts}
 
-    tl = grouped(clips_edit=same_clip)
+
+def test_cut_transitions_are_seeded_visible_and_centered():
+    tl = cut_timeline(script=emoji_question_script())
+    for t in tl["cutTransitions"]:
+        assert t["type"] in CUT_TRANSITIONS and t["durationInFrames"] == CUT_TRANSITION_FRAMES == 15
+    assert "pushCut" not in CUT_TRANSITIONS
+    assert cut_timeline(script=emoji_question_script())["cutTransitions"] == tl["cutTransitions"]
+    assert len({cut_timeline(seed=s)["cutTransitions"][0]["type"] for s in "abcdefghijklmnop"}) > 1
     assert "hookTransition" not in tl
-    cuts = {s["from"] for s in tl["sfx"] if s["src"] == "audio/sfx/cut.mp3"}
-    assert tl["shots"][1]["from"] - SFX_LEAD_FRAMES not in cuts
 
 
-def test_no_hook_transition_for_short_shots_or_clips_without_beat():
-    def short_hook(shots):
-        shots[1]["start_s"] = 0.3  # shot hook cuma 9 frame
+def test_intro_running_into_end_cta_gets_one_transition():
+    script = emoji_question_script()
+    for beat in script["beats"][:7]:
+        beat["text"] = beat["text"].rstrip(".?!") + ","
+    tl = cut_timeline(script=script)
+    assert [t["from"] for t in tl["cutTransitions"]] == [tl["shots"][7]["from"]]
 
-    assert "hookTransition" not in grouped(clips_edit=short_hook)
+
+def test_no_transition_when_cut_continues_same_clip():
+    def same_clip(shots):
+        for shot in shots[1:3]:
+            shot["page_url"] = "https://www.tiktok.com/@a/video/1"
+        shots[1]["source_s"] = 0.0
+        shots[2]["source_s"] = shots[1]["end_s"] - shots[1]["start_s"]
+
+    tl = cut_timeline(clips_edit=same_clip)
+    assert "cutTransitions" not in tl and not _cut_sfx(tl)
+
+
+def test_no_transition_for_short_shots_or_clips_without_beat():
+    def short_shot(shots):
+        shots[2]["start_s"] = shots[1]["start_s"] + 0.3  # shot sebelum cut cuma 9 frame
+
+    tl = cut_timeline(clips_edit=short_shot)
+    assert "cutTransitions" not in tl and not _cut_sfx(tl)
 
     def no_beat(shots):
         for shot in shots:
             shot.pop("beat")
 
-    tl = grouped(clips_edit=no_beat)
-    assert "hookTransition" not in tl and tl["shots"]
+    tl = cut_timeline(clips_edit=no_beat)
+    assert "cutTransitions" not in tl and tl["shots"] and not _cut_sfx(tl)
 
 
-def test_hook_transition_scales_to_60fps():
-    tl = grouped()
-    scaled = scale_frames(tl, 60)["hookTransition"]
-    assert scaled == {**tl["hookTransition"], "from": tl["hookTransition"]["from"] * 2, "durationInFrames": 24}
+def test_cut_transitions_scale_to_60fps():
+    tl = cut_timeline(script=emoji_question_script())
+    scaled = scale_frames(tl, 60)["cutTransitions"]
+    assert scaled == [{**t, "from": t["from"] * 2, "durationInFrames": 30} for t in tl["cutTransitions"]]

@@ -1,7 +1,7 @@
 import pytest
 
 from faktacuil.errors import PipelineError
-from faktacuil.steps.timeline import build_timeline, run_timeline, to_frame
+from faktacuil.steps.timeline import _sound, build_timeline, run_timeline, to_frame
 from faktacuil.store import RunPaths, read_json
 from tests.factories import fake_alignment
 
@@ -149,24 +149,36 @@ def test_short_end_times_fall_back_without_crash():
 AUDIO = {"bgm": None, "bgm_main": "audio/bgm/main.mp3", "sfx": {"hook": "audio/sfx/h.mp3", "cut": "audio/sfx/c.mp3"}}
 
 
+def with_beats(clips, beats):
+    return {"shots": [{**s, "beat": b} for s, b in zip(clips["shots"], beats)]}
+
+
 def test_sfx_and_bgm_placement():
-    timeline = build_timeline(CD_CLIPS, 6.5, 0.5, script=SCRIPT, alignment=ALIGN, audio=AUDIO)
+    clips = with_beats(CD_CLIPS, [0, 1, 2])
+    timeline = build_timeline(clips, 6.5, 0.5, script=SCRIPT, alignment=ALIGN, audio=AUDIO)
     assert timeline["bgm"] == [{"src": "audio/bgm/main.mp3", "from": 0, "durationInFrames": 195, "volume": 0.06,
                                "fadeOutFrames": 30}]
-    # hook di detik 0; tiap ganti shot dapat "cut" 3 frame sebelumnya
+    # hook di detik 0; klik cuma di cut habis kalimat pengantar, 3 frame sebelum cut (D-087)
     assert timeline["sfx"] == [
         {"src": "audio/sfx/h.mp3", "from": 0, "volume": 0.8},
         {"src": "audio/sfx/c.mp3", "from": 66, "volume": 0.4},  # klik 0,4 (Akmal: jangan terlalu keras)
-        {"src": "audio/sfx/c.mp3", "from": 153, "volume": 0.4},
     ]
+    assert [t["from"] for t in timeline["cutTransitions"]] == [69]
 
 
-def test_cut_sfx_on_plain_shots_and_missing_audio():
+def test_no_cut_sfx_without_script_or_audio():
+    """Tanpa naskah posisi pengantar nggak ketahuan: nggak ada transisi, jadi nggak ada klik."""
     timeline = build_timeline(CLIPS, 6.5, 0.5, audio={"bgm": None, "sfx": {"cut": "audio/sfx/c.mp3"}})
-    assert timeline["bgm"] == []
-    assert [s["from"] for s in timeline["sfx"]] == [69, 129]
+    assert timeline["bgm"] == [] and timeline["sfx"] == [] and "cutTransitions" not in timeline
     plain = build_timeline(CLIPS, 6.5, 0.5)
     assert plain["bgm"] == [] and plain["sfx"] == []
+
+
+def all_cut_sfx(clips, duration, audio):
+    """Bunyi kalau semua cut dapet transisi: buat ngetes pilihan SFX tambahan per cut."""
+    shots = build_timeline(clips, duration, 0.5)["shots"]
+    return _sound(audio, shots, [], [], shots[-1]["from"] + shots[-1]["durationInFrames"],
+                  {s["from"] for s in shots[1:]})[1]
 
 
 def test_no_transition_between_shots_from_the_same_clip():
@@ -176,9 +188,14 @@ def test_no_transition_between_shots_from_the_same_clip():
     clips = {"shots": [from_link("a", 0.0, "https://t/1"), from_link("b", 1.0, "https://t/1"),
                        from_link("c", 2.0, "https://t/2"), from_link("d", 3.0, "https://t/2"),
                        from_link("e", 4.0, "https://t/3")]}
-    t = build_timeline(clips, 5.0, 0.5, audio={"bgm": None, "sfx": {"cut": "audio/sfx/click.mp3"}})
-    # a→b dan c→d klip yang sama: sepi. b→c dan d→e klik.
-    assert [(x["from"], x["src"]) for x in t["sfx"]] == [(57, "audio/sfx/click.mp3"), (117, "audio/sfx/click.mp3")]
+    script = {"beats": [{"text": "Pengantar."}, {"text": "Isi"}, {"text": "lagi."}]}
+    audio = {"bgm": None, "sfx": {"cut": "audio/sfx/click.mp3"}}
+    t = build_timeline(with_beats(clips, [0, 0, 1, 1, 2]), 5.0, 0.5, script=script, audio=audio)
+    # b→c beda klip: transisi + klik
+    assert [(x["from"], x["src"]) for x in t["sfx"]] == [(57, "audio/sfx/click.mp3")]
+    # a→b klip yang sama: lanjutan, bukan potongan, jadi sepi
+    t = build_timeline(with_beats(clips, [0, 1, 1, 2, 2]), 5.0, 0.5, script=script, audio=audio)
+    assert t["sfx"] == [] and "cutTransitions" not in t
 
 
 def test_different_speed_still_counts_as_same_clip():
@@ -191,9 +208,11 @@ def test_different_speed_still_counts_as_same_clip():
                        from_link("b", 0.4, 0.0, 2.0, "https://t/2"),
                        from_link("c", 0.8, 0.8, 1.0, "https://t/2"),
                        from_link("d", 1.2, 1.2, 1.0, "https://t/3")]}
-    t = build_timeline(clips, 1.6, 0.5, audio={"bgm": None, "sfx": {"cut": "audio/sfx/click.mp3"}})
-    # b→c lanjutan link yang sama: cuma a→b dan c→d yang dapat klik
-    assert [(x["from"], x["src"]) for x in t["sfx"]] == [(9, "audio/sfx/click.mp3"), (33, "audio/sfx/click.mp3")]
+    script = {"beats": [{"text": "Pengantar."}, {"text": "Isi"}, {"text": "lagi."}]}
+    audio = {"bgm": None, "sfx": {"cut": "audio/sfx/click.mp3"}}
+    # b→c lanjutan link yang sama: cut habis pengantar di situ nggak dapet transisi
+    t = build_timeline(with_beats(clips, [0, 0, 1, 2]), 1.6, 0.5, script=script, audio=audio)
+    assert t["sfx"] == [] and "cutTransitions" not in t
 
 
 
@@ -202,13 +221,13 @@ def test_click_transitions_add_random_extra_or_nothing_the_same_way_each_time():
     clips = {"shots": [shot(f"clips/s{i}.mp4", "video", float(i), 1080, 1920) for i in range(16)]}
     audio = {"bgm": None, "sfx": {"cut": "audio/sfx/click.mp3", "extra_oof": "audio/sfx/oof.mp3",
                                   "extra_punch": "audio/sfx/punch.mp3"}}
-    sfx = build_timeline(clips, 16.0, 0.5, audio=audio)["sfx"]
+    sfx = all_cut_sfx(clips, 16.0, audio)
     clicks = {x["from"] for x in sfx if x["src"] == "audio/sfx/click.mp3"}
     extras = [x for x in sfx if x["src"] != "audio/sfx/click.mp3"]
     assert len(clicks) == 15 and {x["from"] for x in extras} <= clicks
     assert 0 < len(extras) < 15  # kadang nggak ada SFX tambahan
     assert len({x["from"] for x in extras}) == len(extras)  # maksimal 1 SFX tambahan per transisi
-    assert build_timeline(clips, 16.0, 0.5, audio=audio)["sfx"] == sfx  # render ulang nggak ganti bunyi
+    assert all_cut_sfx(clips, 16.0, audio) == sfx  # render ulang nggak ganti bunyi
 
 
 def test_extra_sfx_lines_up_with_click_and_stays_quiet():
@@ -217,7 +236,7 @@ def test_extra_sfx_lines_up_with_click_and_stays_quiet():
                                   "extra_punch": "audio/sfx/punch.mp3"},
              # detik sampai bunyinya mulai kedengeran (hening di depan file)
              "sfx_onset": {"cut": 0.02, "extra_oof": 0.2, "extra_punch": 0.38}}
-    sfx = build_timeline(clips, 16.0, 0.5, audio=audio)["sfx"]
+    sfx = all_cut_sfx(clips, 16.0, audio)
     clicks = sorted(x["from"] for x in sfx if x["src"] == "audio/sfx/click.mp3")
     assert {x["volume"] for x in sfx if x["src"] == "audio/sfx/click.mp3"} == {0.4}
     oof = [x for x in sfx if x["src"] == "audio/sfx/oof.mp3"]
@@ -300,7 +319,7 @@ def test_extra_sfx_never_repeats_back_to_back():
     clips = {"shots": [shot(f"clips/s{i}.mp4", "video", float(i), 1080, 1920) for i in range(40)]}
     extras = {"extra_oof": "audio/sfx/oof.mp3", "extra_punch": "audio/sfx/punch.mp3", "extra_alert": "audio/sfx/alert.mp3"}
     audio = {"bgm": None, "sfx": {"cut": "audio/sfx/click.mp3", **extras}}
-    picks = picks_per_cut(build_timeline(clips, 40.0, 0.5, audio=audio)["sfx"], "audio/sfx/click.mp3", set(extras.values()))
+    picks = picks_per_cut(all_cut_sfx(clips, 40.0, audio), "audio/sfx/click.mp3", set(extras.values()))
     assert len(picks) == 39 and len({p for p in picks if p}) == 3
     # acak, tapi SFX yang sama nggak dipakai 2 transisi berturut-turut (2x tanpa SFX boleh)
     assert all(a != b for a, b in zip(picks, picks[1:]) if a)
@@ -309,9 +328,9 @@ def test_extra_sfx_never_repeats_back_to_back():
 def test_transition_sfx_none_mutes_cuts():
     clips = {"shots": [shot(f"clips/s{i}.mp4", "video", float(i), 1080, 1920) for i in range(4)]}
     audio = {"bgm": None, "sfx": {"cut": "audio/sfx/click.mp3", "extra_oof": "audio/sfx/oof.mp3"}}
-    loud = build_timeline(clips, 4.0, 0.5, audio=audio)
-    quiet = build_timeline(clips, 4.0, 0.5, audio={**audio, "transition_sfx": "none"})
-    assert loud["sfx"] != [] and quiet["sfx"] == []
+    loud = all_cut_sfx(clips, 4.0, audio)
+    quiet = all_cut_sfx(clips, 4.0, {**audio, "transition_sfx": "none"})
+    assert loud != [] and quiet == []
 
 
 def test_scale_frames_doubles_committed_faktacuil_timeline():

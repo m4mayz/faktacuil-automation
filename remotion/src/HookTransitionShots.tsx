@@ -1,39 +1,51 @@
 import React from 'react';
-import {HtmlInCanvas, Sequence, useVideoConfig} from 'remotion';
-import {linearTiming, TransitionSeries} from '@remotion/transitions';
-import {blurSlide} from '@remotion/transitions/blur-slide';
-import {crossZoom} from '@remotion/transitions/cross-zoom';
-import {pushCut} from '@remotion/transitions/push-cut';
-import {presentationName} from './hookTransition';
+import {AbsoluteFill, Easing, Freeze, interpolate, Sequence, useCurrentFrame, useVideoConfig} from 'remotion';
 import {ShotView} from './ShotView';
 import type {HookTransition, Shot} from './types';
 
-// 2 shot di batas hook: shot lama +half, shot baru mulai half lebih awal, jadi total & shot lain nggak geser.
+const ease = Easing.inOut(Easing.cubic);
+const MAX_BLUR = 28;
+
+// CSS biasa, bukan HTML-in-canvas: versi canvas sempat ke-capture sebelum ke-paint, jadi ada 1 frame nyelip tanpa efek.
+export const layerStyle = (type: HookTransition['type'], p: number, entering: boolean): React.CSSProperties => {
+  const blur = Math.sin(Math.PI * p) * MAX_BLUR;
+  if (type === 'blurSlide' || type === 'slide') {
+    const x = entering ? (1 - ease(p)) * 100 : -ease(p) * 35;
+    return {transform: `translateX(${x}%)`, filter: `blur(${blur}px)`};
+  }
+  const scale = entering ? interpolate(ease(p), [0, 1], [1.35, 1]) : interpolate(ease(p), [0, 1], [1, 1.6]);
+  return {transform: `scale(${scale})`, filter: `blur(${blur}px)`, opacity: entering ? ease(p) : 1};
+};
+
+// Transisi makan durasi klip: shot lama freeze di frame terakhirnya, shot baru freeze di frame pertamanya
+// sampai cut. Timing footage shot baru nggak geser, jadi shot sesudahnya yang lanjutin klip yang sama tetap nyambung.
 export const HookTransitionShots: React.FC<{prev: Shot; next: Shot; transition: HookTransition; photoZoom: number}> = ({
   prev, next, transition, photoZoom,
 }) => {
   const {fps} = useVideoConfig();
+  const frame = useCurrentFrame() - prev.from;
   const half = Math.floor(transition.durationInFrames / 2);
-  const name = presentationName(transition.type, HtmlInCanvas.isSupported());
-  const timing = linearTiming({durationInFrames: half * 2});
+  const cut = next.from - prev.from;
+  const p = interpolate(frame, [cut - half, cut + half], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  const inTransition = frame >= cut - half && frame < cut + half;
   return (
     <Sequence from={prev.from} durationInFrames={prev.durationInFrames + next.durationInFrames} premountFor={fps}>
-      <TransitionSeries>
-        <TransitionSeries.Sequence durationInFrames={prev.durationInFrames + half}>
-          <ShotView shot={prev} photoZoom={photoZoom} />
-        </TransitionSeries.Sequence>
-        {name === 'blurSlide' ? (
-          <TransitionSeries.Transition presentation={blurSlide({direction: 'from-right'})} timing={timing} />
-        ) : name === 'crossZoom' ? (
-          <TransitionSeries.Transition presentation={crossZoom({})} timing={timing} />
-        ) : (
-          // cutProgress 0.5: hard cut-nya jatuh persis di cut timeline
-          <TransitionSeries.Transition presentation={pushCut({cutProgress: 0.5})} timing={timing} />
-        )}
-        <TransitionSeries.Sequence durationInFrames={next.durationInFrames + half}>
-          <ShotView shot={next} photoZoom={photoZoom} />
-        </TransitionSeries.Sequence>
-      </TransitionSeries>
+      <Sequence durationInFrames={cut + half}>
+        <AbsoluteFill style={inTransition ? layerStyle(transition.type, p, false) : undefined}>
+          <Freeze frame={prev.durationInFrames - 1} active={(f) => f >= prev.durationInFrames}>
+            <ShotView shot={prev} photoZoom={photoZoom} />
+          </Freeze>
+        </AbsoluteFill>
+      </Sequence>
+      <Sequence from={cut - half} durationInFrames={next.durationInFrames + half} premountFor={fps}>
+        <AbsoluteFill style={inTransition ? layerStyle(transition.type, p, true) : undefined}>
+          <Freeze frame={half} active={(f) => f < half}>
+            <Sequence from={half}>
+              <ShotView shot={next} photoZoom={photoZoom} />
+            </Sequence>
+          </Freeze>
+        </AbsoluteFill>
+      </Sequence>
     </Sequence>
   );
 };

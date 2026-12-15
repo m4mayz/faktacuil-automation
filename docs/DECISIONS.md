@@ -848,3 +848,13 @@ Keputusan penting project mayzfact-automation. Detail teknis Fase 1 ada di [`doc
 - Akmal (2026-12-14) minta blur teks (D-038 no. 4) defaultnya mati.
 - `Settings.text_blur = False`: `real_deps` nggak masang step `textblur`, jadi `timeline.json` nggak punya `blurs` dan RapidOCR nggak jalan. Nyalain lagi per PC lewat `settings.local.json` (`"text_blur": true`).
 - Run lama yang `timeline.json`-nya udah punya `blurs` tetap ke-blur sampai di-rebuild `--from timeline`.
+
+## D-087: Transisi + SFX klik cuma habis pengantar & masuk CTA akhir
+
+- Akmal (2026-12-15): `pushCut` nggak kelihatan sama sekali di video (cuma zoom 4% + flash 2 frame), dan klik bunyi di 8 cut padahal animasinya cuma 1. Klik harus barengan animasi transisi, dan cuma di 2 tempat.
+- `cutTransitions` (ganti `hookTransition`, D-084): cut ke shot pertama habis kalimat pengantar (beat pertama yang ditutup `.?!`) dan cut ke shot pertama CTA akhir (CTA emoji). CTA tengah nggak dapet transisi. Cut lain hard cut, tanpa bunyi.
+- Tipe `blurSlide`/`crossZoom` acak per seed, 0,5 dtk (15 frame di 30fps, 30 frame di 60fps) berpusat di cut. Akmal sempat coba 0,8 dtk, lalu minta 0,5. `pushCut` dibuang.
+- Efeknya CSS biasa (transform + blur), bukan `@remotion/transitions` HTML-in-canvas: versi canvas sempat ke-capture sebelum ke-paint, jadi ada 1 frame shot baru nyelip tanpa efek.
+- Transisi makan durasi klip: shot lama freeze di frame terakhirnya, shot baru freeze di frame pertamanya sampai cut. Footage shot baru nggak geser, jadi shot berikutnya yang lanjutin klip yang sama tetap nyambung (dulu shot baru mulai 0,2 dtk lebih awal, jadi pas pindah ke lanjutannya video mundur).
+- Dilewat kalau naskah/beat nggak ada, cut lanjutan klip yang sama, shot di sekitar cut < 0,5 dtk, atau dua cut nempel di shot yang sama.
+- Timeline lama yang masih punya `hookTransition` tetap kebaca di Remotion.

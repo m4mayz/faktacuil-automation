@@ -77,7 +77,7 @@ def _cut_frames(tl):
 
 
 def test_same_link_jumping_to_another_scene_gets_transition_sfx():
-    """Link sama tapi Mulai lompat = potongan beneran, jadi SFX transisi tetap bunyi (di cut ganti kelompok, D-084)."""
+    """Link sama tapi Mulai lompat = potongan beneran, jadi transisi + SFX tetap ada (cut habis pengantar, D-087)."""
     script, alignment, clips = faktacuil_timeline_fixture(25)
     script["beats"][2]["subject"] = "anjing"
     a, b, c = clips["shots"][0], clips["shots"][1], clips["shots"][2]

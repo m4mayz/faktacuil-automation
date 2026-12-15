@@ -45,9 +45,9 @@ export type Transition = {
   durationInFrames: number;
 };
 
-// Transisi @remotion/transitions di cut habis hook, berpusat di `from` (cut-nya).
+// Transisi @remotion/transitions di satu cut, berpusat di `from` (cut-nya). pushCut cuma buat timeline lama.
 export type HookTransition = {
-  type: 'blurSlide' | 'crossZoom' | 'pushCut';
+  type: 'blurSlide' | 'crossZoom' | 'pushCut' | 'slide';
   from: number;
   durationInFrames: number;
 };
@@ -113,5 +113,6 @@ export type TimelineProps = {
   overlays?: Overlay[];
   ctaScene?: FaktaCuilSceneData;
   captionStyle?: CaptionStyle;
-  hookTransition?: HookTransition | null;
+  hookTransition?: HookTransition | null; // timeline lama (D-084)
+  cutTransitions?: HookTransition[];
 };
