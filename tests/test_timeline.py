@@ -1,7 +1,7 @@
 import pytest
 
 from faktacuil.errors import PipelineError
-from faktacuil.steps.timeline import _sound, build_timeline, run_timeline, to_frame
+from faktacuil.steps.timeline import CLICK_LEAD_FRAMES, _sound, build_timeline, run_timeline, to_frame
 from faktacuil.store import RunPaths, read_json
 from tests.factories import fake_alignment
 
@@ -228,6 +228,18 @@ def test_click_transitions_add_random_extra_or_nothing_the_same_way_each_time():
     assert 0 < len(extras) < 15  # kadang nggak ada SFX tambahan
     assert len({x["from"] for x in extras}) == len(extras)  # maksimal 1 SFX tambahan per transisi
     assert all_cut_sfx(clips, 16.0, audio) == sfx  # render ulang nggak ganti bunyi
+
+
+def test_like_tap_uses_like_sfx_not_mouse_click():
+    audio = {"bgm": None, "sfx": {"click": "audio/sfx/click.mp3", "like": "audio/sfx/like-pop.mp3"}}
+    cta = [{"kind": "like", "from": 100, "durationInFrames": 30, "clickAt": 5},
+           {"kind": "subscribe", "from": 140, "durationInFrames": 30, "clickAt": 12}]
+    _, sfx = _sound(audio, [], [], cta, 300, set())
+    # like-pop bunyi dari sampel pertama, jadi tanpa lead; subscribe tetap klik mouse
+    assert [(x["src"], x["from"], x["volume"]) for x in sfx] == [
+        ("audio/sfx/like-pop.mp3", 105, 0.7), ("audio/sfx/click.mp3", 140 + 12 - CLICK_LEAD_FRAMES, 0.8)]
+    _, old = _sound({"bgm": None, "sfx": {"click": "audio/sfx/click.mp3"}}, [], [], cta[:1], 300, set())
+    assert [x["src"] for x in old] == ["audio/sfx/click.mp3"]  # sfx.json lama tanpa "like"
 
 
 def test_extra_sfx_lines_up_with_click_and_stays_quiet():

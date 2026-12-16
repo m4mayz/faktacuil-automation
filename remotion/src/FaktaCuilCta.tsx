@@ -96,17 +96,13 @@ export const FaktaCuilCtaVisual: React.FC<{scene: FaktaCuilSceneData; frame: num
           if (like) {
             const px = (v: number) => Math.round((v * LIKE_STICKER_LOTTIE) / 48 * 100) / 100;
             const [sx, sy] = stickerShift(scene.likeSrc);
-            // Lingkaran gelap kayak tombol like + bayangan: ikon putih YouTube tetap kebaca di footage terang.
+            // Tanpa lingkaran (D-088): bayangan aja biar ikon putih YouTube tetap kebaca di footage terang.
             return (
               <div data-cta-emoji="youtube" style={box}>
-                <div data-cta-emoji-backdrop="true" style={{
-                  position: 'absolute', inset: 0, borderRadius: '50%', background: 'rgba(16,16,18,0.55)',
-                  border: '3px solid rgba(255,255,255,0.22)', boxShadow: '0 14px 40px rgba(0,0,0,.35)',
-                }}/>
                 <div style={{
                   position: 'absolute', left: '50%', top: '50%', translate: `calc(-50% + ${px(sx)}px) calc(-50% + ${px(sy)}px)`,
                   width: LIKE_STICKER_LOTTIE,
-                  height: LIKE_STICKER_LOTTIE, filter: 'drop-shadow(0 6px 14px rgba(0,0,0,.55))',
+                  height: LIKE_STICKER_LOTTIE, filter: 'drop-shadow(0 8px 18px rgba(0,0,0,.6))',
                 }}>
                   <Freeze frame={likeStickerFrame(stickerFrame, like.fr)}>
                     <Lottie animationData={like} style={{width: LIKE_STICKER_LOTTIE, height: LIKE_STICKER_LOTTIE}}/>
@@ -141,8 +137,8 @@ export const FaktaCuilCtaVisual: React.FC<{scene: FaktaCuilSceneData; frame: num
         );
       })() : null}
       {frame < pillEnd ? (
-        <MobileLike frame={frame} clickAt={clickAt} end={pillEnd} x={PILL_X} y={hasEmoji ? LIKE_Y_EMOJI : PILL_Y}
-          lottie={hasEmoji ? like : null}/>
+        // Tombol selalu hati (D-088): jempol YouTube di tombol ikut nampilin ikon tema, jadi emoji muncul dua.
+        <MobileLike frame={frame} clickAt={clickAt} end={pillEnd} x={PILL_X} y={hasEmoji ? LIKE_Y_EMOJI : PILL_Y}/>
       ) : null}
       {subFrom !== null && frame >= subFrom && frame < subEnd ? (
         <MobileSubscribe frame={frame - subFrom} clickAt={subClickAt} end={subEnd - subFrom} x={PILL_X} y={PILL_Y}/>

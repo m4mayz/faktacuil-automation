@@ -1,4 +1,4 @@
-// Tes markup CTA emoji pakai animasi like YouTube (D-085): tombol + stiker, plus fallback ke hati + Noto.
+// Tes markup CTA emoji: stiker animasi like YouTube (D-085), tombol selalu hati (D-088), plus fallback ke Noto.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -68,30 +68,32 @@ const parts = (html) => {
   return {sticker: at < 0 ? html : html.slice(0, at), button: at < 0 ? '' : html.slice(at)};
 };
 
-// Sebelum tap: jempol YouTube diam di f0, hati nggak ada.
+// Tombol selalu hati (D-088): jempol YouTube di tombol bikin ikon tema muncul dua.
 const before = parts(markup(yt, 5));
-assert.match(before.button, /data-cta-like-icon="youtube"[\s\S]*?data-freeze="0"[\s\S]*?data-lottie/);
-assert.doesNotMatch(before.button, /data-cta-heart/);
+assert.match(before.button, /data-cta-heart="outline"/);
+assert.doesNotMatch(before.button, /youtube|data-lottie/);
 assert.match(before.button, /data-cta-touch="true"/);
 assert.doesNotMatch(before.sticker, /data-cta-emoji/);
 
-// 5 frame setelah tap: tombol main f10, efek hati hilang, +1 tetap, stiker YouTube f14 di atas lingkaran gelap.
+// 5 frame setelah tap: hati + burst + +1 di tombol, stiker YouTube f14 tanpa lingkaran.
 const after = parts(markup(yt, 15));
-assert.match(after.button, /data-cta-like-icon="youtube"[\s\S]*?data-freeze="10"/);
-assert.doesNotMatch(after.button, /data-cta-burst|data-cta-heart/);
+assert.match(after.button, /data-cta-heart="filled"/);
+assert.match(after.button, /data-cta-burst="true"/);
 assert.match(after.button, /data-cta-plus-one="true"/);
-assert.match(after.sticker, /data-cta-emoji="youtube"[\s\S]*?data-cta-emoji-backdrop="true"[\s\S]*?data-freeze="14"/);
+assert.doesNotMatch(after.button, /youtube/);
+assert.match(after.sticker, /data-cta-emoji="youtube"[\s\S]*?data-freeze="14"/);
+assert.doesNotMatch(after.sticker, /backdrop|border-radius:50%/);
 assert.doesNotMatch(after.sticker, /data-cta-emoji="(lottie|static)"/);
+assert.equal((after.sticker.match(/data-lottie/g) || []).length, 1);
 
 // Lama setelah tap: stiker ditahan di f24, tombol udah hilang.
 const late = markup(yt, 100);
 assert.match(late, /data-cta-emoji="youtube"[\s\S]*?data-freeze="24"/);
 assert.doesNotMatch(late, /data-cta-like="mobile"/);
 
-// Stiker kriket digeser (24-32.8, 24-14.1) × 600/48 px; tombol like tetap pakai bingkai asli YouTube.
+// Stiker kriket digeser (24-32.8, 24-14.1) × 600/48 px biar ikonnya di tengah.
 const cricket = parts(markup({likeSrc: 'emoji/animated_like_cricket_dark_v2.json'}, 15));
 assert.match(cricket.sticker, /translate:calc\(-50% \+ -110px\) calc\(-50% \+ 123\.75px\)/);
-assert.doesNotMatch(cricket.button, /calc\(-50%/);
 
 // Tanpa likeSrc, atau file-nya gagal dimuat: tampilan lama (hati + emoji statis).
 for (const scene of [{}, {likeSrc: 'emoji/rusak.json'}]) {

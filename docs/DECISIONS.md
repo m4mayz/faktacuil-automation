@@ -858,3 +858,10 @@ Keputusan penting project mayzfact-automation. Detail teknis Fase 1 ada di [`doc
 - Transisi makan durasi klip: shot lama freeze di frame terakhirnya, shot baru freeze di frame pertamanya sampai cut. Footage shot baru nggak geser, jadi shot berikutnya yang lanjutin klip yang sama tetap nyambung (dulu shot baru mulai 0,2 dtk lebih awal, jadi pas pindah ke lanjutannya video mundur).
 - Dilewat kalau naskah/beat nggak ada, cut lanjutan klip yang sama, shot di sekitar cut < 0,5 dtk, atau dua cut nempel di shot yang sama.
 - Timeline lama yang masih punya `hookTransition` tetap kebaca di Remotion.
+
+## D-088: CTA emoji: satu animasi like YouTube di tengah, tombol hati, SFX like bukan klik mouse
+
+- Akmal (2026-12-15): emoji tema muncul dua (jempol like YouTube di tombol ikut nampilin ikon tema, plus stiker di lingkaran gelap). Mau satu animasi emoji YouTube gede di tengah tanpa lingkaran, tombol like hati lagi, dan bunyi tap like jangan klik mouse. Berlaku mulai short berikutnya; video golf rFN34IMjt38 yang udah ke-upload nggak diubah.
+- `likeSrc` (D-085) tetap dipasang, tapi cuma dipakai stiker. Tombol like selalu hati + burst, nggak pernah jempol YouTube.
+- Stiker YouTube tanpa backdrop lingkaran, cuma drop shadow. Ukuran + posisi tetap kayak D-085 (Lottie 600px, `top` 1030); Akmal nggak mau digedein.
+- SFX tap like: `assets/sfx/like-pop.mp3`, dibikin sendiri (sine naik 420→1100 Hz + chime G6/C7, 0,62 dtk, peak -3 dB, tanpa hening depan) jadi aman lisensi. Event `like` di `sfx.json`, volume 0,7, tanpa lead. Subscribe tetap klik mouse. `sfx.json` tanpa `like` balik ke klik.

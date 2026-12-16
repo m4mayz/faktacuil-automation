@@ -35,7 +35,7 @@ CAPTION_WHITE = "#ffffff"
 CAPTION_KEYWORD = "#FFC53D"  # kuning brand FaktaCuil buat kata keyword
 BOX_MAX_WORDS = 8  # caption "box": batas kasar 2 baris; kalau tetap lebih, Remotion ngecilin font (BoxCaptions.tsx)
 BOX_MAX_CHARS = 36
-SFX_VOLUME = {"hook": 0.8, "cut": 0.4, "overlay": 0.35, "click": 0.8}
+SFX_VOLUME = {"hook": 0.8, "cut": 0.4, "overlay": 0.35, "click": 0.8, "like": 0.7}
 EXTRA_PREFIX = "extra_"  # SFX tambahan acak di transisi klik (sfx.json: extra_oof, extra_punch, ...)
 EXTRA_VOLUME = 0.45  # Akmal: 0,6 kekerasan, 0,3 kepelanan
 # Loudness file-nya beda jauh (ebur128, tanpa hening depan): volume per file biar kedengerannya setara.
@@ -190,7 +190,12 @@ def _sound(audio: dict | None, entries: list[dict], overlays: list[dict], cta: l
     for overlay in overlays:
         add("overlay", overlay["from"])
     for action in cta:
-        add("click", action["from"] + action["clickAt"] - CLICK_LEAD_FRAMES)
+        tap = action["from"] + action["clickAt"]
+        # Tap like bunyi pop + chime (like-pop.mp3, bunyi dari sampel pertama), bukan klik mouse (D-088).
+        if action["kind"] == "like" and "like" in files:
+            add("like", tap)
+        else:
+            add("click", tap - CLICK_LEAD_FRAMES)
     for item in audio.get("custom", []):  # kedengeran pas di detiknya: mulai lebih awal sebesar hening di depan file
         sfx.append({"src": item["src"], "from": max(0, to_frame(item["at_s"] - item.get("onset", 0.0))),
                     "volume": CUSTOM_SFX_VOLUME})
