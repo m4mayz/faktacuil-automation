@@ -289,6 +289,22 @@ def test_consecutive_shots_with_same_video_play_continuously(tmp_path, cut_video
     assert abs(s3["source_s"] - (s2["source_s"] + 0.4)) < 1e-3
 
 
+def test_same_link_continues_across_groups_in_timeline_order(tmp_path, cut_video):
+    """Shot 1 dan 2 link sama tapi beda kelompok; kelompok 'a' (shot 0 & 2) diproses duluan."""
+    paths = RunPaths(tmp_path / "run")
+    make_plan(paths)
+    plan = {"groups": [{"id": "a", "label": "a", "shots": [0, 2]}, {"id": "b", "label": "b", "shots": [1]}],
+            "shots": [shot(0, 0.0, 0.4, "a"), shot(1, 0.4, 0.8, "b"), shot(2, 0.8, 1.2, "a")]}
+    save_links(paths.links_json, {"shots": {
+        "0": {"url": "https://a.b/video"},
+        "1": {"url": "https://a.b/video"},
+        "2": {"url": "https://a.b/other"},
+    }})
+    data = run_fetch(paths, plan, obtain=lambda e, r: [cut_video], encoder=FakeEncoder(), **QUIET)
+    by_index = {c["index"]: c for c in data["shots"]}
+    assert abs(by_index[1]["source_s"] - (by_index[0]["source_s"] + 0.4)) < 1e-3
+
+
 def test_same_link_continues_after_shot_with_start_time(tmp_path, cut_video):
     """Shot pertama diisi @detik, shot berikutnya link sama tanpa detik: lanjut nyambung dari situ, bukan milih sendiri."""
     paths = RunPaths(tmp_path / "run")

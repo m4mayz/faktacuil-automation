@@ -329,10 +329,8 @@ def run_fetch(
             return obtain_cache[key]
 
         try:
-            # Lanjutan klip nyambung lintas kelompok: shot terakhir hook dan shot pertama kelompok berikutnya bisa link yang sama.
-            prev_entry = None
-            prev_source = None
-            prev_end_time = 0.0
+            # Grup diproses per kelompok, bukan urutan timeline: lanjutan dicari dari shot index-1, bukan shot terakhir diproses.
+            ends: dict[int, tuple[dict, Source, float]] = {}
             for group in plan["groups"]:
                 gid = group["id"]
                 g_shots = [shots[i] for i in group["shots"]]
@@ -342,7 +340,6 @@ def run_fetch(
                         shot_status[str(s["index"])] = {"state": "missing", "message": "belum diisi"}
                         problems.append(f"shot {s['index'] + 1}")
                     group_status[gid] = {"state": "missing", "message": f"{len(g_missing)} shot belum diisi"}
-                    prev_entry = prev_source = None  # ada shot yang bolong, jangan nyambung lewat celah
                     continue
 
                 if gid == "hook" and len(g_shots) > 1:
@@ -363,8 +360,8 @@ def run_fetch(
                                     group_status[gid] = {"state": "ok", "message": ""}
                                     for s in g_shots:
                                         shot_status[str(s["index"])] = {"state": "ok", "message": ""}
-                                    prev_entry, prev_source = first_entry, srcs[0]
-                                    prev_end_time = clip["source_s"] + clip["end_s"] - clip["start_s"]
+                                    ends[g_shots[-1]["index"]] = (first_entry, srcs[0],
+                                                                  clip["source_s"] + clip["end_s"] - clip["start_s"])
                                     continue
                         except Exception:
                             pass
@@ -397,9 +394,9 @@ def run_fetch(
                             chosen = (v_source, 1.0, clamped)
                         # Jika shot ini pakai entry video yang persis sama dengan shot sebelumnya di grup ini
                         # Link sama kayak shot sebelumnya (detik mulai cuma di shot pertama): lanjut nyambung
-                        elif (prev_entry and entry.get("url") and same_clip(prev_entry, entry) and prev_source
-                              and prev_source.kind == "video"):
-                            cont_start = prev_end_time
+                        elif ((prev := ends.get(s_idx - 1)) and entry.get("url") and same_clip(prev[0], entry)
+                              and prev[1].kind == "video"):
+                            prev_source, cont_start = prev[1], prev[2]
                             cont_end = cont_start + duration + TAIL_S
                             if cont_end <= prev_source.total_s + 1e-4:
                                 chosen = (prev_source, 1.0, cont_start)
@@ -423,9 +420,7 @@ def run_fetch(
                                 warn.append("pakai bagian lain dari video yang udah kepakai")
                         source, score, start = chosen
                         source.used.append((start, start + duration + TAIL_S))
-                        prev_entry = entry
-                        prev_source = source
-                        prev_end_time = start + duration
+                        ends[s_idx] = (entry, source, start + duration)
                         if entry.get("start_s") is None and score < low:
                             warn.append(f"skor rendah ({score:.2f})")
 
