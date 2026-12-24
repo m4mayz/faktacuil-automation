@@ -88,10 +88,10 @@ def test_emoji_scene_gets_youtube_like_src_only_for_emoji_formats():
     assert "likeSrc" not in timeline(script=v2("lucky"), cta_like_src=like)["ctaScene"]
 
 
-def test_emoji_question_scene_keeps_emoji_and_clicks_on_like():
+def test_emoji_question_scene_keeps_emoji_and_clicks_on_emoji_word():
     raw = emoji_question_script()
     _, alignment, _ = faktacuil_timeline_fixture(25, raw)
-    like = next(w for w in word_timings(alignment) if clean(w["text"]) == "like")
+    emoji = next(w for w in word_timings(alignment) if clean(w["text"]) == "emoji")
     tl = timeline(script=raw, cta_emoji_src="emoji/1f408_200d_2b1b.json")
     scene = tl["ctaScene"]
     assert scene["format"] == "emoji_question" and scene["emoji"] == "🐱"
@@ -99,8 +99,25 @@ def test_emoji_question_scene_keeps_emoji_and_clicks_on_like():
     assert scene["from"] == tl["shots"][-2]["from"]
     assert scene["from"] + scene["durationInFrames"] == tl["durationInFrames"]
     click = next(s for s in tl["sfx"] if s["src"] == "audio/sfx/click.mp3")
-    assert scene["cues"] == [{"kind": "like", "word": "like?", "from": to_frame(like["start_s"])}]
+    assert scene["cues"] == [{"kind": "like", "word": "emoji", "from": to_frame(emoji["start_s"])}]
     assert click["from"] + 3 == scene["cues"][0]["from"]
+
+
+@pytest.mark.parametrize("text,word", [("Lalu mengapa kucing muncul", "kucing"), ("Lalu mengapa muncul roda mobil", "roda")])
+def test_emoji_question_clicks_on_object_word(text, word):
+    raw = emoji_question_script()
+    raw["beats"][-2]["text"] = text
+    _, alignment, _ = faktacuil_timeline_fixture(25, raw)
+    hit = [w for w in word_timings(alignment) if clean(w["text"]) == word][-1]
+    assert timeline(script=raw)["ctaScene"]["cues"] == [{"kind": "like", "word": word, "from": to_frame(hit["start_s"])}]
+
+
+def test_emoji_question_without_object_word_clicks_on_like():
+    raw = emoji_question_script()
+    raw["beats"][-2]["text"] = "Lalu mengapa muncul"
+    _, alignment, _ = faktacuil_timeline_fixture(25, raw)
+    like = next(w for w in word_timings(alignment) if clean(w["text"]) == "like")
+    assert timeline(script=raw)["ctaScene"]["cues"] == [{"kind": "like", "word": "like?", "from": to_frame(like["start_s"])}]
 
 
 def test_emoji_click_lands_on_emoji_word():

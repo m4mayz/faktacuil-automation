@@ -32,6 +32,7 @@ def build_faktacuil_scene(script: dict, shots: list[dict], entries: list[dict], 
     if stop <= start:
         return None
     cues: dict[str, dict] = {}
+    emoji_at = question_emoji_word(words, beat_of, allowed) if question else None
     like_begin = None
     sub_beat = None
     for beat in allowed:
@@ -44,11 +45,11 @@ def build_faktacuil_scene(script: dict, shots: list[dict], entries: list[dict], 
             frame = int(math.floor(w['start_s'] * 30 + .5))
             if not start <= frame < stop:
                 continue
-            if fmt == 'emoji':  # klik like + emoji muncul di kata "emoji", bukan di kata like
-                if 'like' not in cues and clean(w['text']) == 'emoji':
-                    cues['like'] = dict(kind='like', word=w['text'], **{'from': frame})
-                    like_begin = start  # pill udah tampil dari awal blok CTA
-            elif 'like' not in cues and i in likes:
+            if 'like' not in cues and (w is emoji_at or fmt == 'emoji' and clean(w['text']) == 'emoji'):
+                # klik like + emoji muncul di kata emoji-nya; kata like di akhir kalimat kelamaan
+                cues['like'] = dict(kind='like', word=w['text'], **{'from': frame})
+                like_begin = start  # pill udah tampil dari awal blok CTA
+            elif fmt != 'emoji' and 'like' not in cues and i in likes:
                 cues['like'] = dict(kind='like', word=w['text'], **{'from': frame})
                 begin = id_like_begin(texts, i)
                 like_begin = start if question else max(start, int(math.floor(local[begin]['start_s'] * 30 + .5)))
@@ -90,6 +91,24 @@ def build_faktacuil_scene(script: dict, shots: list[dict], entries: list[dict], 
     if fmt in FAKTACUIL_EMOJI_FORMATS and config.get('emoji'):
         scene['emoji'] = config['emoji']
     return scene
+
+
+QUESTION_SKIP = {'muncul', 'ada', 'bisa', 'yang', 'keluar'}
+
+
+def question_emoji_word(words: list[dict], beat_of: list[int], allowed) -> dict | None:
+    """Kata pertama yang nyebut emoji di "Lalu mengapa <X> saat ...", mis. "roda" di "muncul roda mobil"."""
+    after = False
+    for w, b in zip(words, beat_of):
+        if b not in allowed:
+            continue
+        t = clean(w['text'])
+        if t == 'saat':
+            return None
+        if after and t not in QUESTION_SKIP:
+            return w
+        after = after or t == 'mengapa'
+    return None
 
 
 def faktacuil_cta_stop(shots: list[dict], entries: list[dict], allowed, total: int) -> int:

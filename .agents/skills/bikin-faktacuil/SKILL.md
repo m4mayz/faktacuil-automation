@@ -75,7 +75,7 @@ Kata pembuka "Padahal…"/"Ternyata…" cuma pola; kode nggak ngecek, jadi boleh
 | `lucky` | tengah | "tapi sebelum lanjut coba tekan like, jika beruntung bisa muncul madu" | ajakan like + `muncul` + nama objek tema | tombol hati HP di-tap → hati merah + burst (D-070) → stiker objek |
 | `subscribe` | tengah | "tapi sebelum lanjut coba tekan like, nanti muncul madu, subscribe jika berhasil" | ajakan like + `muncul` + nama objek + `subscribe` **setelah** ajakan like | tombol hati HP di-tap → stiker → baris avatar + @FaktaCuil + pill putih "Subscribe" di-tap → "Disubscribe" |
 | `emoji` | akhir, satu-satunya CTA | "tapi mengapa ada emoji kucing saat tekan like?" | `emoji` + `tekan like` + diakhiri `?` | tombol like di-tap → animasi like YouTube (jempol → ikon tema) → ikon tema besar (D-085) |
-| `emoji_question` | akhir, satu-satunya CTA | "Lalu mengapa kucing muncul saat kamu menekan like?" | `Lalu mengapa … saat kamu menekan [tombol] like?` | klik di kata `like`, emoji sesuai topik muncul bersamaan |
+| `emoji_question` | akhir, satu-satunya CTA | "Lalu mengapa kucing muncul saat kamu menekan like?" | `Lalu mengapa … saat kamu menekan [tombol] like?` | klik di kata pertama yang nyebut emoji setelah `mengapa` (mis. `roda` di "muncul roda mobil", `emoji` di "ada emoji kucing"), kalau nggak ada baru di kata `like`; emoji sesuai topik muncul bersamaan |
 | kuis (CTA-2) | akhir | "nah coba tebak berapa kali aku bilang kardus" | `berapa kali aku bilang` + kata target | caption biasa, tanpa visual tambahan |
 
 Pecah CTA kalau lebih dari 10 kata per beat. Contoh pembagian beat:
