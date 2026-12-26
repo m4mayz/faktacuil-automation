@@ -6,7 +6,8 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 FaktaCuilTheme = Literal["volcano", "unicorn", "honey", "puppy", "lion", "shark", "toilet", "cat", "zebra", "wheel", "chili", "golfball"]
-FAKTACUIL_EMOJI_FORMATS = frozenset({"emoji", "emoji_question"})
+FAKTACUIL_EMOJI_FORMATS = frozenset({"emoji", "emoji_question", "emoji_subscribe"})
+FAKTACUIL_SUBSCRIBE_FORMATS = frozenset({"subscribe", "emoji_subscribe"})
 
 
 def _is_emoji(value: str) -> bool:
@@ -19,7 +20,7 @@ class FaktaCuilCtaScene(BaseModel):
     """CTA FaktaCuil opsional: stiker di tengah atau emoji di akhir."""
 
     model_config = ConfigDict(extra="forbid")
-    format: Literal["lucky", "subscribe", "emoji", "emoji_question"]
+    format: Literal["lucky", "subscribe", "emoji", "emoji_question", "emoji_subscribe"]
     theme: FaktaCuilTheme | None = None
     emoji: str = ""
 

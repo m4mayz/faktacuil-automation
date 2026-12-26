@@ -103,4 +103,15 @@ for (const scene of [{}, {likeSrc: 'emoji/rusak.json'}]) {
   assert.match(old, /data-cta-emoji="static"/);
   assert.doesNotMatch(old, /youtube/);
 }
+// emoji_subscribe: ikon YouTube tetap tampil pas tombol subscribe muncul, tanpa stiker tema.
+const subScene = {
+  ...yt, format: 'emoji_subscribe',
+  stages: [...base.stages, {kind: 'subscribe', from: 60, durationInFrames: 90, timing: 'word', triggerAt: 0}],
+  cues: [...base.cues, {kind: 'subscribe', from: 60, word: 'subscribe'}],
+};
+const subscribed = markup(subScene, 80);
+assert.match(subscribed, /data-cta-emoji="youtube"/);
+assert.match(subscribed, /data-cta-subscribe="mobile"[\s\S]*Disubscribe/);
+assert.doesNotMatch(subscribed, /data-cta-sticker|data-cta-like="mobile"/);
+assert.doesNotMatch(markup(subScene, 40), /data-cta-subscribe/);
 console.log('faktacuil cta ytlike: OK');

@@ -80,6 +80,16 @@ def emoji_question_script() -> dict:
     return script
 
 
+def emoji_subscribe_script() -> dict:
+    script = faktacuil_script(total_words=57, cta="none").model_dump()
+    script["cta_scene"] = {"format": "emoji_subscribe", "emoji": "✈️"}
+    script["beats"].extend([
+        Beat(text=text, media="video", queries=list(QUERIES)).model_dump()
+        for text in ("Coba tekan like, nanti muncul pesawat,", "subscribe kalau berhasil.")
+    ])
+    return script
+
+
 def faktacuil_timeline_fixture(duration: float = 25, script: dict | None = None):
     """(script, alignment, clips) dengan 1 shot per beat, pola timeline_fixture di test_cta_scene."""
     from faktacuil.text import script_text

@@ -865,3 +865,9 @@ Keputusan penting project mayzfact-automation. Detail teknis Fase 1 ada di [`doc
 - `likeSrc` (D-085) tetap dipasang, tapi cuma dipakai stiker. Tombol like selalu hati + burst, nggak pernah jempol YouTube.
 - Stiker YouTube tanpa backdrop lingkaran, cuma drop shadow. Ukuran + posisi tetap kayak D-085 (Lottie 600px, `top` 1030); Akmal nggak mau digedein.
 - SFX tap like: `assets/sfx/like-pop.mp3`, dibikin sendiri (sine naik 420→1100 Hz + chime G6/C7, 0,62 dtk, peak -3 dB, tanpa hening depan) jadi aman lisensi. Event `like` di `sfx.json`, volume 0,7, tanpa lead. Subscribe tetap klik mouse. `sfx.json` tanpa `like` balik ke klik.
+
+## D-089: CTA akhir `emoji_subscribe`, tanpa stiker baru
+
+- Akmal (2026-12-26) minta CTA like + subscribe di akhir video, pakai animasi like YouTube yang udah ada. Stiker buatan sendiri nggak perlu lagi buat CTA baru.
+- Format `emoji_subscribe`: 1–2 beat terakhir, ajakan like lalu `subscribe`. Emoji ikut `YT_LIKE_EMOJI`; ikonnya tahan sampai video habis, tombol Subscribe muncul di posisi tombol like.
+- `lucky`/`subscribe` (CTA tengah) dan stikernya nggak dihapus karena masih dipakai run lama.

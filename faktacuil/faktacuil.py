@@ -4,7 +4,12 @@ import math
 import re
 
 from faktacuil.cta import SUBSCRIBE, clean
-from faktacuil.models import FAKTACUIL_EMOJI_FORMATS, FaktaCuilCtaScene, Script
+from faktacuil.models import (
+    FAKTACUIL_EMOJI_FORMATS,
+    FAKTACUIL_SUBSCRIBE_FORMATS,
+    FaktaCuilCtaScene,
+    Script,
+)
 from faktacuil.text import clean_text
 
 VOICE_SAMPLE_TEXT_ID: str = (
@@ -203,6 +208,7 @@ def _cta_problems(script: Script, cta: list[int], fmt: str | None) -> list[str]:
     problems: list[str] = []
     quiz = quiz_index(beats)
     question = fmt == "emoji_question"
+    subscribes = fmt in FAKTACUIL_SUBSCRIBE_FORMATS
     if fmt in FAKTACUIL_EMOJI_FORMATS:
         if len(cta) > 2 or cta[-1] != len(beats) - 1:
             problems.append("FaktaCuil emoji CTA must be the last 1-2 beats.")
@@ -217,12 +223,12 @@ def _cta_problems(script: Script, cta: list[int], fmt: str | None) -> list[str]:
     tokens = [beats[i].text.split() for i in cta]
     cleaned = {clean(t) for ts in tokens for t in ts}
     invites = sum(len(id_like_positions(ts, question=question)) for ts in tokens)
-    if invites != 1 or cleaned & ID_COMMENT or (fmt != "subscribe" and cleaned & SUBSCRIBE):
-        tail = "must not ask to comment." if fmt == "subscribe" else "must not ask to subscribe or comment."
+    if invites != 1 or cleaned & ID_COMMENT or (not subscribes and cleaned & SUBSCRIBE):
+        tail = "must not ask to comment." if subscribes else "must not ask to subscribe or comment."
         problems.append(f'FaktaCuil CTA must invite exactly one like ("tekan like") and {tail}')
-    if fmt == "subscribe" and not cleaned & SUBSCRIBE:
+    if subscribes and not cleaned & SUBSCRIBE:
         problems.append('FaktaCuil subscribe CTA must ask to subscribe ("subscribe if it worked").')
-    if fmt == "subscribe" and cleaned & SUBSCRIBE:
+    if subscribes and cleaned & SUBSCRIBE:
         flat = [t for i in cta for t in beats[i].text.split()]
         first_sub = next(j for j, t in enumerate(flat) if clean(t) in SUBSCRIBE)
         likes_at = id_like_positions(flat)

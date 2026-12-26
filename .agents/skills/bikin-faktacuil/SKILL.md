@@ -20,7 +20,7 @@ Jangan lompatin checkpoint. Di tiap checkpoint, berhenti dan bilang ke Akmal per
 - Visual: intro + SFX hook di detik 0, 1 panah di shot pertama, 1 transisi `@remotion/transitions` di cut habis hook (`blurSlide`, `crossZoom`, atau `pushCut`, diundi per video ID; D-084), SFX transisi cuma habis hook dan pas kelompok shot ganti. Blur teks klip default mati (D-086), nyala cuma kalau `text_blur: true` di `settings.local.json`. Nggak ada emoji per beat.
 - Caption default 1 kata pakai Fredoka Bold (D-072), kata `keyword` kuning (`#FFC53D`). Mode opt-in `"caption_style": "box"` tetap Arimo Bold (D-069), lihat di bawah `cta_quiz`.
 - Watermark bawaan render: logo + nama FaktaCuil di tengah atas, opacity 64%, tanpa pill.
-- CTA opsional (D-061): `lucky`/`subscribe` di tengah, `emoji`/`emoji_question` di akhir, atau kuis hitung kata di akhir. Kuis bisa digabung dengan CTA tengah, bukan CTA emoji.
+- CTA opsional (D-061): `lucky`/`subscribe` di tengah, `emoji`/`emoji_question`/`emoji_subscribe` di akhir, atau kuis hitung kata di akhir. Kuis bisa digabung dengan CTA tengah, bukan CTA emoji.
 - BGM 1 lagu sepanjang video, dari folder lokal.
 - Suara ElevenLabs voice Eric, slot tayang 08.00/12.00 WIB, upload ke channel FaktaCuil.
 
@@ -47,7 +47,7 @@ Agent nulis `runs/<id>/script.json`. Kalau `transcript_id` nggak kosong, tulis d
 **Struktur.** Ikut posisi CTA:
 
 - **CTA tengah (`lucky`/`subscribe`):** hook → salah kaprah (minimal 1 beat) → CTA 1–3 beat → jawaban minimal 2 beat. CTA-2 kuis (kalau ada) di beat paling akhir dan nggak dihitung sebagai beat jawaban.
-- **CTA akhir (`emoji`, `emoji_question`, kuis) atau tanpa CTA:** hook → isi bebas. Nggak ada cek salah kaprah atau jumlah beat jawaban. Blok emoji (1–2 beat) dan beat kuis wajib ada di akhir.
+- **CTA akhir (`emoji`, `emoji_question`, `emoji_subscribe`, kuis) atau tanpa CTA:** hook → isi bebas. Nggak ada cek salah kaprah atau jumlah beat jawaban. Blok emoji (1–2 beat) dan beat kuis wajib ada di akhir.
 
 Kata pembuka "Padahal…"/"Ternyata…" cuma pola; kode nggak ngecek, jadi boleh divariasi. Hook juga bebas: satu-satunya patokan cuma ≤10 kata per beat.
 
@@ -58,8 +58,8 @@ Kata pembuka "Padahal…"/"Ternyata…" cuma pola; kode nggak ngecek, jadi boleh
 | F3 | CTA opsional: `cta_scene` diisi = harus ada blok CTA; `cta_scene` kosong = jangan ada kata `like*`/`subscribe`/`komen`/`komentar`/`comment` di beat mana pun. Detektor blok pakai kata-kata itu sebagai anchor (nggak harus ajakan like), jadi "like" biasa pun bisa dianggap CTA. Kata `emoji` sendiri bukan anchor; dia cuma nempel ke blok yang udah ada. |
 | F4 | `lucky`/`subscribe`: blok CTA 1–3 beat + minimal 1 beat salah kaprah sebelumnya. |
 | F5 | `lucky`/`subscribe`: minimal 2 beat jawaban setelah CTA (beat kuis nggak dihitung). |
-| F6 | Tepat 1 ajakan like Indonesia ("tekan/pencet/klik/kasih like", "tekan tombol like"; `emoji_question` pakai "menekan [tombol] like"). Nol `komen`/`komentar`/`comment`. `subscribe` cuma boleh di format `subscribe` dan harus **setelah** ajakan like. |
-| F7 | `lucky`/`subscribe` wajib `muncul*` + nama objek tema; `subscribe` wajib kata `subscribe`. `emoji` tetap wajib kata `emoji`. `emoji_question` pakai "Lalu mengapa … saat kamu menekan [tombol] like?" tanpa wajib menyebut `emoji` atau `muncul`. Kedua format emoji pakai 1–2 beat paling akhir dan tutup dengan `?`. |
+| F6 | Tepat 1 ajakan like Indonesia ("tekan/pencet/klik/kasih like", "tekan tombol like"; `emoji_question` pakai "menekan [tombol] like"). Nol `komen`/`komentar`/`comment`. `subscribe` cuma boleh di format `subscribe`/`emoji_subscribe` dan harus **setelah** ajakan like. |
+| F7 | `lucky`/`subscribe` wajib `muncul*` + nama objek tema; `subscribe` wajib kata `subscribe`. `emoji` tetap wajib kata `emoji`. `emoji_question` pakai "Lalu mengapa … saat kamu menekan [tombol] like?" tanpa wajib menyebut `emoji` atau `muncul`. `emoji_subscribe` wajib kata `subscribe`. Semua format emoji pakai 1–2 beat paling akhir; `emoji` dan `emoji_question` tutup dengan `?`. |
 | F8 | Beat CTA dan beat kuis: `subject` kosong, `point` false, tanpa `keyword`. |
 | F9 | Semua beat: `point` false, `emoji` dan `emoji_word` kosong. |
 | F10 | `keyword` (kalau diisi) 1 kata yang ada di teks beat itu, bukan di beat CTA/kuis. |
@@ -68,7 +68,7 @@ Kata pembuka "Padahal…"/"Ternyata…" cuma pola; kode nggak ngecek, jadi boleh
 | queries | Minimal 2 query English per beat, ASCII only. `queries_zh` diabaikan. |
 | umum | ≤10 kata per beat, foto 15–45% beat, overlap 4-gram dengan source ≤15%. |
 
-**CTA opsional (D-061).** Kombinasi yang valid: tanpa CTA; `lucky`; `subscribe`; `emoji`; `emoji_question`; kuis; `lucky`+kuis; `subscribe`+kuis. Kedua format emoji nggak digabung CTA lain, termasuk kuis.
+**CTA opsional (D-061).** Kombinasi yang valid: tanpa CTA; `lucky`; `subscribe`; `emoji`; `emoji_question`; `emoji_subscribe`; kuis; `lucky`+kuis; `subscribe`+kuis. Semua format emoji nggak digabung CTA lain, termasuk kuis.
 
 | format | posisi | contoh kalimat | kata kunci wajib | visual |
 | --- | --- | --- | --- | --- |
@@ -76,6 +76,7 @@ Kata pembuka "Padahal…"/"Ternyata…" cuma pola; kode nggak ngecek, jadi boleh
 | `subscribe` | tengah | "tapi sebelum lanjut coba tekan like, nanti muncul madu, subscribe jika berhasil" | ajakan like + `muncul` + nama objek + `subscribe` **setelah** ajakan like | tombol hati HP di-tap → stiker → baris avatar + @FaktaCuil + pill putih "Subscribe" di-tap → "Disubscribe" |
 | `emoji` | akhir, satu-satunya CTA | "tapi mengapa ada emoji kucing saat tekan like?" | `emoji` + `tekan like` + diakhiri `?` | tombol like di-tap → animasi like YouTube (jempol → ikon tema) → ikon tema besar (D-085) |
 | `emoji_question` | akhir, satu-satunya CTA | "Lalu mengapa kucing muncul saat kamu menekan like?" | `Lalu mengapa … saat kamu menekan [tombol] like?` | klik di kata pertama yang nyebut emoji setelah `mengapa` (mis. `roda` di "muncul roda mobil", `emoji` di "ada emoji kucing"), kalau nggak ada baru di kata `like`; emoji sesuai topik muncul bersamaan |
+| `emoji_subscribe` | akhir, satu-satunya CTA | "Coba tekan like, nanti muncul pesawat, subscribe kalau berhasil." | ajakan like + `subscribe` **setelah** ajakan like | tombol hati di-tap di kata `like` → animasi like YouTube, tahan sampai habis → tombol Subscribe di-tap di kata `subscribe`. Tanpa stiker (D-089) |
 | kuis (CTA-2) | akhir | "nah coba tebak berapa kali aku bilang kardus" | `berapa kali aku bilang` + kata target | caption biasa, tanpa visual tambahan |
 
 Pecah CTA kalau lebih dari 10 kata per beat. Contoh pembagian beat:
@@ -84,6 +85,7 @@ Pecah CTA kalau lebih dari 10 kata per beat. Contoh pembagian beat:
 - `subscribe`: "Tapi sebelum lanjut, coba tekan like," / "nanti muncul madu," / "subscribe jika berhasil."
 - `emoji`: "Tapi mengapa ada emoji kucing" / "saat tekan like?"
 - `emoji_question`: "Lalu mengapa kucing muncul" / "saat kamu menekan like?"
+- `emoji_subscribe`: "Coba tekan like, nanti muncul pesawat," / "subscribe kalau berhasil."
 
 Untuk CTA tengah, beat yang nyebut `muncul` ada setelah ajakan like. Untuk `emoji` lama, lead-in yang nyebut `emoji` ada sebelum "tekan like". Lead-in `emoji_question` cukup mulai dengan "Lalu mengapa". Kalau pakai `subscribe`, taruh setelah ajakan like.
 
@@ -94,6 +96,7 @@ Untuk CTA tengah, beat yang nyebut `muncul` ada setelah ajakan like. Untuk `emoj
 "cta_scene": {"format": "subscribe", "theme": "honey"}
 "cta_scene": {"format": "emoji", "emoji": "🐱"}
 "cta_scene": {"format": "emoji_question", "emoji": "🐱"}
+"cta_scene": {"format": "emoji_subscribe", "emoji": "✈️"}
 ```
 
 `cta_quiz` opsional (sendiri atau bareng `lucky`/`subscribe`):
@@ -103,7 +106,7 @@ Untuk CTA tengah, beat yang nyebut `muncul` ada setelah ajakan like. Untuk `emoj
 ```
 
 - `answer` = jumlah kata `cta_quiz.word` sebelum beat kuis. Hitung manual, `check-script` yang mastiin (case-insensitive, kata utuh; "kardusnya" atau "kardus-kardus" nggak ikut, kalimat kuis sendiri nggak dihitung).
-- `emoji` di kedua format emoji wajib salah satu animasi like bertema YouTube (D-079, D-081, `YT_LIKE_EMOJI` di `faktacuil/faktacuil.py`): 💡 edukasi/sains, 🎵 musik, ✈️ travel/tempat, 🛞 kendaraan, 🍴 masak/makanan, 🐱 kucing, 🐾 tapak kaki anjing, 😂 komedi, 😱 horor, 📺 TV, dan bola/alat tiap olahraga (🏀 🏈 ⚽ 🏏 ⚾ 🎾 ⛳). Hoki 🏒 nggak dipakai karena animasinya nggak ada (D-085). Pilih yang cocok sama topik dominan Short; kalau tidak ada yang cocok, fallback **😂**, bukan 💡. Jangan menganggap semua video fakta otomatis bertema 💡. Objek/reaksi di kalimat CTA harus sama dengan target (kucing ↔ 🐱, tapak kaki anjing ↔ 🐾, ketawa ↔ 😂). Deskripsi dan hashtag wajib mengikuti target yang sama, termasuk template comedy untuk fallback meski topiknya berbeda. Ikuti [pasangan CTA dan metadata](references/youtube-like-metadata.md). `check-script` mengecek allowlist; kecocokan topik, CTA, dan deskripsi dicek agent.
+- `emoji` di semua format emoji wajib salah satu animasi like bertema YouTube (D-079, D-081, `YT_LIKE_EMOJI` di `faktacuil/faktacuil.py`): 💡 edukasi/sains, 🎵 musik, ✈️ travel/tempat, 🛞 kendaraan, 🍴 masak/makanan, 🐱 kucing, 🐾 tapak kaki anjing, 😂 komedi, 😱 horor, 📺 TV, dan bola/alat tiap olahraga (🏀 🏈 ⚽ 🏏 ⚾ 🎾 ⛳). Hoki 🏒 nggak dipakai karena animasinya nggak ada (D-085). Pilih yang cocok sama topik dominan Short; kalau tidak ada yang cocok, fallback **😂**, bukan 💡. Jangan menganggap semua video fakta otomatis bertema 💡. Objek/reaksi di kalimat CTA harus sama dengan target (kucing ↔ 🐱, tapak kaki anjing ↔ 🐾, ketawa ↔ 😂). Deskripsi dan hashtag wajib mengikuti target yang sama, termasuk template comedy untuk fallback meski topiknya berbeda. Ikuti [pasangan CTA dan metadata](references/youtube-like-metadata.md). `check-script` mengecek allowlist; kecocokan topik, CTA, dan deskripsi dicek agent.
 - Format `question`/`reveal`/`escape`/`escalate` udah dihapus. `emoji_question` format baru yang terpisah, bukan nama baru untuk `question` atau `emoji`.
 
 `caption_style` opsional (D-069). Pakai cuma kalau Akmal minta tes style ini:
@@ -114,7 +117,7 @@ Untuk CTA tengah, beat yang nyebut `muncul` ada setelah ajakan like. Untuk `emoj
 
 - `"word"` (default): caption 1 kata kayak biasa. `"box"`: 1 tampilan per beat (beat panjang dibagi rata, maks 8 kata/36 huruf), kata muncul satu per satu (font Arimo Bold) di kotak gelap, kata yang lagi diucapin jadi kotak lime miring. Huruf ikut naskah, bukan kapital.
 - Nggak ngaruh ke suara. Ganti style run yang udah ada cukup ubah field ini terus `faktacuil run <id> --from timeline --no-render`, lalu render.
-- Objek stiker harus salah satu dari tema di bawah. Nggak ada yang cocok = **STOP**, bikin stiker baru dulu (lihat **Stiker baru**).
+- Objek stiker harus salah satu dari tema di bawah. Nggak ada yang cocok = jangan bikin stiker baru, pakai format emoji akhir (D-089). Stiker baru cuma kalau Akmal minta.
 
 | theme | nama objek di kalimat CTA |
 | --- | --- |

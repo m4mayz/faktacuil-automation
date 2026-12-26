@@ -326,7 +326,7 @@ def _faktacuil_clicks(scene: dict) -> list[dict]:
         end = min(scene_end, start + CTA_FRAMES[kind])
         if start < scene_end and end > start:
             click = CTA_CLICK["like"] if kind == "like" else FAKTACUIL_SUBSCRIBE_CLICK
-            if kind == "like" and scene.get("format") == "emoji_question":
+            if kind == "like" and scene.get("format") in ("emoji_question", "emoji_subscribe"):
                 click = 0
             out.append({"kind": kind, "from": start, "durationInFrames": end - start,
                         "clickAt": min(click, end - start - 1)})

@@ -15,7 +15,7 @@ from faktacuil.steps.script import check_script, load_script
 from faktacuil.store import RunPaths, write_json_atomic
 from faktacuil.text import script_text, text_hash
 from tests.factories import fake_alignment
-from tests.faktacuil_fixtures import SOURCE_TEXT_EN, emoji_question_script, faktacuil_script
+from tests.faktacuil_fixtures import SOURCE_TEXT_EN, emoji_question_script, emoji_subscribe_script, faktacuil_script
 
 
 @pytest.mark.parametrize("cta", ["none", "lucky", "subscribe", "emoji", "quiz", "lucky+quiz", "subscribe+quiz"])
@@ -50,6 +50,31 @@ def test_emoji_question_rejects_invalid_closing(change):
     else:
         raw["beats"][-2]["subject"] = "cat"
     assert check_script(Script(**raw), SOURCE_TEXT_EN)[0]
+
+
+def test_emoji_subscribe_closes_the_video_without_sticker_theme():
+    raw = emoji_subscribe_script()
+    script = Script(**raw)
+    assert check_script(script, SOURCE_TEXT_EN)[0] == []
+    assert cta_indices(script) == [7, 8]
+
+
+@pytest.mark.parametrize("change,message", [
+    ("middle", "last 1-2 beats"), ("no_subscribe", "must ask to subscribe"),
+    ("subscribe_first", "after the like invite"), ("comment", "must not ask to comment"),
+])
+def test_emoji_subscribe_rejects_invalid_closing(change, message):
+    raw = emoji_subscribe_script()
+    if change == "middle":
+        raw["beats"].append(raw["beats"].pop(3))
+    elif change == "no_subscribe":
+        raw["beats"][-1]["text"] = "kalau berhasil."
+    elif change == "subscribe_first":
+        raw["beats"][-2]["text"] = "Subscribe dulu,"
+        raw["beats"][-1]["text"] = "terus tekan like."
+    else:
+        raw["beats"][-1]["text"] = "subscribe dan komen kalau berhasil."
+    assert any(message in p for p in check_script(Script(**raw), SOURCE_TEXT_EN)[0])
 
 
 def test_wheel_subscribe_with_quiz():

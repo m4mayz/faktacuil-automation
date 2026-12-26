@@ -79,7 +79,8 @@ export const FaktaCuilCtaVisual: React.FC<{scene: FaktaCuilSceneData; frame: num
   const subClicked = subFrom !== null && frame >= subFrom + subClickAt;
   const subEnd = subFrom !== null ? Math.min(subFrom + subClickAt + LIKED_HOLD, scene.durationInFrames) : 0;
 
-  const hasEmoji = scene.format === 'emoji' || scene.format === 'emoji_question';
+  const hasEmoji = scene.format === 'emoji' || scene.format === 'emoji_question' || scene.format === 'emoji_subscribe';
+  const pillY = hasEmoji ? LIKE_Y_EMOJI : PILL_Y;
   const stickerFrom = hasEmoji ? clickAt : pillEnd + STICKER_GAP;
   const stickerFrame = frame - stickerFrom;
   const stickerLen = scene.durationInFrames - stickerFrom;
@@ -138,10 +139,10 @@ export const FaktaCuilCtaVisual: React.FC<{scene: FaktaCuilSceneData; frame: num
       })() : null}
       {frame < pillEnd ? (
         // Tombol selalu hati (D-088): jempol YouTube di tombol ikut nampilin ikon tema, jadi emoji muncul dua.
-        <MobileLike frame={frame} clickAt={clickAt} end={pillEnd} x={PILL_X} y={hasEmoji ? LIKE_Y_EMOJI : PILL_Y}/>
+        <MobileLike frame={frame} clickAt={clickAt} end={pillEnd} x={PILL_X} y={pillY}/>
       ) : null}
       {subFrom !== null && frame >= subFrom && frame < subEnd ? (
-        <MobileSubscribe frame={frame - subFrom} clickAt={subClickAt} end={subEnd - subFrom} x={PILL_X} y={PILL_Y}/>
+        <MobileSubscribe frame={frame - subFrom} clickAt={subClickAt} end={subEnd - subFrom} x={PILL_X} y={pillY}/>
       ) : null}
     </div>
   );

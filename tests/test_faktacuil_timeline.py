@@ -17,6 +17,7 @@ from faktacuil.store import RunPaths, read_json
 from faktacuil.timing import word_timings
 from tests.faktacuil_fixtures import (
     emoji_question_script,
+    emoji_subscribe_script,
     faktacuil_script,
     faktacuil_timeline_fixture,
 )
@@ -118,6 +119,20 @@ def test_emoji_question_without_object_word_clicks_on_like():
     _, alignment, _ = faktacuil_timeline_fixture(25, raw)
     like = next(w for w in word_timings(alignment) if clean(w["text"]) == "like")
     assert timeline(script=raw)["ctaScene"]["cues"] == [{"kind": "like", "word": "like?", "from": to_frame(like["start_s"])}]
+
+
+def test_emoji_subscribe_scene_runs_to_the_end_with_both_taps():
+    raw = emoji_subscribe_script()
+    _, alignment, _ = faktacuil_timeline_fixture(25, raw)
+    at = {clean(w["text"]): to_frame(w["start_s"]) for w in word_timings(alignment)}
+    tl = timeline(script=raw, cta_like_src="emoji/animated_like_travel_dark_v2.json")
+    scene = tl["ctaScene"]
+    assert scene["emoji"] == "✈️" and scene["likeSrc"] == "emoji/animated_like_travel_dark_v2.json"
+    assert "theme" not in scene
+    assert scene["from"] + scene["durationInFrames"] == tl["durationInFrames"]
+    assert [(c["kind"], c["from"]) for c in scene["cues"]] == [("like", at["like"]), ("subscribe", at["subscribe"])]
+    clicks = [s["from"] + 3 for s in tl["sfx"] if s["src"] == "audio/sfx/click.mp3"]
+    assert clicks == [at["like"], at["subscribe"] + FAKTACUIL_SUBSCRIBE_CLICK]
 
 
 def test_emoji_click_lands_on_emoji_word():

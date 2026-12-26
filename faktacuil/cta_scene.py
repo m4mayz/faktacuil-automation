@@ -5,7 +5,7 @@ import math
 
 from faktacuil.cta import SUBSCRIBE, clean
 from faktacuil.faktacuil import faktacuil_cta_indices, id_like_begin, id_like_positions
-from faktacuil.models import FAKTACUIL_EMOJI_FORMATS
+from faktacuil.models import FAKTACUIL_EMOJI_FORMATS, FAKTACUIL_SUBSCRIBE_FORMATS
 
 
 def build_scene(script: dict, shots: list[dict], entries: list[dict], words: list[dict], beat_of: list[int],
@@ -23,6 +23,7 @@ def build_faktacuil_scene(script: dict, shots: list[dict], entries: list[dict], 
     fmt = config.get('format')
     fmt = fmt if fmt in FAKTACUIL_EMOJI_FORMATS or fmt in ('lucky', 'subscribe') else 'lucky'
     question = fmt == 'emoji_question'
+    subscribes = fmt in FAKTACUIL_SUBSCRIBE_FORMATS
     allowed = faktacuil_cta_indices(beats, fmt)
     spans = [(s, e) for s, e in zip(shots, entries) if s.get('beat') in set(allowed)]
     if not spans:
@@ -39,7 +40,7 @@ def build_faktacuil_scene(script: dict, shots: list[dict], entries: list[dict], 
         local = [w for w, b in zip(words, beat_of) if b == beat]
         texts = [x['text'] for x in local]
         likes = set(id_like_positions(texts, question=question))
-        if sub_beat is None and fmt == 'subscribe' and any(clean(t) in SUBSCRIBE for t in beats[beat]['text'].split()):
+        if sub_beat is None and subscribes and any(clean(t) in SUBSCRIBE for t in beats[beat]['text'].split()):
             sub_beat = beat
         for i, w in enumerate(local):
             frame = int(math.floor(w['start_s'] * 30 + .5))
@@ -53,7 +54,7 @@ def build_faktacuil_scene(script: dict, shots: list[dict], entries: list[dict], 
                 cues['like'] = dict(kind='like', word=w['text'], **{'from': frame})
                 begin = id_like_begin(texts, i)
                 like_begin = start if question else max(start, int(math.floor(local[begin]['start_s'] * 30 + .5)))
-            if fmt == 'subscribe' and 'subscribe' not in cues and clean(w['text']) in SUBSCRIBE:
+            if subscribes and 'subscribe' not in cues and clean(w['text']) in SUBSCRIBE:
                 cues['subscribe'] = dict(kind='subscribe', word=w['text'], **{'from': frame})
     if like_begin is None:  # alignment kosong: mulai dari shot pertama beat yang nyebut ajakan like
         like_beat = next((b for b in allowed if id_like_positions(beats[b]['text'].split(), question=question)), None)
@@ -62,7 +63,7 @@ def build_faktacuil_scene(script: dict, shots: list[dict], entries: list[dict], 
     if like_begin is None:
         return None
     sub_from = None
-    if fmt == 'subscribe':
+    if subscribes:
         if 'subscribe' in cues:
             sub_from = max(start, cues['subscribe']['from'])
         elif sub_beat is not None:

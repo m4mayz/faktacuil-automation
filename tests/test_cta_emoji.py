@@ -131,7 +131,7 @@ def test_yt_like_table_matches_like_emoji_allowlist():
     assert all(name.startswith("animated_like_") and "_dark_v" in name for name in YT_LIKE_LOTTIE.values())
 
 
-@pytest.mark.parametrize("fmt", ["emoji", "emoji_question"])
+@pytest.mark.parametrize("fmt", ["emoji", "emoji_question", "emoji_subscribe"])
 def test_prepare_cta_like_copies_youtube_lottie(tmp_path, fmt):
     name = "animated_like_basketball_dark_v2.json"
     client, hits = yt_client(name)
