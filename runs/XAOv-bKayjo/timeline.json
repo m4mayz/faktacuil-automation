@@ -1,0 +1,553 @@
+{
+  "fps": 60,
+  "width": 1080,
+  "height": 1920,
+  "durationInFrames": 1180,
+  "audio": "voice.mp3",
+  "photoZoom": 1.08,
+  "shots": [
+    {
+      "src": "clips/shot_01.mp4",
+      "kind": "video",
+      "layout": "full",
+      "from": 0,
+      "durationInFrames": 112
+    },
+    {
+      "src": "clips/shot_02.mp4",
+      "kind": "video",
+      "layout": "full",
+      "from": 112,
+      "durationInFrames": 98
+    },
+    {
+      "src": "clips/shot_03.mp4",
+      "kind": "video",
+      "layout": "full",
+      "from": 210,
+      "durationInFrames": 164
+    },
+    {
+      "src": "clips/shot_04.mp4",
+      "kind": "video",
+      "layout": "full",
+      "from": 374,
+      "durationInFrames": 120
+    },
+    {
+      "src": "clips/shot_05.mp4",
+      "kind": "video",
+      "layout": "full",
+      "from": 494,
+      "durationInFrames": 126
+    },
+    {
+      "src": "clips/shot_06.mp4",
+      "kind": "video",
+      "layout": "full",
+      "from": 620,
+      "durationInFrames": 62
+    },
+    {
+      "src": "clips/shot_07.mp4",
+      "kind": "video",
+      "layout": "full",
+      "from": 682,
+      "durationInFrames": 110
+    },
+    {
+      "src": "clips/shot_08.mp4",
+      "kind": "video",
+      "layout": "full",
+      "from": 792,
+      "durationInFrames": 60
+    },
+    {
+      "src": "clips/shot_09.mp4",
+      "kind": "video",
+      "layout": "full",
+      "from": 852,
+      "durationInFrames": 104
+    },
+    {
+      "src": "clips/shot_10.mp4",
+      "kind": "video",
+      "layout": "full",
+      "from": 956,
+      "durationInFrames": 146
+    },
+    {
+      "src": "clips/shot_11.mp4",
+      "kind": "video",
+      "layout": "full",
+      "from": 1102,
+      "durationInFrames": 78
+    }
+  ],
+  "captions": [
+    {
+      "text": "ORANG",
+      "from": 4,
+      "durationInFrames": 16,
+      "color": "#ffffff"
+    },
+    {
+      "text": "INI",
+      "from": 20,
+      "durationInFrames": 14,
+      "color": "#ffffff"
+    },
+    {
+      "text": "NEKAT",
+      "from": 34,
+      "durationInFrames": 34,
+      "color": "#ffffff"
+    },
+    {
+      "text": "BERTARUH",
+      "from": 68,
+      "durationInFrames": 26,
+      "color": "#ffffff"
+    },
+    {
+      "text": "NYAWA",
+      "from": 94,
+      "durationInFrames": 18,
+      "color": "#FFC53D"
+    },
+    {
+      "text": "CUMA",
+      "from": 112,
+      "durationInFrames": 18,
+      "color": "#ffffff"
+    },
+    {
+      "text": "BUAT",
+      "from": 130,
+      "durationInFrames": 18,
+      "color": "#ffffff"
+    },
+    {
+      "text": "MANGGANG",
+      "from": 148,
+      "durationInFrames": 16,
+      "color": "#ffffff"
+    },
+    {
+      "text": "ROTI",
+      "from": 164,
+      "durationInFrames": 46,
+      "color": "#ffffff"
+    },
+    {
+      "text": "DI",
+      "from": 210,
+      "durationInFrames": 8,
+      "color": "#ffffff"
+    },
+    {
+      "text": "ARMENIA",
+      "from": 218,
+      "durationInFrames": 46,
+      "color": "#ffffff"
+    },
+    {
+      "text": "ORANG",
+      "from": 264,
+      "durationInFrames": 10,
+      "color": "#ffffff"
+    },
+    {
+      "text": "NYEBUT",
+      "from": 274,
+      "durationInFrames": 12,
+      "color": "#ffffff"
+    },
+    {
+      "text": "ROTI",
+      "from": 286,
+      "durationInFrames": 20,
+      "color": "#ffffff"
+    },
+    {
+      "text": "INI",
+      "from": 306,
+      "durationInFrames": 10,
+      "color": "#ffffff"
+    },
+    {
+      "text": "LAVASH",
+      "from": 316,
+      "durationInFrames": 58,
+      "color": "#FFC53D"
+    },
+    {
+      "text": "CARA",
+      "from": 374,
+      "durationInFrames": 6,
+      "color": "#ffffff"
+    },
+    {
+      "text": "MASAKNYA",
+      "from": 380,
+      "durationInFrames": 44,
+      "color": "#ffffff"
+    },
+    {
+      "text": "ORANG",
+      "from": 424,
+      "durationInFrames": 8,
+      "color": "#ffffff"
+    },
+    {
+      "text": "HARUS",
+      "from": 432,
+      "durationInFrames": 16,
+      "color": "#ffffff"
+    },
+    {
+      "text": "MASUK",
+      "from": 448,
+      "durationInFrames": 16,
+      "color": "#ffffff"
+    },
+    {
+      "text": "LANGSUNG",
+      "from": 464,
+      "durationInFrames": 30,
+      "color": "#ffffff"
+    },
+    {
+      "text": "KE",
+      "from": 494,
+      "durationInFrames": 14,
+      "color": "#ffffff"
+    },
+    {
+      "text": "TUNGKU",
+      "from": 508,
+      "durationInFrames": 12,
+      "color": "#ffffff"
+    },
+    {
+      "text": "YANG",
+      "from": 520,
+      "durationInFrames": 10,
+      "color": "#ffffff"
+    },
+    {
+      "text": "PENUH",
+      "from": 530,
+      "durationInFrames": 28,
+      "color": "#ffffff"
+    },
+    {
+      "text": "SAMA",
+      "from": 558,
+      "durationInFrames": 10,
+      "color": "#ffffff"
+    },
+    {
+      "text": "BARA",
+      "from": 568,
+      "durationInFrames": 14,
+      "color": "#FFC53D"
+    },
+    {
+      "text": "API",
+      "from": 582,
+      "durationInFrames": 38,
+      "color": "#ffffff"
+    },
+    {
+      "text": "TERUS",
+      "from": 620,
+      "durationInFrames": 6,
+      "color": "#ffffff"
+    },
+    {
+      "text": "NEMPELIN",
+      "from": 626,
+      "durationInFrames": 28,
+      "color": "#ffffff"
+    },
+    {
+      "text": "ADONANNYA",
+      "from": 654,
+      "durationInFrames": 28,
+      "color": "#ffffff"
+    },
+    {
+      "text": "KE",
+      "from": 682,
+      "durationInFrames": 12,
+      "color": "#ffffff"
+    },
+    {
+      "text": "DINDING",
+      "from": 694,
+      "durationInFrames": 10,
+      "color": "#ffffff"
+    },
+    {
+      "text": "TUNGKU",
+      "from": 704,
+      "durationInFrames": 20,
+      "color": "#ffffff"
+    },
+    {
+      "text": "YANG",
+      "from": 724,
+      "durationInFrames": 10,
+      "color": "#ffffff"
+    },
+    {
+      "text": "PANAS",
+      "from": 734,
+      "durationInFrames": 34,
+      "color": "#FFC53D"
+    },
+    {
+      "text": "BANGET",
+      "from": 768,
+      "durationInFrames": 28,
+      "color": "#ffffff"
+    },
+    {
+      "text": "SALAH",
+      "from": 796,
+      "durationInFrames": 10,
+      "color": "#ffffff"
+    },
+    {
+      "text": "SEDIKIT",
+      "from": 806,
+      "durationInFrames": 20,
+      "color": "#ffffff"
+    },
+    {
+      "text": "AJA",
+      "from": 826,
+      "durationInFrames": 30,
+      "color": "#ffffff"
+    },
+    {
+      "text": "DIA",
+      "from": 856,
+      "durationInFrames": 8,
+      "color": "#ffffff"
+    },
+    {
+      "text": "BISA",
+      "from": 864,
+      "durationInFrames": 10,
+      "color": "#ffffff"
+    },
+    {
+      "text": "IKUT",
+      "from": 874,
+      "durationInFrames": 16,
+      "color": "#ffffff"
+    },
+    {
+      "text": "KEPANGGANG",
+      "from": 890,
+      "durationInFrames": 30,
+      "color": "#FFC53D"
+    },
+    {
+      "text": "HIDUP-HIDUP",
+      "from": 920,
+      "durationInFrames": 36,
+      "color": "#ffffff"
+    },
+    {
+      "text": "COBA",
+      "from": 956,
+      "durationInFrames": 8,
+      "color": "#ffffff"
+    },
+    {
+      "text": "TEKAN",
+      "from": 964,
+      "durationInFrames": 12,
+      "color": "#ffffff"
+    },
+    {
+      "text": "LIKE",
+      "from": 976,
+      "durationInFrames": 30,
+      "color": "#ffffff"
+    },
+    {
+      "text": "NANTI",
+      "from": 1006,
+      "durationInFrames": 16,
+      "color": "#ffffff"
+    },
+    {
+      "text": "MUNCUL",
+      "from": 1022,
+      "durationInFrames": 14,
+      "color": "#ffffff"
+    },
+    {
+      "text": "SENDOK",
+      "from": 1036,
+      "durationInFrames": 20,
+      "color": "#ffffff"
+    },
+    {
+      "text": "DAN",
+      "from": 1056,
+      "durationInFrames": 10,
+      "color": "#ffffff"
+    },
+    {
+      "text": "GARPU",
+      "from": 1066,
+      "durationInFrames": 40,
+      "color": "#ffffff"
+    },
+    {
+      "text": "SUBSCRIBE",
+      "from": 1106,
+      "durationInFrames": 14,
+      "color": "#ffffff"
+    },
+    {
+      "text": "KALAU",
+      "from": 1120,
+      "durationInFrames": 20,
+      "color": "#ffffff"
+    },
+    {
+      "text": "BERHASIL",
+      "from": 1140,
+      "durationInFrames": 38,
+      "color": "#ffffff"
+    }
+  ],
+  "overlays": [
+    {
+      "type": "arrow",
+      "color": "#ff2a2a",
+      "from": 12,
+      "durationInFrames": 70,
+      "keyframes": [
+        {
+          "frame": 18,
+          "x": 754,
+          "y": 310,
+          "w": 223,
+          "h": 172
+        },
+        {
+          "frame": 78,
+          "x": 803,
+          "y": 226,
+          "w": 238,
+          "h": 179
+        }
+      ]
+    }
+  ],
+  "bgm": [
+    {
+      "src": "audio/bgm/luigi-boccherini-minuetto.m4a",
+      "from": 0,
+      "durationInFrames": 1180,
+      "volume": 0.14393,
+      "fadeOutFrames": 60
+    }
+  ],
+  "sfx": [
+    {
+      "src": "audio/sfx/awkward-moment.mp3",
+      "from": 0,
+      "volume": 0.8
+    },
+    {
+      "src": "audio/sfx/quick-ting.mp3",
+      "from": 12,
+      "volume": 0.35
+    },
+    {
+      "src": "audio/sfx/mouse-click-by-ek6_VR0O6PL.mp3",
+      "from": 204,
+      "volume": 0.4
+    },
+    {
+      "src": "audio/sfx/roblox-death-sound_1.mp3",
+      "from": 870,
+      "volume": 0.5
+    },
+    {
+      "src": "audio/sfx/mouse-click-by-ek6_VR0O6PL.mp3",
+      "from": 950,
+      "volume": 0.4
+    },
+    {
+      "src": "audio/sfx/like-pop.mp3",
+      "from": 976,
+      "volume": 0.7
+    },
+    {
+      "src": "audio/sfx/mouse-click-by-ek6_VR0O6PL.mp3",
+      "from": 1124,
+      "volume": 0.8
+    }
+  ],
+  "intro": {
+    "durationInFrames": 14
+  },
+  "ctaScene": {
+    "style": "faktacuil",
+    "format": "emoji_subscribe",
+    "durationInFrames": 224,
+    "stages": [
+      {
+        "kind": "like",
+        "durationInFrames": 150,
+        "timing": "word",
+        "from": 956,
+        "triggerAt": 20
+      },
+      {
+        "kind": "subscribe",
+        "durationInFrames": 74,
+        "timing": "word",
+        "from": 1106,
+        "triggerAt": 0
+      }
+    ],
+    "cues": [
+      {
+        "kind": "like",
+        "word": "like,",
+        "from": 976
+      },
+      {
+        "kind": "subscribe",
+        "word": "subscribe",
+        "from": 1106
+      }
+    ],
+    "from": 956,
+    "emoji": "🍴",
+    "likeSrc": "emoji/animated_like_cooking_dark_v2.json"
+  },
+  "cutTransitions": [
+    {
+      "type": "crossZoom",
+      "from": 210,
+      "durationInFrames": 30
+    },
+    {
+      "type": "blurSlide",
+      "from": 956,
+      "durationInFrames": 30
+    }
+  ],
+  "captionStyle": "faktacuil"
+}
