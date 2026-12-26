@@ -9,7 +9,7 @@ from pathlib import Path
 from faktacuil.errors import PipelineError
 from faktacuil.store import tmp_path_for
 
-FORMAT = "bv*[height<=1080][ext=mp4]+ba[ext=m4a]/b[height<=1080][ext=mp4]/bv*[height<=1080]+ba/b"
+FORMAT = "bv*+ba/b"
 TIMEOUT_S = 600
 
 
@@ -20,7 +20,7 @@ def youtube_url(video_id: str) -> str:
 def ytdlp_command(url: str, dest: Path) -> list[str]:
     return [
         sys.executable, "-m", "yt_dlp", "--no-playlist", "--quiet", "--no-warnings", "--no-progress",
-        "-f", FORMAT, "--merge-output-format", "mp4", "-o", str(dest), url,
+        "-f", FORMAT, "-S", "res,br", "--merge-output-format", "mp4", "-o", str(dest), url,
     ]
 
 
