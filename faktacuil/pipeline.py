@@ -33,7 +33,7 @@ from faktacuil.steps.source import (
     youtube_transcript_id,
 )
 from faktacuil.steps.timeline import run_timeline
-from faktacuil.steps.tts import TTSProvider, run_tts
+from faktacuil.steps.tts import VOICE_TARGET_LUFS, TTSProvider, run_tts
 from faktacuil.store import RunPaths, read_json, write_json_atomic
 from faktacuil.text import script_text, text_hash
 
@@ -410,7 +410,8 @@ def _run_step(step: str, paths: RunPaths, settings: Settings, deps: Deps, log: C
                    prefer_id=prefer_id)
     elif step == "tts":
         run_tts(paths, read_json(paths.script_json), deps.tts(), log=log,
-                max_gap_s=settings.faktacuil_max_gap_s, voice_speed=settings.video_speed)
+                max_gap_s=settings.faktacuil_max_gap_s, voice_speed=settings.video_speed,
+                target_lufs=VOICE_TARGET_LUFS)
     elif step == "plan":
         deps.plan(paths, log)
     elif step == "fetch":

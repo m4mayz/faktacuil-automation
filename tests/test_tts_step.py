@@ -400,3 +400,33 @@ def test_wav_retry_does_not_speed_up_twice(tmp_path, sine_wav, monkeypatch):
     assert second["alignment"] == first["alignment"]
     assert second["voice_speed"] == 1.5
     assert abs(audio_duration(paths.voice_mp3) - 2.0) < .1
+
+
+@pytest.mark.parametrize("audio_format", ["mp3", "wav"])
+@pytest.mark.parametrize("change_db", [-8, 12])
+@pytest.mark.parametrize("speed", [1.0, 1.1])
+def test_voice_loudness_is_matched_to_target(tmp_path, sine_mp3, audio_format, change_db, speed):
+    import subprocess
+
+    from faktacuil.audio import audio_levels
+
+    source = tmp_path / f"source.{audio_format}"
+    subprocess.run(["ffmpeg", "-v", "error", "-i", str(sine_mp3), "-af", f"volume={change_db}dB", str(source)], check=True)
+    root = tmp_path / "run"
+    root.mkdir()
+    paths = RunPaths(root)
+    tts = FakeTTS(source.read_bytes())
+    tts.audio_format = audio_format
+    data = run_tts(paths, SCRIPT, tts, log=lambda _: None, voice_speed=speed, target_lufs=-19.5)
+    assert audio_levels(paths.voice_mp3, 2.5)[0] == pytest.approx(-19.5, abs=.5)
+    assert data["duration_s"] == pytest.approx(3.0 / speed, abs=.1)
+    expected = ["tts.json", "voice.mp3"] + (["voice.wav"] if audio_format == "wav" else [])
+    assert sorted(p.name for p in root.iterdir()) == expected
+
+
+def test_voice_loudness_keeps_silent_audio(tmp_path, long_mp3):
+    paths = RunPaths(tmp_path)
+    logs: list[str] = []
+    run_tts(paths, SCRIPT, FakeTTS(long_mp3.read_bytes()), log=logs.append, target_lufs=-19.5)
+    assert paths.voice_mp3.read_bytes() == long_mp3.read_bytes()
+    assert any("volume narasi nggak kebaca" in line for line in logs)

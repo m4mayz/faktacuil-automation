@@ -871,3 +871,10 @@ Keputusan penting project mayzfact-automation. Detail teknis Fase 1 ada di [`doc
 - Akmal (2026-12-26) minta CTA like + subscribe di akhir video, pakai animasi like YouTube yang udah ada. Stiker buatan sendiri nggak perlu lagi buat CTA baru.
 - Format `emoji_subscribe`: 1–2 beat terakhir, ajakan like lalu `subscribe`. Emoji ikut `YT_LIKE_EMOJI`; ikonnya tahan sampai video habis, tombol Subscribe muncul di posisi tombol like.
 - `lucky`/`subscribe` (CTA tengah) dan stikernya nggak dihapus karena masih dipakai run lama.
+
+## D-090: Volume narasi disamain otomatis, BGM selalu di bawahnya, download resolusi tertinggi
+
+- Akmal (2026-12-26): suara narasi yang pelan harus otomatis setara volume biasanya, dan BGM nggak boleh lebih tinggi dari narasi.
+- Step tts ngukur narasi setelah potong jeda + speed, lalu nyamain ke -19,5 LUFS (rata-rata 8 video sebelumnya). Naik maksimal 15 dB, puncak ditahan limiter di -1 dBFS. Selisih di bawah 0,5 dB dibiarkan. Run yang `voice.mp3`-nya udah ada nggak diubah.
+- BGM tetap disamain ke Bully 6%, tapi sekarang minimal 4 dB di bawah narasi. Rude Boy (+8 dB, permintaan lama) jaraknya 4,5 dB, jadi volumenya nggak berubah.
+- Download yt-dlp ambil resolusi tertinggi, lalu bitrate tertinggi, tanpa batas 1080p. File lama di `cache/manual` nggak di-download ulang.

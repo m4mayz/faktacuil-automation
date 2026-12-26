@@ -375,6 +375,18 @@ def test_pipeline_speeds_up_voice_in_tts_step(world):
     assert tts["voice_speed"] == pytest.approx(1.1)
 
 
+def test_pipeline_levels_voice(world, monkeypatch):
+    from faktacuil.steps.tts import VOICE_TARGET_LUFS
+
+    seen = {}
+    real = pipeline.run_tts
+    monkeypatch.setattr(pipeline, "run_tts", lambda *a, **kw: seen.update(kw) or real(*a, **kw))
+    write_faktacuil_run(RunPaths(world.runs / VIDEO_ID))
+    settings = Settings(elevenlabs_api_keys=("k",), faktacuil_tts_provider="elevenlabs", faktacuil_elevenlabs_voice_id="V")
+    run_pipeline(VIDEO_ID, settings=settings, deps=world.deps, runs_dir=world.runs, no_render=True, **QUIET)
+    assert seen["target_lufs"] == VOICE_TARGET_LUFS
+
+
 def _capture_fps(world, monkeypatch, **kwargs):
     seen = []
 

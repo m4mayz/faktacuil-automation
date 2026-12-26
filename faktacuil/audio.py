@@ -25,6 +25,7 @@ FAKTACUIL_BGM_REFERENCE = "bully-main-theme.m4a"
 FAKTACUIL_BGM_VOLUME = 0.06
 FAKTACUIL_BGM_MAX_BOOST_DB = 12
 FAKTACUIL_BGM_PEAK_CEILING_DB = -12
+FAKTACUIL_BGM_MIN_GAP_DB = 4  # jarak minimal BGM di bawah narasi; Rude Boy yang sengaja dikencengin 4,5 dB
 FAKTACUIL_BGM_TRACK_BOOST_DB = {"rude-boy-white-cherry-late-night-melancholy.m4a": 8}
 MYINSTANTS = "https://www.myinstants.com/media/sounds/"
 SFX_DEFAULTS = {
@@ -90,7 +91,8 @@ def load_faktacuil_bgm_choice(paths: RunPaths) -> str | None:
     return track if isinstance(track, str) and track else None
 
 
-def _bgm_levels(song: Path, duration_s: float) -> tuple[float, float]:
+def audio_levels(song: Path, duration_s: float) -> tuple[float, float]:
+    """(loudness LUFS, peak dBFS) dari `duration_s` detik pertama; file yang lebih pendek diulang."""
     result = subprocess.run([
         "ffmpeg", "-hide_banner", "-nostdin", "-stream_loop", "-1", "-t", str(duration_s), "-i", str(song),
         "-vn", "-map", "0:a:0", "-af", "ebur128=peak=true:framelog=verbose", "-f", "null", "-",
@@ -104,7 +106,26 @@ def _bgm_levels(song: Path, duration_s: float) -> tuple[float, float]:
     return float(loudness[1]), float(peak[1])
 
 
-def faktacuil_bgm_volume(song: Path, reference: Path, duration_s: float, log: Callable[[str], None] = print) -> float:
+def faktacuil_bgm_volume(song: Path, reference: Path, duration_s: float, log: Callable[[str], None] = print, *,
+                         voice: Path | None = None) -> float:
+    """Volume BGM setara Bully, lalu diturunin kalau jaraknya ke narasi kurang dari FAKTACUIL_BGM_MIN_GAP_DB."""
+    volume = _bully_matched_volume(song, reference, duration_s, log)
+    if voice is None:
+        return volume
+    try:
+        song_loudness, _ = audio_levels(song, duration_s)
+        voice_loudness, _ = audio_levels(voice, duration_s)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        log("[timeline] Jarak BGM ke narasi nggak kebaca, volume BGM nggak dibatasi")
+        return volume
+    limit = round(10 ** ((voice_loudness - FAKTACUIL_BGM_MIN_GAP_DB - song_loudness) / 20), 5)
+    if volume <= limit:
+        return volume
+    log(f"[timeline] BGM diturunin {volume:.1%} -> {limit:.1%} biar tetap di bawah narasi ({voice_loudness:.1f} LUFS)")
+    return limit
+
+
+def _bully_matched_volume(song: Path, reference: Path, duration_s: float, log: Callable[[str], None]) -> float:
     if song == reference:
         return FAKTACUIL_BGM_VOLUME
     base_db = 20 * math.log10(FAKTACUIL_BGM_VOLUME) + FAKTACUIL_BGM_TRACK_BOOST_DB.get(song.name, 0)
@@ -115,8 +136,8 @@ def faktacuil_bgm_volume(song: Path, reference: Path, duration_s: float, log: Ca
         log(f"[timeline] Referensi BGM Bully nggak ada, pakai volume {fallback:.1%}")
         return fallback
     try:
-        ref_loudness, _ = _bgm_levels(reference, duration_s)
-        loudness, peak = _bgm_levels(song, duration_s)
+        ref_loudness, _ = audio_levels(reference, duration_s)
+        loudness, peak = audio_levels(song, duration_s)
     except (OSError, ValueError, subprocess.SubprocessError):
         log(f"[timeline] Loudness BGM {song.name} nggak kebaca, pakai volume {fallback:.1%}")
         return fallback
@@ -150,7 +171,8 @@ def faktacuil_bgm_preview_volume(paths: RunPaths, *, bgm_dir: Path = BGM_DIR,
     if song is None:
         return 0.0
     duration = read_json(paths.tts_json).get("duration_s", 30.0) if paths.tts_json.exists() else 30.0
-    return faktacuil_bgm_volume(song, faktacuil_bgm_dir / FAKTACUIL_BGM_REFERENCE, float(duration), lambda _: None)
+    return faktacuil_bgm_volume(song, faktacuil_bgm_dir / FAKTACUIL_BGM_REFERENCE, float(duration), lambda _: None,
+                                voice=paths.voice_mp3 if paths.voice_mp3.exists() else None)
 
 
 MAIN_BGM = "main.mp3"  # cadangan kalau lagu FaktaCuil lokal belum ada
@@ -171,7 +193,8 @@ def prepare_audio(
         out["bgm_main"] = _copy(song, paths.root / "audio" / "bgm", paths)
         if duration_s is not None:
             out["bgm_volume"] = faktacuil_bgm_volume(song, faktacuil_bgm_dir / FAKTACUIL_BGM_REFERENCE,
-                                                     duration_s, log)
+                                                     duration_s, log,
+                                                     voice=paths.voice_mp3 if paths.voice_mp3.exists() else None)
     write_json_atomic(paths.root / "audio.json", {"bgm": None, "bgm_main": song.name if song else None})
     for event, path in ensure_sfx(sfx_dir, client, load_sfx_map(sfx_dir, log), log).items():
         out["sfx"][event] = _copy(path, paths.root / "audio" / "sfx", paths)

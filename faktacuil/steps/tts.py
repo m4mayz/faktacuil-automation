@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import os
+import subprocess
 from pathlib import Path
 from typing import Callable, Protocol
 
+from faktacuil.audio import audio_levels
 from faktacuil.errors import PipelineError
 from faktacuil.ffmpeg import _run, audio_duration
 from faktacuil.store import (
@@ -16,6 +18,10 @@ from faktacuil.store import (
     write_json_atomic,
 )
 from faktacuil.text import script_text, text_hash
+
+
+VOICE_TARGET_LUFS = -19.5  # rata-rata narasi 8 video FaktaCuil sebelum 2026-12-26
+VOICE_MAX_BOOST_DB = 15  # di atas ini noise rekaman ikut kencang
 
 
 class TTSProvider(Protocol):
@@ -34,6 +40,7 @@ def run_tts(
     measure: Callable[[Path], float] = audio_duration,
     max_gap_s: float = 0.0,
     voice_speed: float = 1.0,
+    target_lufs: float | None = None,
 ) -> dict:
     text = script_text(script["beats"])
     bind_run = getattr(tts, "bind_run", None)  # provider manual baca file upload dari folder run
@@ -102,6 +109,11 @@ def run_tts(
             # Ditulis ke file lain: audio incoming tetap mentah, jadi retry nggak mempercepat dua kali.
             voice_out = paths.root / f"voice.sped.{audio_format}"
             alignment = _apply_voice_speed(incoming, voice_out, alignment, voice_speed, log)
+        if target_lufs is not None:
+            leveled = tmp_path_for(voice_out)
+            if _apply_voice_loudness(voice_out, leveled, target_lufs, measure(voice_out), log):
+                voice_out = paths.root / f"voice.sped.{audio_format}"
+                os.replace(leveled, voice_out)
     data = {
         "provider": provider,
         "text_sha256": text_hash(text),
@@ -148,6 +160,25 @@ def _apply_voice_speed(src: Path, dest: Path, alignment: dict, speed: float,
         if isinstance(times, list):
             scaled[key] = [round(float(t) / speed, 6) for t in times]
     return scaled
+
+
+def _apply_voice_loudness(src: Path, dest: Path, target_lufs: float, duration_s: float,
+                          log: Callable[[str], None]) -> bool:
+    """Samain volume narasi antar video. False = audio dibiarkan (udah pas atau nggak kebaca)."""
+    try:
+        loudness, _ = audio_levels(src, duration_s)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        log("[tts] volume narasi nggak kebaca, dibiarkan apa adanya")
+        return False
+    gain = min(target_lufs - loudness, VOICE_MAX_BOOST_DB)
+    if abs(gain) < 0.5:
+        return False
+    codec = ["-c:a", "libmp3lame", "-b:a", "192k"] if dest.suffix.lower() == ".mp3" else []
+    # Limiter nahan puncak di -1 dBFS supaya suara yang dinaikin nggak pecah.
+    _run(["ffmpeg", "-y", "-v", "error", "-i", str(src), "-af",
+          f"volume={gain:.2f}dB,alimiter=limit=0.89:level=disabled", *codec, str(dest)], "tts")
+    log(f"[tts] volume narasi disamain: {loudness:.1f} -> {loudness + gain:.1f} LUFS ({gain:+.1f} dB)")
+    return True
 
 
 def _apply_pause_rule(incoming: Path, alignment: dict, max_gap_s: float,

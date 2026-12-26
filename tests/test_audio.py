@@ -224,11 +224,36 @@ def test_faktacuil_late_night_gets_extra_gain_without_affecting_other_tracks(tmp
     late_night = tmp_path / "rude-boy-white-cherry-late-night-melancholy.m4a"
     other = tmp_path / "other.m4a"
     log = lambda _: None
-    monkeypatch.setattr("faktacuil.audio._bgm_levels", lambda *_: (-10.0, 0.0))
+    monkeypatch.setattr("faktacuil.audio.audio_levels", lambda *_: (-10.0, 0.0))
     assert faktacuil_bgm_volume(late_night, reference, 25, log) == pytest.approx(0.15071)
     assert faktacuil_bgm_volume(other, reference, 25, log) == 0.06
     assert faktacuil_bgm_volume(reference, reference, 25, log) == 0.06
     assert faktacuil_bgm_volume(late_night, tmp_path / "missing.m4a", 25, log) == pytest.approx(0.15071)
+
+
+@pytest.mark.parametrize("name", ["bully-main-theme.m4a", "rude-boy-white-cherry-late-night-melancholy.m4a", "other.m4a"])
+@pytest.mark.parametrize("voice_lufs", [-19.5, -30.0, -45.0])
+def test_faktacuil_bgm_always_stays_below_voice(tmp_path, monkeypatch, name, voice_lufs):
+    reference = tmp_path / "bully-main-theme.m4a"
+    reference.touch()
+    voice = tmp_path / "voice.mp3"
+    log = lambda _: None
+    monkeypatch.setattr("faktacuil.audio.audio_levels", lambda path, _: (voice_lufs if path == voice else -7.6, -1.0))
+    normal = faktacuil_bgm_volume(tmp_path / name, reference, 25, log)
+    volume = faktacuil_bgm_volume(tmp_path / name, reference, 25, log, voice=voice)
+    assert -7.6 + 20 * math.log10(volume) <= voice_lufs - 4 + .01
+    if voice_lufs == -19.5:
+        assert volume == normal
+
+
+def test_prepare_audio_lowers_bgm_for_quiet_voice(tmp_path, monkeypatch):
+    voice = tmp_path / "run" / "voice.mp3"
+    voice.parent.mkdir()
+    voice.touch()
+    monkeypatch.setattr("faktacuil.audio.audio_levels", lambda path, _: (-40.0 if path == voice else -7.6, -1.0))
+    out, _, logs = fk_audio(tmp_path, {"bully-main-theme.m4a": b"bully"}, duration_s=20)
+    assert -7.6 + 20 * math.log10(out["bgm_volume"]) == pytest.approx(-44, abs=.05)
+    assert any("BGM diturunin" in line for line in logs)
 
 
 def test_faktacuil_bgm_ignores_non_audio_files(tmp_path):
