@@ -61,7 +61,7 @@ def test_manual_without_upload_writes_request_and_waits(tmp_path):
     tts = ManualTTS(transcribe=lambda path: pytest.fail("ASR jangan jalan tanpa upload"))
     with pytest.raises(AwaitingInput, match="tts-request.txt"):
         run_tts(paths, SCRIPT, tts, log=lambda _: None)
-    assert (tmp_path / "tts-request.txt").read_text(encoding="utf-8") == TEXT
+    assert (tmp_path / "tts-request.txt").read_text(encoding="utf-8") == f"[cheerful, energetic] {TEXT}"
     assert not paths.voice_mp3.exists() and not paths.tts_json.exists()
 
 

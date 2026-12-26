@@ -878,3 +878,19 @@ Keputusan penting project mayzfact-automation. Detail teknis Fase 1 ada di [`doc
 - Step tts ngukur narasi setelah potong jeda + speed, lalu nyamain ke -19,5 LUFS (rata-rata 8 video sebelumnya). Naik maksimal 15 dB, puncak ditahan limiter di -1 dBFS. Selisih di bawah 0,5 dB dibiarkan. Run yang `voice.mp3`-nya udah ada nggak diubah.
 - BGM tetap disamain ke Bully 6%, tapi sekarang minimal 4 dB di bawah narasi. Rude Boy (+8 dB, permintaan lama) jaraknya 4,5 dB, jadi volumenya nggak berubah.
 - Download yt-dlp ambil resolusi tertinggi, lalu bitrate tertinggi, tanpa batas 1080p. File lama di `cache/manual` nggak di-download ulang.
+
+## D-091: CTA default `emoji_subscribe`
+
+- Akmal (2026-12-26): CTA default naskah baru jadi like + subscribe di akhir (`emoji_subscribe`, D-089), termasuk kalau CTA di source formatnya beda.
+- Format lain, kuis, atau tanpa CTA cuma kalau Akmal minta. `cta_scene` tetap opsional di kode, jadi run lama nggak berubah.
+- Deskripsi YouTube `emoji_subscribe` ikut template tema emoji (D-081), sama kayak `emoji`/`emoji_question`.
+
+## D-092: Tag `[cheerful, energetic]` di teks suara manual
+
+- Akmal (2026-12-26): mulai naskah berikutnya, teks buat di-paste ke ElevenLabs diawali `[cheerful, energetic]`. Voice pilihannya sekarang Finn (`zmTMXWr9TzPTCLvo0Uqr`), menggantikan Rafiq.
+- Tag cuma ditambahin ke `tts-request.txt` (provider `manual`). `script.json`, caption, dan pencocokan Whisper tetap pakai naskah tanpa tag. Jalur API ElevenLabs nggak berubah.
+
+## D-093: Hook judul FaktaCuil yang singkat
+
+- Akmal (2026-12-26): inti judul Shorts adalah **hook** yang bikin orang ingin lanjut nonton, bukan ringkasan atau sekadar judul pendek. Target maksimal 40 karakter termasuk satu emoji penutup; 100 karakter adalah batas teknis YouTube.
+- Objek atau aksi spesifik boleh dipakai untuk menguatkan hook, bukan rumus wajib. Akmal memilih `Orang Ini Masuk Tungku demi Roti‼️` karena hook-nya pas. Judul video terjadwal diubah tanpa mengubah jadwal atau metadata lain.

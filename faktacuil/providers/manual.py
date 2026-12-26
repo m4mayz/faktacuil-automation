@@ -15,6 +15,8 @@ from faktacuil.store import RunPaths, write_bytes_atomic
 UPLOAD_EXTS = (".mp3", ".wav", ".m4a")
 UPLOAD_STEM = "voice.upload"
 REQUEST_FILE = "tts-request.txt"
+# Cuma buat teks paste: kalau masuk naskah, tag ikut ke caption dan pencocokan kata.
+REQUEST_TAG = "[cheerful, energetic]"
 
 
 def find_uploads(root: Path) -> list[Path]:
@@ -49,7 +51,7 @@ class ManualTTS:
         if self._root is None:
             raise PipelineError("tts", "Provider manual belum tahu folder run-nya.")
         root, video_id = self._root, self._root.name
-        write_bytes_atomic(root / REQUEST_FILE, text.encode("utf-8"))
+        write_bytes_atomic(root / REQUEST_FILE, f"{REQUEST_TAG} {text}".encode("utf-8"))
         if not self._uploads:
             raise AwaitingInput("tts", f"Nunggu suara. Paste isi runs/{video_id}/{REQUEST_FILE} ke web ElevenLabs, "
                                        f"generate, terus upload lewat `faktacuil brief {video_id}` (atau taruh file di "

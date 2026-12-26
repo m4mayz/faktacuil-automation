@@ -11,7 +11,7 @@ Aturan D-081, disetujui Akmal. Berlaku untuk upload baru; jangan edit metadata v
 
 ## Deskripsi bergaya ShortTime
 
-Untuk CTA `emoji`/`emoji_question`, pakai satu baris frasa English yang menonjolkan tema animasi + emoji terkait, baris kosong, lalu hanya hashtag tema dari template. Jangan gabungkan blok hashtag format lama (`#faktaunik #faktamenarik`, hashtag topik isi video, atau blok shorts/fyp/viral); arahan gabungan sebelumnya dibatalkan Akmal. Hashtag seperti `#golfshorts` atau `#comedyshorts` yang memang ada di template tetap dipakai. Bukan ringkasan naskah yang ditempeli emoji atau ajakan like. Deskripsi boleh berbeda dari topik hanya untuk fallback comedy. Maksimal 5000 byte UTF-8, tanpa `<` atau `>`.
+Untuk CTA `emoji`/`emoji_question`/`emoji_subscribe`, pakai satu baris frasa English yang menonjolkan tema animasi + emoji terkait, baris kosong, lalu hanya hashtag tema dari template. Jangan gabungkan blok hashtag format lama (`#faktaunik #faktamenarik`, hashtag topik isi video, atau blok shorts/fyp/viral); arahan gabungan sebelumnya dibatalkan Akmal. Hashtag seperti `#golfshorts` atau `#comedyshorts` yang memang ada di template tetap dipakai. Bukan ringkasan naskah yang ditempeli emoji atau ajakan like. Deskripsi boleh berbeda dari topik hanya untuk fallback comedy. Maksimal 5000 byte UTF-8, tanpa `<` atau `>`.
 
 Template kerja berikut mencakup seluruh allowlist: 17 animasi like bertema yang file Lottie-nya dicek ada di `gstatic.com/youtube/img/lottie/custom_animated_like_icon/` (2026-12-14, D-085). Kolom Animasi YouTube adalah nama file tema itu; kata temanya (`learning`, `motorvehicle`, `americanfootball`, dan seterusnya) sudah ada di hashtag. Hoki 🏒 tidak ada animasinya, jadi topik hoki memakai fallback comedy. Kolom Hashtag adalah seluruh hashtag untuk deskripsi CTA emoji, tanpa tambahan blok lama. Variasi kata boleh selama tema dan target tetap cocok, kecuali template comedy yang sudah dikunci Akmal: pertahankan frasa dan hashtag pada tabel persis, jangan tulis ulang atau kembali menyalin ShortTime. Memakai 🐶/🐕 di teks deskripsi anjing tidak mengubah target CTA-nya: tetap 🐾.
 
@@ -39,8 +39,8 @@ Kalau tidak memakai CTA emoji (`lucky`, `subscribe`, kuis, atau tanpa CTA), desk
 
 ## Judul dan metadata lain
 
-- Judul Indonesia, Title Case, spesifik menyebut objek/aksi, maksimal 100 karakter termasuk emoji. Tulis sendiri, bukan copy source. Akhiri dengan satu dari `❓`, `‼️`, atau `⁉️`: `❓` untuk pertanyaan biasa; `‼️` untuk pernyataan/peringatan tegas; `⁉️` untuk pertanyaan heran/mengejutkan. Jangan tumpuk ketiganya, tambahkan emoji lain, hashtag, `<`, atau `>`.
-- Contoh: `Kenapa Kawat Kandang Ayam Dicat Hitam❓`, `Jangan Asal Makan Rumput Laut yang Terdampar di Pantai‼️`, `Kucing Punya Sembilan Nyawa⁉️`.
+- Judul harus jadi **hook** yang bikin orang ingin lanjut nonton, bukan sekadar ringkasan. **Target maksimal 40 karakter termasuk emoji** (D-093; batas teknis YouTube tetap 100). Tulis sendiri dalam bahasa Indonesia, Title Case (kata tugas seperti `demi` boleh huruf kecil), bukan copy source; detail objek/aksi dipakai kalau menguatkan hook. Akhiri dengan satu dari `❓`, `‼️`, atau `⁉️`: `❓` untuk pertanyaan biasa; `‼️` untuk pernyataan/peringatan tegas; `⁉️` untuk pertanyaan heran/mengejutkan. Jangan tumpuk ketiganya, tambahkan emoji lain, hashtag, `<`, atau `>`.
+- Contoh: `Kenapa Kawat Kandang Ayam Dicat Hitam❓`, `Orang Ini Masuk Tungku demi Roti‼️`, `Kucing Punya Sembilan Nyawa⁉️`.
 - `category_id`: `"24"` (Entertainment). Ini pilihan format channel dari Akmal, bukan klaim bahwa category memicu animasi.
 - `language`: `"id"`. Tags tetap bahasa Indonesia, relevan ke isi video dan frasa pencarian, total ≤450 karakter. Deskripsi English bukan alasan mengganti bahasa video atau tags ke English.
 - Keyword tren hanya yang relevan ke topik; boleh masuk tags/judul secara natural. Di deskripsi CTA emoji, jangan merusak tema target animasi demi keyword tren.
