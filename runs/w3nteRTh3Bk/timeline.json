@@ -1,0 +1,531 @@
+{
+  "fps": 60,
+  "width": 1080,
+  "height": 1920,
+  "durationInFrames": 1234,
+  "audio": "voice.mp3",
+  "photoZoom": 1.08,
+  "shots": [
+    {
+      "src": "clips/shot_01.mp4",
+      "kind": "video",
+      "layout": "full",
+      "from": 0,
+      "durationInFrames": 96
+    },
+    {
+      "src": "clips/shot_02.mp4",
+      "kind": "video",
+      "layout": "full",
+      "from": 96,
+      "durationInFrames": 98
+    },
+    {
+      "src": "clips/shot_03.mp4",
+      "kind": "video",
+      "layout": "full",
+      "from": 194,
+      "durationInFrames": 98
+    },
+    {
+      "src": "clips/shot_04.mp4",
+      "kind": "video",
+      "layout": "full",
+      "from": 292,
+      "durationInFrames": 98
+    },
+    {
+      "src": "clips/shot_05.mp4",
+      "kind": "video",
+      "layout": "full",
+      "from": 390,
+      "durationInFrames": 114
+    },
+    {
+      "src": "clips/shot_06.mp4",
+      "kind": "video",
+      "layout": "full",
+      "from": 504,
+      "durationInFrames": 156
+    },
+    {
+      "src": "clips/shot_07.mp4",
+      "kind": "video",
+      "layout": "full",
+      "from": 660,
+      "durationInFrames": 120
+    },
+    {
+      "src": "clips/shot_08.mp4",
+      "kind": "video",
+      "layout": "full",
+      "from": 780,
+      "durationInFrames": 120
+    },
+    {
+      "src": "clips/shot_09.mp4",
+      "kind": "video",
+      "layout": "full",
+      "from": 900,
+      "durationInFrames": 120
+    },
+    {
+      "src": "clips/shot_10.mp4",
+      "kind": "video",
+      "layout": "full",
+      "from": 1020,
+      "durationInFrames": 136
+    },
+    {
+      "src": "clips/shot_11.mp4",
+      "kind": "video",
+      "layout": "full",
+      "from": 1156,
+      "durationInFrames": 78
+    }
+  ],
+  "captions": [
+    {
+      "text": "KENAPA",
+      "from": 4,
+      "durationInFrames": 18,
+      "color": "#ffffff"
+    },
+    {
+      "text": "PETERNAK",
+      "from": 22,
+      "durationInFrames": 22,
+      "color": "#ffffff"
+    },
+    {
+      "text": "SENGAJA",
+      "from": 44,
+      "durationInFrames": 20,
+      "color": "#ffffff"
+    },
+    {
+      "text": "NEPUK",
+      "from": 64,
+      "durationInFrames": 24,
+      "color": "#FFC53D"
+    },
+    {
+      "text": "SAPI",
+      "from": 88,
+      "durationInFrames": 18,
+      "color": "#ffffff"
+    },
+    {
+      "text": "BERKALI-KALI",
+      "from": 106,
+      "durationInFrames": 32,
+      "color": "#ffffff"
+    },
+    {
+      "text": "SEBELUM",
+      "from": 138,
+      "durationInFrames": 22,
+      "color": "#ffffff"
+    },
+    {
+      "text": "NYUNTIK?",
+      "from": 160,
+      "durationInFrames": 34,
+      "color": "#ffffff"
+    },
+    {
+      "text": "BANYAK",
+      "from": 194,
+      "durationInFrames": 16,
+      "color": "#ffffff"
+    },
+    {
+      "text": "YANG",
+      "from": 210,
+      "durationInFrames": 12,
+      "color": "#ffffff"
+    },
+    {
+      "text": "NGIRA",
+      "from": 222,
+      "durationInFrames": 32,
+      "color": "#ffffff"
+    },
+    {
+      "text": "TEPUKAN",
+      "from": 254,
+      "durationInFrames": 12,
+      "color": "#ffffff"
+    },
+    {
+      "text": "ITU",
+      "from": 266,
+      "durationInFrames": 20,
+      "color": "#ffffff"
+    },
+    {
+      "text": "BIKIN",
+      "from": 286,
+      "durationInFrames": 16,
+      "color": "#ffffff"
+    },
+    {
+      "text": "SAPI",
+      "from": 302,
+      "durationInFrames": 20,
+      "color": "#ffffff"
+    },
+    {
+      "text": "KEBAL",
+      "from": 322,
+      "durationInFrames": 20,
+      "color": "#FFC53D"
+    },
+    {
+      "text": "SUNTIKAN",
+      "from": 342,
+      "durationInFrames": 48,
+      "color": "#ffffff"
+    },
+    {
+      "text": "PADAHAL",
+      "from": 390,
+      "durationInFrames": 26,
+      "color": "#ffffff"
+    },
+    {
+      "text": "BUKAN",
+      "from": 416,
+      "durationInFrames": 14,
+      "color": "#ffffff"
+    },
+    {
+      "text": "ITU",
+      "from": 430,
+      "durationInFrames": 26,
+      "color": "#ffffff"
+    },
+    {
+      "text": "ALASANNYA",
+      "from": 456,
+      "durationInFrames": 54,
+      "color": "#ffffff"
+    },
+    {
+      "text": "SAPI",
+      "from": 510,
+      "durationInFrames": 16,
+      "color": "#ffffff"
+    },
+    {
+      "text": "LANGSUNG",
+      "from": 526,
+      "durationInFrames": 14,
+      "color": "#ffffff"
+    },
+    {
+      "text": "PANIK",
+      "from": 540,
+      "durationInFrames": 30,
+      "color": "#FFC53D"
+    },
+    {
+      "text": "BEGITU",
+      "from": 570,
+      "durationInFrames": 14,
+      "color": "#ffffff"
+    },
+    {
+      "text": "NGERASAIN",
+      "from": 584,
+      "durationInFrames": 24,
+      "color": "#ffffff"
+    },
+    {
+      "text": "TUSUKAN",
+      "from": 608,
+      "durationInFrames": 16,
+      "color": "#ffffff"
+    },
+    {
+      "text": "JARUM",
+      "from": 624,
+      "durationInFrames": 36,
+      "color": "#ffffff"
+    },
+    {
+      "text": "MAKANYA",
+      "from": 660,
+      "durationInFrames": 40,
+      "color": "#ffffff"
+    },
+    {
+      "text": "PETERNAK",
+      "from": 700,
+      "durationInFrames": 22,
+      "color": "#ffffff"
+    },
+    {
+      "text": "NEPUK",
+      "from": 722,
+      "durationInFrames": 22,
+      "color": "#ffffff"
+    },
+    {
+      "text": "BADANNYA",
+      "from": 744,
+      "durationInFrames": 20,
+      "color": "#ffffff"
+    },
+    {
+      "text": "BEBERAPA",
+      "from": 764,
+      "durationInFrames": 22,
+      "color": "#ffffff"
+    },
+    {
+      "text": "KALI",
+      "from": 786,
+      "durationInFrames": 20,
+      "color": "#ffffff"
+    },
+    {
+      "text": "BUAT",
+      "from": 806,
+      "durationInFrames": 18,
+      "color": "#ffffff"
+    },
+    {
+      "text": "NGALIHIN",
+      "from": 824,
+      "durationInFrames": 24,
+      "color": "#ffffff"
+    },
+    {
+      "text": "PERHATIAN",
+      "from": 848,
+      "durationInFrames": 46,
+      "color": "#ffffff"
+    },
+    {
+      "text": "BIAR",
+      "from": 900,
+      "durationInFrames": 12,
+      "color": "#ffffff"
+    },
+    {
+      "text": "SAPINYA",
+      "from": 912,
+      "durationInFrames": 20,
+      "color": "#ffffff"
+    },
+    {
+      "text": "LEBIH",
+      "from": 932,
+      "durationInFrames": 12,
+      "color": "#ffffff"
+    },
+    {
+      "text": "TENANG",
+      "from": 944,
+      "durationInFrames": 22,
+      "color": "#ffffff"
+    },
+    {
+      "text": "PAS",
+      "from": 966,
+      "durationInFrames": 10,
+      "color": "#ffffff"
+    },
+    {
+      "text": "MAU",
+      "from": 976,
+      "durationInFrames": 8,
+      "color": "#ffffff"
+    },
+    {
+      "text": "DISUNTIK",
+      "from": 984,
+      "durationInFrames": 36,
+      "color": "#ffffff"
+    },
+    {
+      "text": "COBA",
+      "from": 1020,
+      "durationInFrames": 8,
+      "color": "#ffffff"
+    },
+    {
+      "text": "TEKAN",
+      "from": 1028,
+      "durationInFrames": 14,
+      "color": "#ffffff"
+    },
+    {
+      "text": "LIKE",
+      "from": 1042,
+      "durationInFrames": 30,
+      "color": "#ffffff"
+    },
+    {
+      "text": "NANTI",
+      "from": 1072,
+      "durationInFrames": 16,
+      "color": "#ffffff"
+    },
+    {
+      "text": "MUNCUL",
+      "from": 1088,
+      "durationInFrames": 14,
+      "color": "#ffffff"
+    },
+    {
+      "text": "EMOJI",
+      "from": 1102,
+      "durationInFrames": 14,
+      "color": "#ffffff"
+    },
+    {
+      "text": "KETAWA",
+      "from": 1116,
+      "durationInFrames": 46,
+      "color": "#ffffff"
+    },
+    {
+      "text": "SUBSCRIBE",
+      "from": 1162,
+      "durationInFrames": 12,
+      "color": "#ffffff"
+    },
+    {
+      "text": "KALAU",
+      "from": 1174,
+      "durationInFrames": 22,
+      "color": "#ffffff"
+    },
+    {
+      "text": "BERHASIL",
+      "from": 1196,
+      "durationInFrames": 36,
+      "color": "#ffffff"
+    }
+  ],
+  "overlays": [
+    {
+      "type": "arrow",
+      "color": "#ff2a2a",
+      "from": 12,
+      "durationInFrames": 54,
+      "keyframes": [
+        {
+          "frame": 18,
+          "x": 0,
+          "y": 5,
+          "w": 1077,
+          "h": 1890
+        },
+        {
+          "frame": 78,
+          "x": 0,
+          "y": 5,
+          "w": 1077,
+          "h": 1890
+        }
+      ]
+    }
+  ],
+  "bgm": [
+    {
+      "src": "audio/bgm/synthwave-goose-blade-runner-2049.m4a",
+      "from": 0,
+      "durationInFrames": 1234,
+      "volume": 0.09509,
+      "fadeOutFrames": 60
+    }
+  ],
+  "sfx": [
+    {
+      "src": "audio/sfx/awkward-moment.mp3",
+      "from": 0,
+      "volume": 0.8
+    },
+    {
+      "src": "audio/sfx/quick-ting.mp3",
+      "from": 12,
+      "volume": 0.35
+    },
+    {
+      "src": "audio/sfx/mouse-click-by-ek6_VR0O6PL.mp3",
+      "from": 188,
+      "volume": 0.4
+    },
+    {
+      "src": "audio/sfx/mouse-click-by-ek6_VR0O6PL.mp3",
+      "from": 1014,
+      "volume": 0.4
+    },
+    {
+      "src": "audio/sfx/like-pop.mp3",
+      "from": 1042,
+      "volume": 0.7
+    },
+    {
+      "src": "audio/sfx/mouse-click-by-ek6_VR0O6PL.mp3",
+      "from": 1180,
+      "volume": 0.8
+    }
+  ],
+  "intro": {
+    "durationInFrames": 14
+  },
+  "ctaScene": {
+    "style": "faktacuil",
+    "format": "emoji_subscribe",
+    "durationInFrames": 214,
+    "stages": [
+      {
+        "kind": "like",
+        "durationInFrames": 142,
+        "timing": "word",
+        "from": 1020,
+        "triggerAt": 22
+      },
+      {
+        "kind": "subscribe",
+        "durationInFrames": 72,
+        "timing": "word",
+        "from": 1162,
+        "triggerAt": 0
+      }
+    ],
+    "cues": [
+      {
+        "kind": "like",
+        "word": "like,",
+        "from": 1042
+      },
+      {
+        "kind": "subscribe",
+        "word": "subscribe",
+        "from": 1162
+      }
+    ],
+    "from": 1020,
+    "emoji": "😂",
+    "emojiSrc": "emoji/1f602.json",
+    "likeSrc": "emoji/animated_like_comedy_dark_v3.json"
+  },
+  "cutTransitions": [
+    {
+      "type": "blurSlide",
+      "from": 194,
+      "durationInFrames": 30
+    },
+    {
+      "type": "crossZoom",
+      "from": 1020,
+      "durationInFrames": 30
+    }
+  ],
+  "captionStyle": "faktacuil"
+}
