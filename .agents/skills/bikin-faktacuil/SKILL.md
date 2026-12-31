@@ -22,7 +22,7 @@ Jangan lompatin checkpoint. Di tiap checkpoint, berhenti dan bilang ke Akmal per
 - Watermark bawaan render: logo + nama FaktaCuil di tengah atas, opacity 64%, tanpa pill.
 - CTA opsional (D-061): `lucky`/`subscribe` di tengah, `emoji`/`emoji_question`/`emoji_subscribe` di akhir, atau kuis hitung kata di akhir. Kuis bisa digabung dengan CTA tengah, bukan CTA emoji.
 - BGM 1 lagu sepanjang video, dari folder lokal.
-- Suara ElevenLabs voice Eric, slot tayang 08.00/12.00 WIB, upload ke channel FaktaCuil.
+- Suara ElevenLabs voice Eric, slot tayang 09.00/12.00/19.00 WIB (1 video per hari), upload ke channel FaktaCuil.
 
 ## 1. Source
 
@@ -68,7 +68,7 @@ Kata pembuka "Padahal…"/"Ternyata…" cuma pola; kode nggak ngecek, jadi boleh
 | queries | Minimal 2 query English per beat, ASCII only. `queries_zh` diabaikan. |
 | umum | ≤10 kata per beat, foto 15–45% beat, overlap 4-gram dengan source ≤15%. |
 
-**Default `emoji_subscribe` (D-091).** Naskah baru langsung pakai CTA like + subscribe di akhir: "Coba tekan like, nanti muncul [objek]," / "subscribe kalau berhasil." Emoji ikut topik, fallback 😂 ("emoji ketawa"). CTA source yang formatnya beda ikut diganti ke ini. Format lain, kuis, atau tanpa CTA cuma kalau Akmal minta.
+**Default `emoji_question` (D-094).** Naskah baru langsung pakai CTA like di akhir tanpa subscribe: "Lalu mengapa muncul [objek]" / "saat kamu menekan tombol like?" Emoji ikut topik, fallback 😂 ("emoji ketawa"). CTA source yang formatnya beda ikut diganti ke ini. Format lain (termasuk `emoji_subscribe`), kuis, atau tanpa CTA cuma kalau Akmal minta.
 
 **CTA opsional (D-061).** Kombinasi yang valid: tanpa CTA; `lucky`; `subscribe`; `emoji`; `emoji_question`; `emoji_subscribe`; kuis; `lucky`+kuis; `subscribe`+kuis. Semua format emoji nggak digabung CTA lain, termasuk kuis.
 
@@ -258,7 +258,7 @@ uv run faktacuil upload <id> --at "<YYYY-MM-DD HH:MM>"   # terjadwal
 uv run faktacuil upload <id> --now                         # langsung public, cuma kalau Akmal minta
 ```
 
-- Slot FaktaCuil **08.00 dan 12.00 WIB**, maksimal 2 video per hari (Akmal 2026-12-11, D-082). Upload nggak tentu tiap hari, jadi pakai slot kosong berikutnya tanpa nanya Akmal, terus kabarin jam tayangnya setelah upload (D-037). Kalau Akmal nyebut jam sendiri, pakai jam itu.
+- Slot FaktaCuil **09.00, 12.00, dan 19.00 WIB**, maksimal 1 video per hari, diisi dari jam paling awal (Akmal 2026-12-31, D-095). Upload nggak tentu tiap hari, jadi pakai slot kosong berikutnya tanpa nanya Akmal, terus kabarin jam tayangnya setelah upload (D-037). Kalau Akmal nyebut jam sendiri, pakai jam itu.
 - `upload` cuma jalan kalau `script.json` punya `narration_mode` `"faktacuil"`, pakai token `YOUTUBE_TOKEN_JSON_FAKTACUIL`. Jangan tambah flag.
 - Sebelum `videos().insert`, kode ngecek akun yang login beneran channel FaktaCuil. Upload nggak bisa ditarik, jadi cek ini wajib.
 - Error "Belum login channel FaktaCuil" atau "Token YouTube ditolak": minta Akmal jalanin `uv run faktacuil login youtube --channel faktacuil` (browser kebuka), terus ulang.

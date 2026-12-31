@@ -56,8 +56,8 @@ class Settings:
     faktacuil_voicestudio_instruct: str = ""
     faktacuil_max_shot_seconds: float = 3.0  # 1 beat = 1 shot; median ±1,9 detik kayak FaktaBor (D-053)
     faktacuil_max_gap_s: float = 0.2  # hening antar kalimat dipotong, maksimal 0,2 detik (Akmal 2026-11-12)
-    # Jam tayang WIB, maksimal 2 video/hari (Akmal 2026-12-11, D-082).
-    faktacuil_slot_hours: tuple[int, ...] = (8, 12)
+    # Jam tayang WIB, diisi dari yang paling awal, maksimal 1 video/hari (D-095).
+    faktacuil_slot_hours: tuple[int, ...] = (9, 12, 19)
     faktacuil_youtube_channel_id: str = "UCsEAAYtfNZis0dB5TkxtKQA"  # bukan rahasia; ID channel FaktaCuil hasil login
 
     def __post_init__(self) -> None:

@@ -812,6 +812,7 @@ Keputusan penting project mayzfact-automation. Detail teknis Fase 1 ada di [`doc
 ## D-082: Slot FaktaCuil balik ke 08.00 & 12.00 WIB
 
 - Akmal minta jam tayang FaktaCuil balik ke 08.00 dan 12.00 WIB (2026-12-11), mengganti D-073. `faktacuil_slot_hours = (8, 12)`, tetap maksimal 2 video per hari.
+- **Status:** diganti D-095.
 - Video yang udah terjadwal nggak dipindah otomatis; `next-slot` cuma ngisi slot kosong berikutnya.
 
 ## D-083: Brief klip dirombak, video source tetap kelihatan di HP
@@ -894,3 +895,13 @@ Keputusan penting project mayzfact-automation. Detail teknis Fase 1 ada di [`doc
 
 - Akmal (2026-12-26): inti judul Shorts adalah **hook** yang bikin orang ingin lanjut nonton, bukan ringkasan atau sekadar judul pendek. Target maksimal 40 karakter termasuk satu emoji penutup; 100 karakter adalah batas teknis YouTube.
 - Objek atau aksi spesifik boleh dipakai untuk menguatkan hook, bukan rumus wajib. Akmal memilih `Orang Ini Masuk Tungku demi Roti‼️` karena hook-nya pas. Judul video terjadwal diubah tanpa mengubah jadwal atau metadata lain.
+
+## D-094: CTA default `emoji_question`, tanpa subscribe
+
+- Akmal (2026-12-31): CTA akhir tanpa subscribe jadi default naskah baru, menggantikan `emoji_subscribe` (D-091). Kalimatnya "Lalu mengapa muncul [objek]" / "saat kamu menekan tombol like?".
+- `emoji_subscribe` tetap ada, dipakai cuma kalau Akmal minta. Kode dan run lama nggak berubah.
+
+## D-095: Maksimal 1 video per hari, slot 09.00/12.00/19.00 WIB
+
+- Akmal (2026-12-31): maksimal satu upload per hari, jamnya 09.00, 12.00, 19.00 WIB. Jamnya nggak digilir: `next-slot` selalu ambil jam paling awal yang masih bisa dipakai di hari yang belum ada videonya. Mengganti D-082.
+- Dua video yang masih terjadwal ikut dipindah: `VxLiADlVkc8` ke 2027-01-01 09.00 dan `1vYWAJdL6mQ` ke 2027-01-02 09.00.

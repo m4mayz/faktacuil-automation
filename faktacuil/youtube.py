@@ -170,13 +170,13 @@ def taken_slots(runs_dir: Path) -> list[datetime]:
 
 
 def next_slot(taken: list[datetime], now: datetime, hours: tuple[int, ...]) -> datetime:
-    """Slot jam WIB `hours` pertama yang belum kepake dan minimal 15 menit dari sekarang."""
-    used = {t.astimezone(WIB) for t in taken}
+    """Slot jam WIB `hours` paling awal di hari yang belum ada videonya, minimal 15 menit dari sekarang."""
+    used = {t.astimezone(WIB).date() for t in taken}
     start = now.astimezone(WIB).replace(hour=0, minute=0, second=0, microsecond=0)
     for day in range(366):
         for hour in sorted(hours):
             slot = start + timedelta(days=day, hours=hour)
-            if slot >= now + MIN_LEAD and slot not in used:
+            if slot >= now + MIN_LEAD and slot.date() not in used:
                 return slot
     raise PipelineError("upload", "Nggak ada slot kosong setahun ke depan")
 

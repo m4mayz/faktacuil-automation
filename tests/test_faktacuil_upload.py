@@ -63,12 +63,12 @@ def test_slots_count_only_faktacuil_uploads(tmp_path):
     write_json_atomic(tmp_path / "b/youtube.json", {"publish_at": "2026-11-12T18:00:00+07:00"})  # upload lama tanpa channel
     assert youtube.taken_slots(tmp_path) == [wib("2026-11-12 12:00")]
     now = wib("2026-11-11 23:00")
-    assert youtube.next_slot(youtube.taken_slots(tmp_path), now, hours=(12, 18)) == wib("2026-11-12 18:00")
+    assert youtube.next_slot(youtube.taken_slots(tmp_path), now, hours=(12, 18)) == wib("2026-11-13 12:00")
 
 
-def test_faktacuil_takes_at_most_two_slots_per_day():
+def test_faktacuil_takes_at_most_one_slot_per_day():
     now = wib("2026-11-11 23:00")
-    taken = [wib("2026-11-12 12:00"), wib("2026-11-12 18:00")]
+    taken = [wib("2026-11-12 18:00")]
     assert youtube.next_slot(taken, now, hours=(12, 18)) == wib("2026-11-13 12:00")
     assert youtube.next_slot([], wib("2026-11-12 12:00"), hours=(12, 18)) == wib("2026-11-12 18:00")  # 12.00 udah lewat
     assert youtube.next_slot([], now, hours=(18, 12)) == wib("2026-11-12 12:00")  # urutan jam nggak ngaruh
@@ -90,7 +90,7 @@ def test_next_slot_cli_skips_taken_faktacuil_slot(monkeypatch, tmp_path, capsys)
                       {"publish_at": first.replace(" ", "T") + ":00+07:00", "channel": "faktacuil"})
     cli.main(["next-slot"])
     second = capsys.readouterr().out.strip()
-    assert second != first and second.endswith(("12:00", "17:00"))
+    assert second[:10] > first[:10] and second.endswith("09:00")
 
 
 def test_faktacuil_upload_uses_second_token_and_marks_channel(env, tmp_path):
@@ -205,6 +205,6 @@ def test_secret_not_in_repr():
 
 def test_settings_defaults_and_env_field():
     s = Settings()
-    assert (s.faktacuil_slot_hours, s.faktacuil_youtube_channel_id, s.youtube_token_json_faktacuil) == ((8, 12), "UCsEAAYtfNZis0dB5TkxtKQA", "")
+    assert (s.faktacuil_slot_hours, s.faktacuil_youtube_channel_id, s.youtube_token_json_faktacuil) == ((9, 12, 19), "UCsEAAYtfNZis0dB5TkxtKQA", "")
     assert "YOUTUBE_TOKEN_JSON_FAKTACUIL" in ENV_FIELDS
     assert settings_from_env({"YOUTUBE_TOKEN_JSON_FAKTACUIL": "T2"}).youtube_token_json_faktacuil == "T2"
