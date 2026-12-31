@@ -1,0 +1,421 @@
+{
+  "fps": 60,
+  "width": 1080,
+  "height": 1920,
+  "durationInFrames": 966,
+  "audio": "voice.mp3",
+  "photoZoom": 1.08,
+  "shots": [
+    {
+      "src": "clips/shot_01.mp4",
+      "kind": "video",
+      "layout": "full",
+      "from": 0,
+      "durationInFrames": 172
+    },
+    {
+      "src": "clips/shot_02.mp4",
+      "kind": "video",
+      "layout": "full",
+      "from": 172,
+      "durationInFrames": 128
+    },
+    {
+      "src": "clips/shot_03.mp4",
+      "kind": "video",
+      "layout": "full",
+      "from": 300,
+      "durationInFrames": 98
+    },
+    {
+      "src": "clips/shot_04.mp4",
+      "kind": "video",
+      "layout": "full",
+      "from": 398,
+      "durationInFrames": 98
+    },
+    {
+      "src": "clips/shot_05.mp4",
+      "kind": "video",
+      "layout": "full",
+      "from": 496,
+      "durationInFrames": 102
+    },
+    {
+      "src": "clips/shot_06.mp4",
+      "kind": "video",
+      "layout": "full",
+      "from": 598,
+      "durationInFrames": 102
+    },
+    {
+      "src": "clips/shot_07.mp4",
+      "kind": "video",
+      "layout": "full",
+      "from": 700,
+      "durationInFrames": 138
+    },
+    {
+      "src": "clips/shot_08.mp4",
+      "kind": "video",
+      "layout": "full",
+      "from": 838,
+      "durationInFrames": 128
+    }
+  ],
+  "captions": [
+    {
+      "text": "KENAPA",
+      "from": 6,
+      "durationInFrames": 16,
+      "color": "#ffffff"
+    },
+    {
+      "text": "MURID",
+      "from": 22,
+      "durationInFrames": 16,
+      "color": "#ffffff"
+    },
+    {
+      "text": "DI",
+      "from": 38,
+      "durationInFrames": 6,
+      "color": "#ffffff"
+    },
+    {
+      "text": "JEPANG",
+      "from": 44,
+      "durationInFrames": 18,
+      "color": "#ffffff"
+    },
+    {
+      "text": "SELALU",
+      "from": 62,
+      "durationInFrames": 16,
+      "color": "#ffffff"
+    },
+    {
+      "text": "KE",
+      "from": 78,
+      "durationInFrames": 8,
+      "color": "#ffffff"
+    },
+    {
+      "text": "SEKOLAH",
+      "from": 86,
+      "durationInFrames": 18,
+      "color": "#ffffff"
+    },
+    {
+      "text": "DENGAN",
+      "from": 104,
+      "durationInFrames": 12,
+      "color": "#ffffff"
+    },
+    {
+      "text": "JALAN",
+      "from": 116,
+      "durationInFrames": 12,
+      "color": "#FFC53D"
+    },
+    {
+      "text": "KAKI",
+      "from": 128,
+      "durationInFrames": 44,
+      "color": "#ffffff"
+    },
+    {
+      "text": "MESKI",
+      "from": 172,
+      "durationInFrames": 12,
+      "color": "#ffffff"
+    },
+    {
+      "text": "ORANG",
+      "from": 184,
+      "durationInFrames": 10,
+      "color": "#ffffff"
+    },
+    {
+      "text": "TUA",
+      "from": 194,
+      "durationInFrames": 10,
+      "color": "#ffffff"
+    },
+    {
+      "text": "MEREKA",
+      "from": 204,
+      "durationInFrames": 16,
+      "color": "#ffffff"
+    },
+    {
+      "text": "PUNYA",
+      "from": 220,
+      "durationInFrames": 18,
+      "color": "#ffffff"
+    },
+    {
+      "text": "KENDARAAN",
+      "from": 238,
+      "durationInFrames": 26,
+      "color": "#ffffff"
+    },
+    {
+      "text": "MEWAH?",
+      "from": 264,
+      "durationInFrames": 36,
+      "color": "#ffffff"
+    },
+    {
+      "text": "DI",
+      "from": 300,
+      "durationInFrames": 6,
+      "color": "#ffffff"
+    },
+    {
+      "text": "SANA",
+      "from": 306,
+      "durationInFrames": 34,
+      "color": "#ffffff"
+    },
+    {
+      "text": "JALAN",
+      "from": 340,
+      "durationInFrames": 12,
+      "color": "#ffffff"
+    },
+    {
+      "text": "KAKI",
+      "from": 352,
+      "durationInFrames": 20,
+      "color": "#ffffff"
+    },
+    {
+      "text": "MEMANG",
+      "from": 372,
+      "durationInFrames": 12,
+      "color": "#ffffff"
+    },
+    {
+      "text": "SUDAH",
+      "from": 384,
+      "durationInFrames": 12,
+      "color": "#ffffff"
+    },
+    {
+      "text": "JADI",
+      "from": 396,
+      "durationInFrames": 16,
+      "color": "#ffffff"
+    },
+    {
+      "text": "KEBIASAAN",
+      "from": 412,
+      "durationInFrames": 26,
+      "color": "#FFC53D"
+    },
+    {
+      "text": "SEHARI-HARI",
+      "from": 438,
+      "durationInFrames": 58,
+      "color": "#ffffff"
+    },
+    {
+      "text": "BUAT",
+      "from": 496,
+      "durationInFrames": 8,
+      "color": "#ffffff"
+    },
+    {
+      "text": "ANAK",
+      "from": 504,
+      "durationInFrames": 10,
+      "color": "#ffffff"
+    },
+    {
+      "text": "SEKOLAH",
+      "from": 514,
+      "durationInFrames": 42,
+      "color": "#ffffff"
+    },
+    {
+      "text": "RUTINITAS",
+      "from": 556,
+      "durationInFrames": 22,
+      "color": "#ffffff"
+    },
+    {
+      "text": "INI",
+      "from": 578,
+      "durationInFrames": 18,
+      "color": "#ffffff"
+    },
+    {
+      "text": "MEMBANTU",
+      "from": 596,
+      "durationInFrames": 26,
+      "color": "#ffffff"
+    },
+    {
+      "text": "MEREKA",
+      "from": 622,
+      "durationInFrames": 16,
+      "color": "#ffffff"
+    },
+    {
+      "text": "TETAP",
+      "from": 638,
+      "durationInFrames": 24,
+      "color": "#ffffff"
+    },
+    {
+      "text": "AKTIF",
+      "from": 662,
+      "durationInFrames": 42,
+      "color": "#FFC53D"
+    },
+    {
+      "text": "SELAIN",
+      "from": 704,
+      "durationInFrames": 8,
+      "color": "#ffffff"
+    },
+    {
+      "text": "ITU",
+      "from": 712,
+      "durationInFrames": 38,
+      "color": "#ffffff"
+    },
+    {
+      "text": "MURID",
+      "from": 750,
+      "durationInFrames": 12,
+      "color": "#ffffff"
+    },
+    {
+      "text": "DI",
+      "from": 762,
+      "durationInFrames": 8,
+      "color": "#ffffff"
+    },
+    {
+      "text": "JEPANG",
+      "from": 770,
+      "durationInFrames": 14,
+      "color": "#ffffff"
+    },
+    {
+      "text": "JUGA",
+      "from": 784,
+      "durationInFrames": 10,
+      "color": "#ffffff"
+    },
+    {
+      "text": "UDAH",
+      "from": 794,
+      "durationInFrames": 14,
+      "color": "#ffffff"
+    },
+    {
+      "text": "DIAJARI",
+      "from": 808,
+      "durationInFrames": 30,
+      "color": "#ffffff"
+    },
+    {
+      "text": "BUAT",
+      "from": 838,
+      "durationInFrames": 14,
+      "color": "#ffffff"
+    },
+    {
+      "text": "MANDIRI",
+      "from": 852,
+      "durationInFrames": 28,
+      "color": "#FFC53D"
+    },
+    {
+      "text": "SEJAK",
+      "from": 880,
+      "durationInFrames": 28,
+      "color": "#ffffff"
+    },
+    {
+      "text": "MEREKA",
+      "from": 908,
+      "durationInFrames": 14,
+      "color": "#ffffff"
+    },
+    {
+      "text": "MASIH",
+      "from": 922,
+      "durationInFrames": 12,
+      "color": "#ffffff"
+    },
+    {
+      "text": "KECIL",
+      "from": 934,
+      "durationInFrames": 30,
+      "color": "#ffffff"
+    }
+  ],
+  "overlays": [
+    {
+      "type": "arrow",
+      "color": "#ff2a2a",
+      "from": 12,
+      "durationInFrames": 96,
+      "keyframes": [
+        {
+          "frame": 0,
+          "x": 300,
+          "y": 560,
+          "w": 480,
+          "h": 900
+        }
+      ]
+    }
+  ],
+  "bgm": [
+    {
+      "src": "audio/bgm/luigi-boccherini-minuetto.m4a",
+      "from": 0,
+      "durationInFrames": 966,
+      "volume": 0.13904,
+      "fadeOutFrames": 60
+    }
+  ],
+  "sfx": [
+    {
+      "src": "audio/sfx/awkward-moment.mp3",
+      "from": 0,
+      "volume": 0.8
+    },
+    {
+      "src": "audio/sfx/quick-ting.mp3",
+      "from": 12,
+      "volume": 0.35
+    },
+    {
+      "src": "audio/sfx/mouse-click-by-ek6_VR0O6PL.mp3",
+      "from": 294,
+      "volume": 0.4
+    },
+    {
+      "src": "audio/sfx/metal-gear-alert-sound-effect_XKoHReZ.mp3",
+      "from": 296,
+      "volume": 0.45
+    }
+  ],
+  "intro": {
+    "durationInFrames": 14
+  },
+  "cutTransitions": [
+    {
+      "type": "crossZoom",
+      "from": 300,
+      "durationInFrames": 30
+    }
+  ],
+  "captionStyle": "faktacuil"
+}
