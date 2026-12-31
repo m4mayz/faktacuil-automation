@@ -266,6 +266,7 @@ uv run faktacuil upload <id> --now                         # langsung public, cu
 - Error "Token FaktaCuil login ke channel …": akun yang kepilih salah. Minta Akmal login ulang pakai akun channel FaktaCuil. Jangan akalin.
 - Error "udah pernah di-upload": jangan hapus `youtube.json`, tanya Akmal.
 - Sukses: `youtube.json` punya `"channel": "faktacuil"`. Commit hasil upload lalu langsung push ke origin tanpa nanya lagi; jangan ikutkan perubahan lain yang belum disetujui, jangan force-push, dan verifikasi commit ada di remote (`AGENTS.md`, Git). Kabarin Akmal jam tayang, link video, dan link Studio.
+- **Tanpa CTA = upload juga ke Reels Facebook (D-096).** Habis upload YouTube sukses, tulis `runs/<id>/facebook-caption.txt` (ringkasan fakta, pertanyaan, 3-5 hashtag), jalanin `uv run faktacuil next-slot --to facebook`, terus `uv run faktacuil upload <id> --to facebook --at "<slot>"` tanpa nanya lagi. Jadwalnya terpisah dari YouTube. Cek status copyright-nya, kabarin Akmal, dan ikutkan `facebook.json` di commit hasil upload. Short dengan CTA cuma ke YouTube.
 
 ## 10. TikTok
 

@@ -11,7 +11,7 @@ from faktacuil.config import (
 
 def test_env_holds_only_secrets():
     assert set(ENV_FIELDS) == {"ELEVENLABS_API_KEYS", "YOUTUBE_CLIENT_SECRET_JSON",
-                               "YOUTUBE_TOKEN_JSON_FAKTACUIL", "NGROK_BASIC_AUTH"}
+                               "YOUTUBE_TOKEN_JSON_FAKTACUIL", "FACEBOOK_PAGE_TOKEN", "NGROK_BASIC_AUTH"}
 
 
 def test_non_secret_settings_live_in_code():

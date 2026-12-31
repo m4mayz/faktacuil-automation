@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import getpass
 import re
 import sys
 from datetime import datetime
@@ -46,14 +47,16 @@ def build_parser() -> argparse.ArgumentParser:
     sample = sub.add_parser("voice-sample", help="Bikin sampel suara FaktaCuil buat milih voice (pakai kredit ElevenLabs)")
     sample.add_argument("voice_id")
     sample.add_argument("--name", required=True, help="Nama file sampel, huruf kecil/angka/strip")
-    login = sub.add_parser("login", help="Login YouTube buat upload (token disimpan di .env)")
-    login.add_argument("platform", choices=["youtube"])
+    login = sub.add_parser("login", help="Login YouTube atau Facebook buat upload (token disimpan di .env)")
+    login.add_argument("platform", choices=["youtube", "facebook"])
     login.add_argument("--channel", choices=[DEFAULT_CHANNEL], default=DEFAULT_CHANNEL,
                        help="Cuma FaktaCuil (opsional)")
-    next_slot = sub.add_parser("next-slot", help="Slot jadwal YouTube kosong berikutnya (FaktaCuil: 09.00/12.00/19.00 WIB, 1 video per hari)")
+    next_slot = sub.add_parser("next-slot", help="Slot jadwal kosong berikutnya (FaktaCuil: 09.00/12.00/19.00 WIB, 1 video per hari)")
     next_slot.add_argument("--channel", choices=[DEFAULT_CHANNEL], default=DEFAULT_CHANNEL,
                            help="Cuma FaktaCuil (opsional)")
-    upload = sub.add_parser("upload", help="Upload final.mp4 ke YouTube sebagai video terjadwal")
+    next_slot.add_argument("--to", choices=["youtube", "facebook"], default="youtube", help="Jadwal tiap platform dihitung sendiri")
+    upload = sub.add_parser("upload", help="Upload final.mp4 ke YouTube atau Reels Facebook sebagai video terjadwal")
+    upload.add_argument("--to", choices=["youtube", "facebook"], default="youtube")
     upload.add_argument("video", help="Video ID atau URL YouTube source")
     when = upload.add_mutually_exclusive_group(required=True)
     when.add_argument("--at", help='Jam tayang WIB, format "YYYY-MM-DD HH:MM"')
@@ -164,8 +167,14 @@ def _voice_sample(args: argparse.Namespace, settings: Settings) -> int:
 
 
 def _login(args: argparse.Namespace, settings: Settings) -> int:
-    from faktacuil import youtube
+    from faktacuil import facebook, youtube
 
+    if args.platform == "facebook":
+        with facebook.make_client() as client:
+            page = facebook.login(getpass.getpass("Paste token user (nggak bakal kelihatan), terus Enter: "),
+                                  PROJECT_ROOT / ".env", client)
+        print(f"Facebook: login berhasil, Halaman: {page}")
+        return 0
     token = youtube.login(settings.youtube_client_secret_json, PROJECT_ROOT / ".env")
     channel_id, title = youtube.channel_info(youtube.service(token))
     print("YouTube: login berhasil, token FaktaCuil disimpan di .env (YOUTUBE_TOKEN_JSON_FAKTACUIL)")
@@ -189,22 +198,29 @@ def _lan_ip() -> str:
 def _next_slot(args: argparse.Namespace, settings: Settings) -> int:
     from faktacuil import youtube
 
-    slot = youtube.next_slot(youtube.taken_slots(RUNS_DIR), datetime.now(youtube.WIB), settings.faktacuil_slot_hours)
+    slot = youtube.next_slot(youtube.taken_slots(RUNS_DIR, f"{args.to}.json"), datetime.now(youtube.WIB), settings.faktacuil_slot_hours)
     print(slot.strftime("%Y-%m-%d %H:%M"))
     return 0
 
 
 def _upload(args: argparse.Namespace, settings: Settings) -> int:
-    from faktacuil import youtube
+    from faktacuil import facebook, youtube
     from faktacuil.steps.source import parse_video_id
     from faktacuil.store import RunPaths
 
     paths = RunPaths(RUNS_DIR / parse_video_id(args.video))
-    meta = youtube.load_meta(paths)
     publish_at = None if args.now else youtube.parse_publish_at(args.at, datetime.now(youtube.WIB))
     mode = youtube.run_mode(paths)
     if mode != "faktacuil":
         raise PipelineError("upload", f"narration_mode {mode!r} bukan FaktaCuil; repo ini cuma upload ke channel FaktaCuil.")
+
+    when = "langsung public" if args.now else f"tayang {args.at} WIB"
+    if args.to == "facebook":
+        with facebook.make_client() as client:
+            data = facebook.upload_reel(paths, facebook.load_caption(paths), publish_at, settings.facebook_page_token, client)
+        print(f"Ke-upload ke Halaman {data['page']}, {when}\n  Reels: {data['url']}")
+        return 0
+    meta = youtube.load_meta(paths)
 
     def make_service():
         if not settings.youtube_token_json_faktacuil.strip():
@@ -213,7 +229,6 @@ def _upload(args: argparse.Namespace, settings: Settings) -> int:
 
     data = youtube.upload_video(paths, meta, publish_at, make_service, print,
                                 expected_channel_id=settings.faktacuil_youtube_channel_id)
-    when = "langsung public" if args.now else f"tayang {args.at} WIB"
     print(f"Ke-upload, {when}\n  Video : {data['url']}\n  Studio: {data['studio_url']}")
     return 0
 

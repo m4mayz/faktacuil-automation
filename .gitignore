@@ -8,6 +8,7 @@ __pycache__/
 # Jadwal upload dan props render perlu ikut saat repo di-clone.
 runs/*/*
 !runs/*/youtube.json
+!runs/*/facebook.json
 !runs/*/timeline.json
 !runs/*/revisions/
 runs/*/revisions/**

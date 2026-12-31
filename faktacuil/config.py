@@ -69,6 +69,7 @@ class Settings:
     elevenlabs_api_keys: tuple[str, ...] = field(default=(), repr=False)
     youtube_client_secret_json: str = field(default="", repr=False)  # JSON OAuth client
     youtube_token_json_faktacuil: str = field(default="", repr=False)  # token akun channel FaktaCuil
+    facebook_page_token: str = field(default="", repr=False)  # token Halaman FaktaCuil
     ngrok_basic_auth: str = field(default="", repr=False)  # user:password buat tunnel ngrok
 
 
@@ -82,6 +83,7 @@ ENV_FIELDS: dict[str, tuple[str, Callable[[str], object]]] = {
     "ELEVENLABS_API_KEYS": ("elevenlabs_api_keys", _key_list),
     "YOUTUBE_CLIENT_SECRET_JSON": ("youtube_client_secret_json", str),
     "YOUTUBE_TOKEN_JSON_FAKTACUIL": ("youtube_token_json_faktacuil", str),
+    "FACEBOOK_PAGE_TOKEN": ("facebook_page_token", str),
     "NGROK_BASIC_AUTH": ("ngrok_basic_auth", str),
 }
 

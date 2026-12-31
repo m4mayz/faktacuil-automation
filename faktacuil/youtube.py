@@ -156,10 +156,10 @@ def run_mode(paths: RunPaths) -> str | None:
     return data.get("narration_mode") if isinstance(data, dict) else None
 
 
-def taken_slots(runs_dir: Path) -> list[datetime]:
-    """Jadwal video FaktaCuil yang udah ke-upload, dari runs/*/youtube.json (field channel "faktacuil")."""
+def taken_slots(runs_dir: Path, filename: str = "youtube.json") -> list[datetime]:
+    """Jadwal video FaktaCuil yang udah ke-upload, dari runs/*/<filename> (field channel "faktacuil")."""
     out = []
-    for path in sorted(runs_dir.glob("*/youtube.json")):
+    for path in sorted(runs_dir.glob(f"*/{filename}")):
         try:
             data = read_json(path)
             if data.get("channel") == "faktacuil":

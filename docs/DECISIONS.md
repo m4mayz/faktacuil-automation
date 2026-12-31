@@ -905,3 +905,11 @@ Keputusan penting project mayzfact-automation. Detail teknis Fase 1 ada di [`doc
 
 - Akmal (2026-12-31): maksimal satu upload per hari, jamnya 09.00, 12.00, 19.00 WIB. Jamnya nggak digilir: `next-slot` selalu ambil jam paling awal yang masih bisa dipakai di hari yang belum ada videonya. Mengganti D-082.
 - Dua video yang masih terjadwal ikut dipindah: `VxLiADlVkc8` ke 2027-01-01 09.00 dan `1vYWAJdL6mQ` ke 2027-01-02 09.00.
+
+## D-096: Upload Reels ke Halaman Facebook lewat API resmi
+
+- Akmal (2026-12-31): video tanpa CTA juga di-upload ke Halaman Facebook lewat API, maksimal 1 video per hari dengan slot D-095. Jadwal Facebook dihitung terpisah dari YouTube (`next-slot --to facebook`).
+- Short baru tanpa CTA otomatis di-upload ke Facebook habis upload YouTube sukses. Short dengan CTA cuma ke YouTube.
+- Video dengan CTA like/subscribe nggak dipakai apa adanya, karena efek emoji pas like cuma ada di YouTube.
+- Caption ditulis di `runs/<id>/facebook-caption.txt`: ringkasan fakta, pertanyaan, 3-5 hashtag. Template metadata YouTube nggak dipakai.
+- Token Halaman disimpan di `.env` (`FACEBOOK_PAGE_TOKEN`) lewat `faktacuil login facebook`. App Meta harus Live, kalau nggak Reels-nya cuma kelihatan sama orang yang punya role di app.
