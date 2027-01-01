@@ -913,3 +913,9 @@ Keputusan penting project mayzfact-automation. Detail teknis Fase 1 ada di [`doc
 - Video dengan CTA like/subscribe nggak dipakai apa adanya, karena efek emoji pas like cuma ada di YouTube.
 - Caption ditulis di `runs/<id>/facebook-caption.txt`: ringkasan fakta, pertanyaan, 3-5 hashtag. Template metadata YouTube nggak dipakai.
 - Token Halaman disimpan di `.env` (`FACEBOOK_PAGE_TOKEN`) lewat `faktacuil login facebook`. App Meta harus Live, kalau nggak Reels-nya cuma kelihatan sama orang yang punya role di app.
+
+## D-097: Short dengan CTA akhir ikut ke Facebook dalam versi potong
+
+- Akmal (2027-01-01): Short dengan CTA like/subscribe di akhir otomatis ikut di-upload ke Reels Facebook tanpa kalimat CTA-nya. Versi YouTube tetap utuh. Mengganti aturan "Short dengan CTA cuma ke YouTube" di D-096.
+- Versi potong = `runs/<id>/facebook.mp4`, dirender ulang dari timeline yang dipotong. Master nggak dipotong langsung, karena klik transisi ke CTA mulai sebelum titik potong dan musiknya bakal putus mendadak.
+- CTA di tengah nggak dipotong karena narasi dan musiknya jadi loncat. Short itu tetap cuma ke YouTube.
