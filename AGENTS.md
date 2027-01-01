@@ -51,7 +51,7 @@ File penting di `runs/<id>/`:
 - `final.mp4`: hasil render.
 - `upload.json`: metadata YouTube yang ditulis agent.
 - `tiktok.json`: caption + cover + label AI buat TikTok. Akmal upload ke TikTok manual.
-- `facebook-caption.txt` dan `facebook.json`: caption dan hasil upload Reels Facebook (D-096). `facebook.json` ikut di-commit, jangan dihapus tanpa izin Akmal.
+- `facebook-caption.txt` dan `facebook.json`: caption dan hasil upload Reels Facebook (D-096). `facebook.mp4`: versi tanpa CTA like, dipakai buat upload kalau ada. `facebook.json` ikut di-commit, jangan dihapus tanpa izin Akmal.
 - `youtube.json`: hasil upload (video ID, link, jadwal; FaktaCuil juga `channel: "faktacuil"`). Jangan dihapus tanpa izin Akmal.
 - `prefetch.json`: status download link dari halaman brief (`antre`/`download`/`siap`/`gagal` per URL).
 

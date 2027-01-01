@@ -76,22 +76,24 @@ def load_caption(paths: RunPaths) -> str:
 
 
 def upload_reel(paths: RunPaths, caption: str, publish_at: datetime | None, token: str, client: httpx.Client) -> dict:
-    """Upload final.mp4 jadi Reels. publish_at None = langsung public."""
+    """Upload facebook.mp4 (versi tanpa CTA like) kalau ada, selain itu final.mp4. publish_at None = langsung public."""
     out = paths.root / "facebook.json"
     if out.exists():
         raise PipelineError("facebook", f"Video ini udah pernah di-upload: {read_json(out).get('url', '?')}. "
                             f"Mau upload ulang? Hapus {out} dulu.")
-    if not paths.final_mp4.exists():
-        raise PipelineError("facebook", f"{paths.final_mp4} belum ada. Render dulu.")
+    cut = paths.root / "facebook.mp4"
+    video = cut if cut.exists() else paths.final_mp4
+    if not video.exists():
+        raise PipelineError("facebook", f"{video} belum ada. Render dulu.")
     if not token.strip():
         raise PipelineError("facebook", f"Belum login Facebook. {LOGIN_HINT}")
     if publish_at and publish_at > datetime.now(WIB) + MAX_AHEAD:
         raise PipelineError("facebook", "Facebook cuma nerima jadwal maksimal 29 hari ke depan.")
     page = _call(client, "GET", f"{GRAPH}/me", token, params={"fields": "id,name"})
     video_id = _call(client, "POST", f"{GRAPH}/{page['id']}/video_reels", token, data={"upload_phase": "start"})["video_id"]
-    with paths.final_mp4.open("rb") as fh:
+    with video.open("rb") as fh:
         sent = _call(client, "POST", f"https://rupload.facebook.com/video-upload/v27.0/{video_id}", token, content=fh,
-                     headers={"offset": "0", "file_size": str(paths.final_mp4.stat().st_size),
+                     headers={"offset": "0", "file_size": str(video.stat().st_size),
                               "Content-Type": "application/octet-stream"})
     if not sent.get("success"):
         raise PipelineError("facebook", "File-nya nggak keterima utuh. Belum ada yang dijadwalin, aman diulang.")

@@ -73,6 +73,13 @@ def test_upload_schedules_reel_and_blocks_second_upload(paths):
     assert len(calls) == 4
 
 
+def test_upload_prefers_cut_version(paths):
+    (paths.root / "facebook.mp4").write_bytes(b"potongan")
+    client, calls = fake()
+    facebook.upload_reel(paths, "x", None, "PAGETOKEN", client)
+    assert calls[2][1] == b"potongan" and calls[2][0].headers["file_size"] == "8"
+
+
 def test_upload_failure_hides_token_and_leaves_no_record(paths):
     with pytest.raises(PipelineError) as exc:
         facebook.upload_reel(paths, "x", None, "PAGETOKEN", fake(fail="video-upload")[0])
