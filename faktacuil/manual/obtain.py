@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+import time
 from pathlib import Path, PurePosixPath
 from typing import Any, Callable
 from urllib.parse import urlparse
@@ -22,6 +23,7 @@ from faktacuil.net import download
 from faktacuil.ytdlp import run_ytdlp
 
 YTDLP_TIMEOUT_S = 300
+TIKTOK_RETRY_S = 3
 
 
 def cache_key(url: str) -> str:
@@ -74,10 +76,16 @@ class Obtainer:
         if kind == "direct":
             return [_checked(download(self._client, url, self._cache / f"{key}_0{_suffix(url, '.bin')}", step="fetch"))]
         errors: list[str] = []
-        try:
-            return [_checked(self._ytdlp(url, self._cache / f"{key}_0.mp4", step="fetch", timeout_s=YTDLP_TIMEOUT_S))]
-        except PipelineError as exc:
-            errors.append(f"yt-dlp: {exc.message.splitlines()[0][:120]}")
+        for last in (False, True):
+            try:
+                return [_checked(self._ytdlp(url, self._cache / f"{key}_0.mp4", step="fetch", timeout_s=YTDLP_TIMEOUT_S))]
+            except PipelineError as exc:
+                # TikTok kadang nolak sesaat padahal link-nya sehat.
+                if kind == "tiktok" and not last and not re.search(r"Unsupported URL|^yt-dlp timeout", exc.message):
+                    time.sleep(TIKTOK_RETRY_S)
+                    continue
+                errors.append(f"yt-dlp: {exc.message.strip().splitlines()[-1][:120]}")
+                break
         for name in [kind, "og"]:
             resolver: Any = self._resolvers.get(name)
             if resolver is None:

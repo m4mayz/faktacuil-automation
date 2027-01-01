@@ -86,6 +86,43 @@ def test_all_methods_failing_suggests_upload(tmp_path):
         obtainer.obtain({"url": "https://example.com/page"}, tmp_path)
 
 
+def test_tiktok_transient_failure_is_retried_once(tmp_path, make_video, monkeypatch):
+    monkeypatch.setattr("faktacuil.manual.obtain.time.sleep", lambda s: None)
+    video = make_video(320, 240, 1.0)
+    calls = []
+
+    def flaky_ytdlp(url, dest, **kwargs):
+        calls.append(url)
+        if len(calls) == 1:
+            raise PipelineError("fetch", f"yt-dlp gagal download {url}:\nERROR: HTTP Error 403: Forbidden")
+        return video
+
+    obtainer = Obtainer(tmp_path / "cache", client_serving({}), ytdlp=flaky_ytdlp, resolvers={"og": lambda url: []})
+    assert obtainer.obtain({"url": "https://vt.tiktok.com/abc/"}, tmp_path) == [video]
+    assert len(calls) == 2
+
+
+@pytest.mark.parametrize(("url", "message", "tries"), [
+    ("https://vt.tiktok.com/abc/", "yt-dlp gagal download x:\nWARNING: y\nERROR: HTTP Error 403: Forbidden\n", 2),
+    ("https://vt.tiktok.com/abc/", "yt-dlp gagal download x:\nERROR: Unsupported URL: x", 1),
+    ("https://vt.tiktok.com/abc/", "yt-dlp timeout (300 detik) waktu download x", 1),
+    ("https://example.com/page", "yt-dlp gagal download x:\nERROR: HTTP Error 403: Forbidden", 1),
+])
+def test_ytdlp_failure_keeps_real_reason_and_bounded_tries(tmp_path, monkeypatch, url, message, tries):
+    monkeypatch.setattr("faktacuil.manual.obtain.time.sleep", lambda s: None)
+    calls = []
+
+    def failing_ytdlp(*args, **kwargs):
+        calls.append(1)
+        raise PipelineError("fetch", message)
+
+    obtainer = Obtainer(tmp_path / "cache", client_serving({}), ytdlp=failing_ytdlp, resolvers={"og": lambda url: []})
+    with pytest.raises(PipelineError) as caught:
+        obtainer.obtain({"url": url}, tmp_path)
+    assert message.strip().splitlines()[-1] in caught.value.message
+    assert len(calls) == tries
+
+
 def jpg_bytes(tmp_path):
     path = tmp_path / "real.jpg"
     Image.new("RGB", (8, 8)).save(path)
